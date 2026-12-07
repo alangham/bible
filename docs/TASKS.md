@@ -3864,7 +3864,7 @@ Stop and report. Include the "Not verified" list of the accuracy reviewer withou
 
 ## Task 58. A report: T'OMIM as a possible source of OT to OT quotation lines
 
-Status: TODO
+Status: DONE
 
 Accuracy review: no
 

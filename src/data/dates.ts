@@ -43,6 +43,17 @@ export interface QuotationPair {
 }
 
 /**
+ * A pair of books with cross-reference links, from public/data/crossref-pairs.json. docs/DESIGN.md section 24.3.
+ * The links are the OpenBible.info links with 20 votes or more. A cross-reference line has no direction: `from` is
+ * the book that is first in Bible order, and `to` is the other book. `n` is the number of links between the two.
+ */
+export interface CrossrefPair {
+  from: string
+  to: string
+  n: number
+}
+
+/**
  * A year as a point on a line with no year 0: 1 BC is 0, 2 BC is -1, AD 1 is 1.
  * The scale of the timeline and the count of years with no books use this, so that the count is right across 1 BC and AD 1.
  */
@@ -90,4 +101,11 @@ export async function loadQuotationPairs(): Promise<QuotationPair[]> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/quotation-pairs.json`)
   if (!res.ok) throw new Error(`quotation-pairs.json: HTTP ${res.status}`)
   return (await res.json()) as QuotationPair[]
+}
+
+/** The pairs of books for the cross-reference lines of the Quotations page. scripts/build-crossref-pairs.mjs makes the file. */
+export async function loadCrossrefPairs(): Promise<CrossrefPair[]> {
+  const res = await fetch(`${import.meta.env.BASE_URL}data/crossref-pairs.json`)
+  if (!res.ok) throw new Error(`crossref-pairs.json: HTTP ${res.status}`)
+  return (await res.json()) as CrossrefPair[]
 }

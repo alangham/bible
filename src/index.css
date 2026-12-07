@@ -2437,6 +2437,66 @@ html:has(.reading) {
   text-decoration: none;
 }
 
+/* The switch "Cross-references" and the slider row of the Quotations page. docs/DESIGN.md section 24.4, Task 59.
+   The switch has the form of the other switches: the name, and the state "On" or "Off" in the secondary ink. */
+.q-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+  margin: -12px 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 16px Inrond, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.q-switch[aria-pressed='true'] {
+  font-weight: 600;
+}
+.q-switch-state {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.q-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  max-width: 640px;
+  margin: 0 0 20px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.q-limit input[type='range'] {
+  flex: 0 1 220px;
+  min-width: 140px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.q-limit-value {
+  min-width: 2ch;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.q-limit-count {
+  color: var(--ink-secondary);
+}
+
+.q-echo {
+  transition: stroke-opacity 0.3s;
+}
+
 .q-select {
   box-sizing: border-box;
   width: 100%;
@@ -2719,7 +2779,8 @@ html:has(.reading) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .q-line {
+  .q-line,
+  .q-echo {
     transition: none;
   }
 }

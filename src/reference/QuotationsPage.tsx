@@ -5,14 +5,27 @@
 //   Select it again to clear.
 // - The list of the selected book is the text form of its lines.
 // - In the narrow layout, a list control above the diagram selects a book.
+// - The switch "Cross-references" adds the cross-reference lines: gray dashed lines between books with OpenBible.info
+//   links, under the quotation lines. The slider sets how many links a pair needs for a line. The switch and the
+//   slider store nothing. docs/DESIGN.md section 24, docs/TASKS.md Task 59.
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
-import { loadQuotationPairs, type QuotationPair } from '../data/dates.ts'
+import { loadCrossrefPairs, loadQuotationPairs, type CrossrefPair, type QuotationPair } from '../data/dates.ts'
 import { bookHref } from '../router.ts'
 import type { ScreenLayout } from '../screenLayout.ts'
 import { bandLabel } from '../wall/layout.ts'
-import { diagram, hitHeight, NARROW_SIZE, quotationLists, WIDE_SIZE } from './quotationLayout.ts'
+import {
+  booksWithNoCrossrefLine,
+  crossrefLines,
+  crossrefList,
+  crossrefWidth,
+  diagram,
+  hitHeight,
+  NARROW_SIZE,
+  quotationLists,
+  WIDE_SIZE,
+} from './quotationLayout.ts'
 import { RefBar } from './RefBar.tsx'
 
 /** The ink of a dim line: the prototype value #1D1D1F. The value is in src/index.css, with the names of Task 44. */
@@ -21,16 +34,31 @@ const DIM_INK = 'var(--quote-line-dim)'
 /** The color of a book name with no line to the selected book, #6E6E73. It keeps full opacity. docs/DESIGN.md section 7.8. */
 const GRAY_NAME = 'var(--quote-name-dim)'
 
+/** The color of a cross-reference line. docs/DESIGN.md section 24.3 rule 6. */
+const CROSSREF_INK = 'var(--quote-name-dim)'
+
+/** The first value of the slider, and its range. docs/DESIGN.md section 24.3 rule 7. */
+const FIRST_LIMIT = 10
+const MIN_LIMIT = 1
+const MAX_LIMIT = 50
+
 export function QuotationsPage({ books, layout }: { books: Book[]; layout: ScreenLayout }) {
   const [pairs, setPairs] = useState<QuotationPair[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [crossrefs, setCrossrefs] = useState<CrossrefPair[] | null>(null)
+  const [crossrefError, setCrossrefError] = useState<string | null>(null)
+  // The switch is off at each visit, and the slider starts at 10. Neither is stored. docs/DESIGN.md section 24.4.
+  const [crossrefOn, setCrossrefOn] = useState(false)
+  const [limit, setLimit] = useState(FIRST_LIMIT)
+  const limitId = useId()
   const panelHeading = useRef<HTMLHeadingElement>(null)
   const focusPanel = useRef(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
     loadQuotationPairs().then(setPairs, (e: unknown) => setError(String(e)))
+    loadCrossrefPairs().then(setCrossrefs, (e: unknown) => setCrossrefError(String(e)))
   }, [])
 
   // After a book in the list selects a different book, the focus goes to the heading of the list.
@@ -41,6 +69,9 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
 
   const toggle = (id: string) => setSelected((s) => (s === id ? null : id))
   const book = selected ? books.find((b) => b.id === selected) : undefined
+  // The cross-reference lines at the limit of the slider. None with the switch off.
+  const lines = useMemo(() => (crossrefOn && crossrefs ? crossrefLines(crossrefs, limit) : []), [crossrefOn, crossrefs, limit])
+  const noLine = useMemo(() => (crossrefOn && crossrefs ? booksWithNoCrossrefLine(books, crossrefs, limit).length : 0), [books, crossrefOn, crossrefs, limit])
 
   return (
     <div className="ref-page" data-page="quotations">
@@ -49,9 +80,48 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
         <h1>Quotations</h1>
         <p className="ref-lead">
           Which books of the New Testament quote which books of the Old Testament. A line joins two books that have one quotation link or more. The color of a line goes from the book
-          that quotes to the book that it quotes. Select a book to see its lines.
+          that quotes to the book that it quotes. Select a book to see its lines. Switch on Cross-references to see which books refer to each other in
+          any direction. A cross-reference is not a quotation.
         </p>
+        {/* The switch "Cross-references", in the form of the other switches: the name, and the state "On" or "Off".
+            Its name is "Cross-references"; the state is aria-pressed. */}
+        <button type="button" className="q-switch" aria-pressed={crossrefOn} onClick={() => setCrossrefOn(!crossrefOn)}>
+          <span>Cross-references</span>
+          <span className="q-switch-state" aria-hidden="true">
+            {crossrefOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        {/* The slider row: only with the switch on. The value is in the state of the page. docs/DESIGN.md section 24.4. */}
+        {crossrefOn && (
+          <div className="q-limit">
+            <label htmlFor={limitId}>Least links for a line</label>
+            <input
+              id={limitId}
+              type="range"
+              min={MIN_LIMIT}
+              max={MAX_LIMIT}
+              step={1}
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value))}
+            />
+            <output htmlFor={limitId} className="q-limit-value">
+              {limit}
+            </output>
+            <span className="q-limit-count">
+              {lines.length} {lines.length === 1 ? 'line' : 'lines'}
+              {noLine > 0 && (
+                <>
+                  {'. '}
+                  <span className="q-limit-none">
+                    {noLine} {noLine === 1 ? 'book has' : 'books have'} no cross-reference line at this setting.
+                  </span>
+                </>
+              )}
+            </span>
+          </div>
+        )}
         {error && <p role="alert">The quotation links did not load. {error}</p>}
+        {crossrefOn && crossrefError && <p role="alert">The cross-reference links did not load. {crossrefError}</p>}
         {layout === 'narrow' && (
           <select className="q-select" aria-label="Select a book" value={selected ?? ''} onChange={(e) => setSelected(e.target.value || null)}>
             <option value="">Select a book</option>
@@ -63,11 +133,12 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
           </select>
         )}
         <div className="q-layout" data-ready={pairs !== null}>
-          {pairs && <Diagram books={books} pairs={pairs} layout={layout} selected={selected} onSelect={toggle} />}
+          {pairs && <Diagram books={books} pairs={pairs} crossrefs={lines} layout={layout} selected={selected} onSelect={toggle} />}
           {pairs && book && (
             <BookList
               books={books}
               pairs={pairs}
+              crossrefs={crossrefOn ? lines : null}
               book={book}
               headingRef={panelHeading}
               onSelect={(id) => {
@@ -77,7 +148,10 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
             />
           )}
         </div>
-        <p className="ref-foot">From the Bible Quotation Database. A thicker line has more quotation links.</p>
+        <p className="ref-foot">
+          From the Bible Quotation Database. A thicker line has more quotation links.
+          {crossrefOn && ' Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the slider shows.'}
+        </p>
       </main>
     </div>
   )
@@ -86,14 +160,18 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
 interface DiagramProps {
   books: Book[]
   pairs: QuotationPair[]
+  /** The cross-reference lines at the limit. Empty with the switch off. */
+  crossrefs: CrossrefPair[]
   layout: ScreenLayout
   selected: string | null
   onSelect: (id: string) => void
 }
 
-function Diagram({ books, pairs, layout, selected, onSelect }: DiagramProps) {
+function Diagram({ books, pairs, crossrefs, layout, selected, onSelect }: DiagramProps) {
   const size = layout === 'narrow' ? NARROW_SIZE : WIDE_SIZE
   const d = useMemo(() => diagram(books, pairs, size), [books, pairs, size])
+  // The cross-reference lines use the same curve as the quotation lines. A cross-reference line has no direction.
+  const x = useMemo(() => diagram(books, crossrefs, size).lines, [books, crossrefs, size])
   const ids = useId().replace(/:/g, '')
   const linked = useMemo(() => {
     const set = new Set<string>()
@@ -102,8 +180,14 @@ function Diagram({ books, pairs, layout, selected, onSelect }: DiagramProps) {
         if (p.from === selected) set.add(p.to)
         if (p.to === selected) set.add(p.from)
       }
+    // A name with a cross-reference line to the selected book also keeps its color. docs/DESIGN.md section 24.4.
+    if (selected)
+      for (const p of crossrefs) {
+        if (p.from === selected) set.add(p.to)
+        if (p.to === selected) set.add(p.from)
+      }
     return set
-  }, [pairs, selected])
+  }, [pairs, crossrefs, selected])
   // The hit area of a name: the room of one book along the circle, 24 px at most, and 24 px at least
   // on the wide diagram. src/reference/quotationLayout.ts, function hitHeight.
   const hit = hitHeight(size, d.unit)
@@ -136,6 +220,27 @@ function Diagram({ books, pairs, layout, selected, onSelect }: DiagramProps) {
         {d.arcs.map((a, i) => (
           <path key={i} d={a.d} fill="none" stroke={a.color} strokeWidth={size.arcWidth} />
         ))}
+        {/* The cross-reference lines, under the quotation lines. docs/DESIGN.md sections 24.3 and 24.4. */}
+        {x.map((l, i) => {
+          const on = !selected || l.pair.from === selected || l.pair.to === selected
+          return (
+            <path
+              key={`x${i}`}
+              className="q-echo"
+              data-from={l.pair.from}
+              data-to={l.pair.to}
+              data-n={l.pair.n}
+              data-on={on}
+              d={l.d}
+              fill="none"
+              stroke={CROSSREF_INK}
+              strokeWidth={crossrefWidth(size, l.pair.n)}
+              strokeOpacity={selected ? (on ? 0.7 : 0.03) : 0.22}
+              strokeDasharray="3 3"
+              strokeLinecap="round"
+            />
+          )
+        })}
         {d.lines.map((l, i) => {
           const on = !selected || l.pair.from === selected || l.pair.to === selected
           return (
@@ -201,16 +306,18 @@ function Diagram({ books, pairs, layout, selected, onSelect }: DiagramProps) {
 interface BookListProps {
   books: Book[]
   pairs: QuotationPair[]
+  /** The cross-reference lines at the limit, or null with the switch off. */
+  crossrefs: CrossrefPair[] | null
   book: Book
   headingRef: RefObject<HTMLHeadingElement | null>
   onSelect: (id: string) => void
 }
 
 /** The text form of the lines of the selected book. */
-function BookList({ books, pairs, book, headingRef, onSelect }: BookListProps) {
+function BookList({ books, pairs, crossrefs, book, headingRef, onSelect }: BookListProps) {
   const lists = quotationLists(books, pairs, book.id)
   const color = groupVar(groupOf(book))
-  const list = (items: { book: Book; n: number }[], label: string) =>
+  const list = (items: { book: Book; n: number }[], label: string, unit: [string, string] = ['quotation link', 'quotation links']) =>
     items.length ? (
       <ul aria-label={label}>
         {items.map((it) => (
@@ -220,7 +327,7 @@ function BookList({ books, pairs, book, headingRef, onSelect }: BookListProps) {
             </button>
             <span>
               {it.n}
-              <span className="sr-only"> {it.n === 1 ? 'quotation link' : 'quotation links'}</span>
+              <span className="sr-only"> {it.n === 1 ? unit[0] : unit[1]}</span>
             </span>
           </li>
         ))}
@@ -238,6 +345,12 @@ function BookList({ books, pairs, book, headingRef, onSelect }: BookListProps) {
       {list(lists.quotes, `Books that ${book.name} quotes`)}
       <h3>Books that quote it</h3>
       {list(lists.quotedBy, `Books that quote ${book.name}`)}
+      {crossrefs && (
+        <>
+          <h3>Cross-references</h3>
+          {list(crossrefList(books, crossrefs, book.id), `Books with cross-reference lines to ${book.name}`, ['cross-reference link', 'cross-reference links'])}
+        </>
+      )}
       <a className="q-open" href={bookHref(book.id)}>
         Open {book.name}
         <span aria-hidden="true"> ›</span>

@@ -127,7 +127,7 @@ export function SourcesPage() {
             Cross-references: <a href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a>, under the{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International licence (CC BY 4.0)</a>. The
             site shows a part of these links, the ones with the most votes, and adds their votes between chapters for the read-with list of each
-            chapter.
+            chapter. The Quotations page also counts these links for each pair of books, the ones with 20 votes or more.
           </p>
           <p>
             Cross-reference lines under the section headings: the USFM files of the Berean Standard Bible, in the public domain.

@@ -2923,3 +2923,79 @@ Changes A to E fit the rules as they were. Changes F to K come from the rule of 
 - The four cover statements with a finding of step 6 of Task 56 keep their words: Psalms, Proverbs, Ecclesiastes, and Song of Solomon. The cover gives the traditional view. Three of them do not have the words "By tradition". Arthur did not decide on this.
 - The notes on the 27 books of the New Testament cite other sources. No task checked those sources.
 - No introduction is approved. Arthur's own reading is the step after Task 57.
+
+---
+
+## 24. Quotations: cross-references in all four directions, of 2026-12-07
+
+### 24.1 The decision
+
+Arthur asked on 2026-12-07 for all cross-referencing quotes in four directions: NT to OT, NT to NT, OT to OT, and OT to NT. The chat measured the data first. Arthur then chose these three things:
+
+1. Option C. The quotation lines stay as they are. A switch adds cross-reference lines in all four directions.
+2. A slider sets how many links a pair of books needs. The first value is 10.
+3. For the books that have no cross-reference line at the selected value, nothing special happens. The page says how many books have none.
+
+### 24.2 What the data has
+
+- The page had one source, the Bible Quotation Database. It has quotes of the OT in the NT only. `public/data/quotation-pairs.json` has 129 book pairs and 523 quotation links, all NT to OT.
+- OT to NT is not a quotation direction. An OT book cannot quote an NT book, because it is older. The list "Books that quote it" on the page shows these same links from the OT side. Nothing is added for it.
+- NT to NT: no approved source has quotation data. Known cases exist, for example 1 Timothy 5:18 and Luke 10:7. Rule of section 4.5: the site has no link that no source gives, and no person adds a link by hand.
+- OT to OT: one possible source, T'OMIM, CC BY 4.0, on Zenodo (record 19135731, DOI 10.5281/zenodo.19135731). The page of the record says it has 554 narrative pairs of the Chronicles tradition and 256 poetic pairs. It is not an approved source. Task 58 is a report on it. The chat could not download it, and did not read its content.
+- The Bible Quotation Database has 47 more NT to OT book pairs. The fit rule of section 4.5 made them echo links, so the quotation lines do not show them. This section does not change that.
+- Cross-references of all four directions: the OpenBible.info set, which the site has already. They are echo links. They have no direction.
+
+### 24.3 The rules
+
+1. The quotation lines do not change. Same data, same colors, same thickness.
+2. The first sentence of the page stays as Arthur decided it in section 7.8: "Which books of the New Testament quote which books of the Old Testament." The chat adds one sentence after the sentences that are there now: "Switch on Cross-references to see which books refer to each other in any direction. A cross-reference is not a quotation." This sentence is a value of the chat.
+3. A cross-reference line joins two books. Its source is the OpenBible.info set only. The links are those of `readOpenBible` in `scripts/links-common.mjs`: a row and its reverse are one link, with the higher votes. A link counts if it has 20 votes or more, the limit of section 4.5. A link between two passages of the same book does not count.
+4. The count of a pair of books, `n`, is the number of such links between the two books.
+5. A pair that has a quotation line gets no cross-reference line. The quotation line takes priority, as in section 4.5.
+6. A cross-reference line has no direction and no color of a group. Its color is the name `--quote-name-dim`. It is dashed, and it is under the quotation lines.
+7. The limit. A pair shows if `n` is the value of the slider or more. The slider goes from 1 to 50 in steps of 1. The first value is 10. It is the number of links that the chat used in its first render. A change of the slider does not change a quotation line.
+8. The slider shows only when the switch is on.
+9. A selected book. Its cross-reference lines are bright and the other lines are dim, as for the quotation lines. The list of the book gets a third group, "Cross-references", after "Books that quote it". It has the books with a line at the selected limit, with `n` for each, with most links first, then Bible order. A book with no such line shows "None."
+
+### 24.4 The look: values of the chat, with no decision of Arthur
+
+Arthur approved the look from the renders of 2026-12-07 in the chat, at 1440 px and at 390 px.
+
+- The switch. A row below the first paragraph, with the shape and the words of the other switches: the label "Cross-references" and the state "On" or "Off". It is off at the first visit. It stores nothing.
+- The slider row, below the switch row, with a visible label "Least links for a line", the slider, its value, and the count of lines. Example: "10  247 lines". The value of the slider stays in the state of the page and is not stored.
+- When the count of books with no cross-reference line is above 0, the row says it after the count: "15 books have no cross-reference line at this setting." The count uses the cross-reference lines only. A book with a quotation line but no cross-reference line is in the count.
+- The slider is a native range input with a label. Its target is 24 px high or more. The line `accent-color` takes the name of the color of the switch.
+- A cross-reference line. Stroke `--quote-name-dim`. Dash "3 3". Width: the quotation line width of the same count step, times 0.55, and 0.6 at the least. Opacity 0.22. With a book selected: 0.7 for a line of the book and 0.03 for the others. The quotation line has 0.4 and, with a book selected, 0.9 and 0.04, as now.
+- The names of the books. With a book selected, a name with a line to it, quotation or cross-reference, keeps its color. Other names are gray, as now.
+- The foot line of the page. With the switch off it is as now. With the switch on it has a second sentence: "Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the slider shows."
+- The Sources page. The section "Links between passages" says that the Quotations page also counts the OpenBible.info links for each pair of books, with 20 votes or more. This is the statement of a change of the data that CC BY 4.0 asks for.
+
+### 24.5 The numbers
+
+The chat made these numbers with `scripts/build-crossref-pairs.mjs` on 2026-12-07.
+
+| Number | Value |
+|---|---|
+| Links of `readOpenBible` | 301,528 |
+| Links with 20 votes or more | 15,901 |
+| Pairs of books with at least one such link | 1,139 of 2,145 |
+| Of these, pairs with a quotation line, left out | 125 |
+| Pairs in `public/data/crossref-pairs.json` | 1,014 |
+| OT to OT, between the testaments, NT to NT | 361, 367, 286 |
+| Largest `n` | 352 |
+| Pairs with `n` of 1, 3, 5, 10, 20, 50 or more | 1,014, 574, 414, 247, 146, 37 |
+| Books with no cross-reference line at 10 | 15 |
+| File size of `crossref-pairs.json` | 42,286 bytes |
+| SHA-256 of `crossref-pairs.json` | `e09347956c1684878d27e8d02dfbf594c2569f79cf053ac910b4ea076013a9cc` |
+
+If your numbers differ, find the cause and give it. Do not change the code to make the numbers agree.
+
+The renders of the chat used a simpler merge of the rows and gave 251 lines at 10. The number of the script, 247, is the correct one.
+
+### 24.6 Known limits
+
+- A cross-reference line has no direction, because the source has none.
+- The count of a pair grows with the length of the two books. At 10, 15 short books have no line, for example Jude and Philemon. Arthur chose on 2026-12-07 to leave this as it is, with the slider and the sentence of 24.4.
+- With the switch on and a low limit the diagram is dense. At 1 the page shows 1,014 gray lines.
+- NT to NT and OT to OT have no quotation line until Task 58 and a decision of Arthur.
+- No one checked the page with a screen reader, in dark mode, or on a real phone.

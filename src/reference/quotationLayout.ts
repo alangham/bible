@@ -6,7 +6,7 @@
 //   circle, through the middles of the two groups.
 
 import { groupOf, groupVar, type Book, type GroupName } from '../data/books.ts'
-import type { QuotationPair } from '../data/dates.ts'
+import type { CrossrefPair, QuotationPair } from '../data/dates.ts'
 import { groupBlocks } from '../wall/layout.ts'
 
 export interface DiagramSize {
@@ -165,4 +165,43 @@ export function quotationLists(books: Book[], pairs: QuotationPair[], id: string
       .sort(byCount('from'))
       .map((p) => ({ book: book(p.from), n: p.n })),
   }
+}
+
+/**
+ * The cross-reference lines at a limit: the pairs with `limit` links or more. The order of the file stays.
+ * docs/DESIGN.md section 24.3 rule 7.
+ */
+export function crossrefLines(pairs: CrossrefPair[], limit: number): CrossrefPair[] {
+  return pairs.filter((p) => p.n >= limit)
+}
+
+/**
+ * The books with no cross-reference line at a limit, in Bible order. A book with a quotation line but no
+ * cross-reference line is one of them. docs/DESIGN.md section 24.4.
+ */
+export function booksWithNoCrossrefLine(books: Book[], pairs: CrossrefPair[], limit: number): Book[] {
+  const lined = new Set<string>()
+  for (const p of crossrefLines(pairs, limit)) {
+    lined.add(p.from)
+    lined.add(p.to)
+  }
+  return books.filter((b) => !lined.has(b.id))
+}
+
+/**
+ * The third group of the list of a book: the books with a cross-reference line to it. Most links first, then
+ * Bible order. docs/DESIGN.md section 24.3 rule 9. `lines` are the cross-reference lines at the selected limit.
+ */
+export function crossrefList(books: Book[], lines: CrossrefPair[], id: string): { book: Book; n: number }[] {
+  const order = new Map(books.map((b, i) => [b.id, i]))
+  return lines
+    .filter((p) => (p.from === id || p.to === id) && order.has(p.from) && order.has(p.to))
+    .map((p) => ({ other: p.from === id ? p.to : p.from, n: p.n }))
+    .sort((x, y) => y.n - x.n || order.get(x.other)! - order.get(y.other)!)
+    .map((x) => ({ book: books[order.get(x.other)!], n: x.n }))
+}
+
+/** The width of a cross-reference line: the quotation line width of the same count step, times 0.55, and 0.6 at the least. */
+export function crossrefWidth(size: DiagramSize, n: number): number {
+  return Math.max(0.6, Math.round(size.lineWidths[lineStep(n)] * 0.55 * 1000) / 1000)
 }

@@ -31,12 +31,12 @@ const meaning = (page: Page) => page.locator('.q-steps-meaning')
 
 /** The six line steps of docs/DESIGN.md section 24.7: the name of each step and its count of lines. */
 const STEPS = [
-  ['37 lines, 50 links or more', 37],
-  ['146 lines, 20 links or more', 146],
-  ['247 lines, 10 links or more', 247],
-  ['414 lines, 5 links or more', 414],
-  ['574 lines, 3 links or more', 574],
-  ['1,014 lines, 1 link or more', 1014],
+  ['38 lines, 50 links or more', 38],
+  ['147 lines, 20 links or more', 147],
+  ['249 lines, 10 links or more', 249],
+  ['419 lines, 5 links or more', 419],
+  ['578 lines, 3 links or more', 578],
+  ['1,020 lines, 1 link or more', 1020],
 ] as const
 const diagram = (page: Page) => page.getByRole('group', { name: 'Diagram of the quotation links between books' })
 
@@ -58,19 +58,19 @@ test.describe('Quotations page, cross-reference lines', () => {
       await expect(page.locator('.ref-foot')).toHaveText('From the Bible Quotation Database. A thicker line has more quotation links.')
     })
 
-    test(`with the switch on: 247 cross-reference lines at 10, and each step selects its count, ${name} layout`, async ({ page }) => {
+    test(`with the switch on: 249 cross-reference lines at 10, and each step selects its count, ${name} layout`, async ({ page }) => {
       await openQuotations(page, viewport)
       await crossrefSwitch(page).click()
       await expect(crossrefSwitch(page)).toHaveAttribute('aria-pressed', 'true')
       await expect(crossrefSwitch(page)).toHaveText('Cross-referencesOn')
       await expect(page.getByRole('slider')).toHaveCount(0)
       await expect(steps(page).getByRole('radio')).toHaveCount(6)
-      await expect(page.locator('.q-steps-step')).toHaveText(['3750+', '14620+', '24710+', '4145+', '5743+', '1,0141+'])
-      await expect(step(page, '247 lines, 10 links or more')).toBeChecked()
+      await expect(page.locator('.q-steps-step')).toHaveText(['3850+', '14720+', '24910+', '4195+', '5783+', '1,0201+'])
+      await expect(step(page, '249 lines, 10 links or more')).toBeChecked()
       await expect(steps(page).locator('input:checked')).toHaveCount(1)
-      await expect(page.locator('.q-echo')).toHaveCount(247)
+      await expect(page.locator('.q-echo')).toHaveCount(249)
       await expect(page.locator('.q-line')).toHaveCount(129)
-      await expect(meaning(page)).toHaveText('247 lines: pairs of books with 10 links or more. 15 books have no cross-reference line at this setting.')
+      await expect(meaning(page)).toHaveText('249 lines: pairs of books with 10 links or more. 15 books have no cross-reference line at this setting.')
       await expect(page.locator('.ref-foot')).toHaveText(
         'From the Bible Quotation Database. A thicker line has more quotation links. Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the selected step shows.',
       )
@@ -83,10 +83,10 @@ test.describe('Quotations page, cross-reference lines', () => {
         await expect(page.locator('.q-line')).toHaveCount(129)
       }
       // At 1, each book has a cross-reference line, so the sentence has no second sentence about books.
-      await expect(meaning(page)).toHaveText('1,014 lines: pairs of books with 1 link or more.')
+      await expect(meaning(page)).toHaveText('1,020 lines: pairs of books with 1 link or more.')
       await expect(page.locator('.q-steps-none')).toHaveCount(0)
       // Each line is in the data file, with n at the limit or more, and it is gray and dashed.
-      await step(page, '146 lines, 20 links or more').click()
+      await step(page, '147 lines, 20 links or more').click()
       const lines = await page.locator('.q-echo').evaluateAll((els) =>
         els.map((e) => ({ from: e.getAttribute('data-from')!, to: e.getAttribute('data-to')!, n: Number(e.getAttribute('data-n')), dash: e.getAttribute('stroke-dasharray') })),
       )
@@ -107,7 +107,7 @@ test.describe('Quotations page, cross-reference lines', () => {
       await expect(list.locator('h3')).toHaveText(['Books that it quotes', 'Books that quote it', 'Cross-references'])
       // Jude has no cross-reference line at 10.
       await expect(list.locator('h3').nth(2).locator('+ p')).toHaveText('None.')
-      await step(page, '1,014 lines, 1 link or more').click()
+      await step(page, '1,020 lines, 1 link or more').click()
       const others = crossrefs
         .filter((p) => p.from === 'jude' || p.to === 'jude')
         .map((p) => ({ id: p.from === 'jude' ? p.to : p.from, n: p.n }))
@@ -132,47 +132,47 @@ test.describe('Quotations page, cross-reference lines', () => {
     await page.keyboard.press('Space')
     await expect(crossrefSwitch(page)).toHaveAttribute('aria-pressed', 'true')
     await page.keyboard.press('Tab')
-    await expect(step(page, '247 lines, 10 links or more')).toBeFocused()
+    await expect(step(page, '249 lines, 10 links or more')).toBeFocused()
     // The other steps are not stops of the Tab key: the next Tab leaves the group.
     await page.keyboard.press('Tab')
     await expect(steps(page).locator('input:focus')).toHaveCount(0)
     await page.keyboard.press('Shift+Tab')
-    await expect(step(page, '247 lines, 10 links or more')).toBeFocused()
+    await expect(step(page, '249 lines, 10 links or more')).toBeFocused()
     await page.keyboard.press('ArrowRight')
-    await expect(step(page, '414 lines, 5 links or more')).toBeFocused()
-    await expect(step(page, '414 lines, 5 links or more')).toBeChecked()
-    await expect(page.locator('.q-echo')).toHaveCount(414)
+    await expect(step(page, '419 lines, 5 links or more')).toBeFocused()
+    await expect(step(page, '419 lines, 5 links or more')).toBeChecked()
+    await expect(page.locator('.q-echo')).toHaveCount(419)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
-    await expect(step(page, '1,014 lines, 1 link or more')).toBeFocused()
-    await expect(page.locator('.q-echo')).toHaveCount(1014)
+    await expect(step(page, '1,020 lines, 1 link or more')).toBeFocused()
+    await expect(page.locator('.q-echo')).toHaveCount(1020)
     // At the end, the next step is the first step.
     await page.keyboard.press('ArrowRight')
-    await expect(step(page, '37 lines, 50 links or more')).toBeFocused()
-    await expect(step(page, '37 lines, 50 links or more')).toBeChecked()
-    await expect(page.locator('.q-echo')).toHaveCount(37)
+    await expect(step(page, '38 lines, 50 links or more')).toBeFocused()
+    await expect(step(page, '38 lines, 50 links or more')).toBeChecked()
+    await expect(page.locator('.q-echo')).toHaveCount(38)
     // At the start, the previous step is the last step.
     await page.keyboard.press('ArrowLeft')
-    await expect(step(page, '1,014 lines, 1 link or more')).toBeFocused()
+    await expect(step(page, '1,020 lines, 1 link or more')).toBeFocused()
     await page.keyboard.press('ArrowUp')
-    await expect(step(page, '574 lines, 3 links or more')).toBeFocused()
-    await expect(page.locator('.q-echo')).toHaveCount(574)
-    await expect(meaning(page)).toHaveText('574 lines: pairs of books with 3 links or more. 3 books have no cross-reference line at this setting.')
+    await expect(step(page, '578 lines, 3 links or more')).toBeFocused()
+    await expect(page.locator('.q-echo')).toHaveCount(578)
+    await expect(meaning(page)).toHaveText('578 lines: pairs of books with 3 links or more. 3 books have no cross-reference line at this setting.')
     await crossrefSwitch(page).focus()
     await page.keyboard.press('Enter')
     await expect(crossrefSwitch(page)).toHaveAttribute('aria-pressed', 'false')
     await expect(page.locator('.q-echo')).toHaveCount(0)
   })
 
-  test('the switch and the line steps store nothing: a new visit has the switch off and the step of 247 lines', async ({ page }) => {
+  test('the switch and the line steps store nothing: a new visit has the switch off and the step of 249 lines', async ({ page }) => {
     await openQuotations(page, WIDE)
     await crossrefSwitch(page).click()
-    await step(page, '574 lines, 3 links or more').click()
+    await step(page, '578 lines, 3 links or more').click()
     await page.reload()
     await expect(page.locator('.q-layout')).toHaveAttribute('data-ready', 'true')
     await expect(crossrefSwitch(page)).toHaveAttribute('aria-pressed', 'false')
     await crossrefSwitch(page).click()
-    await expect(step(page, '247 lines, 10 links or more')).toBeChecked()
+    await expect(step(page, '249 lines, 10 links or more')).toBeChecked()
   })
 
   test('the bars: a taller bar has more lines, and the selected bar has a different color', async ({ page }) => {
@@ -181,9 +181,9 @@ test.describe('Quotations page, cross-reference lines', () => {
     const heights = await page.locator('.q-steps-bar').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))
     expect(heights).toHaveLength(6)
     for (let i = 1; i < heights.length; i++) expect(heights[i]).toBeGreaterThan(heights[i - 1])
-    // The largest bar is 4 + 56 px high, and the bar of 37 lines is 4 + 56 * sqrt(37 / 1014) px high.
+    // The largest bar is 4 + 56 px high, and the bar of 38 lines is 4 + 56 * sqrt(38 / 1020) px high.
     expect(heights[5]).toBeCloseTo(60, 0)
-    expect(heights[0]).toBeCloseTo(4 + 56 * Math.sqrt(37 / 1014), 0)
+    expect(heights[0]).toBeCloseTo(4 + 56 * Math.sqrt(38 / 1020), 0)
     const colors = await page.locator('.q-steps-bar').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor))
     expect(new Set(colors.filter((_, i) => i !== 2)).size).toBe(1)
     expect(colors[2]).not.toBe(colors[0])

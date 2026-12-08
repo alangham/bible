@@ -490,15 +490,17 @@ for (const vp of VIEWPORTS) {
       await expect(line(fresh).getByRole('button', { name: /Romans 16:25/ })).toHaveCount(1)
     })
 
-    test('with the echo links on, Matthew 13:35 and 1 Timothy 3:16 have no control for Romans 16:25; with the Berean Standard Bible they have one', async ({ page }) => {
-      for (const [book, c] of [
-        ['matthew', 13],
-        ['1-timothy', 3],
+    test('with the echo links on, Matthew 13:35 has no control for Romans 16:25; with the Berean Standard Bible it has one', async ({ page }) => {
+      // Task 64: with the OpenBible.info data of 2026-12-07, the limit of section 4.5 no longer keeps the link from
+      // 1 Timothy 3:16 to Romans 16:25, so 1 Timothy 3 has no such control in either translation. Before Task 64 this test also had 1 Timothy 3.
+      for (const [book, c, bsb] of [
+        ['matthew', 13, 1],
+        ['1-timothy', 3, 0],
       ] as const) {
         for (const t of ['web', 'bsb'] as const) {
           const p = await openFresh(page, vp.size, t, book, c)
           const controls = chapter(p, book, c).getByRole('button', { name: /Romans 16:25/ })
-          await expect(controls, `${book} ${c} ${t}`).toHaveCount(t === 'web' ? 0 : 1)
+          await expect(controls, `${book} ${c} ${t}`).toHaveCount(t === 'web' ? 0 : bsb)
           await p.close()
         }
       }

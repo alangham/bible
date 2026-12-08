@@ -127,12 +127,12 @@ describe('links and the verses of each translation', () => {
       .sort()
   }
 
-  it('finds the links of HIDDEN_LINKS for each translation: none for the Berean Standard Bible and the King James Version, and three for the World English Bible', () => {
-    expect(links.size).toBe(3866)
+  it('finds the links of HIDDEN_LINKS for each translation: none for the Berean Standard Bible and the King James Version, and two for the World English Bible', () => {
+    expect(links.size).toBe(3878)
     expect(missing('text')).toEqual([...HIDDEN_LINKS.bsb].sort())
     expect(missing('text-kjv')).toEqual([...HIDDEN_LINKS.kjv].sort())
     expect(missing('text-web')).toEqual([...HIDDEN_LINKS.web].sort())
-    expect(missing('text-web')).toEqual(['h1733', 'o3385', 'o3515'])
+    expect(missing('text-web')).toEqual(['h1733', 'o3395'])
   })
 
   it('gives no mark to a link of HIDDEN_LINKS on the pages of its translation, and a mark on the pages of the two other translations', () => {
@@ -140,7 +140,7 @@ describe('links and the verses of each translation', () => {
       const m = marksOf(JSON.parse(readFileSync(join(root, 'public/data/links', `${book}.json`), 'utf8')) as BookLinks, book, c, t)
       return [...m.verses.values(), ...m.headings.values()].flat().map((e) => e.link.id)
     }
-    for (const [book, c, id] of [['matthew', 13, 'o3385'], ['1-timothy', 3, 'o3515'], ['jude', 1, 'h1733'], ['romans', 16, 'h1733']] as const) {
+    for (const [book, c, id] of [['matthew', 13, 'o3395'], ['jude', 1, 'h1733'], ['romans', 16, 'h1733']] as const) {
       expect(at(book, c, 'web'), `${book} ${c} web`).not.toContain(id)
       expect(at(book, c, 'bsb'), `${book} ${c} bsb`).toContain(id)
       expect(at(book, c, 'kjv'), `${book} ${c} kjv`).toContain(id)

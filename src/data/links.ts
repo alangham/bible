@@ -77,7 +77,10 @@ export function headingKey(text: string, verse: number): string {
 export const HIDDEN_LINKS: Readonly<Record<Translation, readonly string[]>> = {
   bsb: [],
   kjv: [],
-  web: ['h1733', 'o3385', 'o3515'],
+  // Task 64: the OpenBible.info data of 2026-12-07 renumbers the links o####, and the limit of section 4.5 no longer
+  // keeps the link from 1 Timothy 3:16 to Romans 16:25. Before Task 64 the list was 'h1733', 'o3385', 'o3515'.
+  // docs/DESIGN.md section 13.4.
+  web: ['h1733', 'o3395'],
 }
 
 /**

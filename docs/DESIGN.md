@@ -755,8 +755,9 @@ Arthur decided on 2026-11-16: the site keeps the verse numbers of the source, an
 - The World English Bible pages show the same marks, margin labels, and pop-ups. The pop-up shows the linked passage in the translation that the reader reads.
 - The label of section 8.4 shows on the World English Bible pages also: "The quoted words are from the Berean Standard Bible."
 - One rule is new: on the pages of a translation, a link does not show when one of its two passages starts at a verse that the data of that translation does not have. The link data does not change. No person and no agent removes a link.
-- The rule applies to 3 of the 3,866 links, on the World English Bible pages only. All 3 are echo links to Romans 16:25: `o3385` from Matthew 13:35, `o3515` from 1 Timothy 3:16, and `h1733` between the heading "Doxology" of Romans 16 and the heading "Doxology" of Jude.
-- What the reader sees on the World English Bible pages: Matthew 13:35 and 1 Timothy 3:16 have one echo link fewer. In Jude, the cross-reference line "(Romans 16:25–27)" shows as words, with no control. The designer ran the built site of Task 28 with the link `h1733` left out of the link data of Jude, and the line showed in this form.
+- The rule applies to 2 of the 3,878 links, on the World English Bible pages only. Both are echo links to Romans 16:25: `o3395` from Matthew 13:35, and `h1733` between the heading "Doxology" of Romans 16 and the heading "Doxology" of Jude. From Task 64, with the OpenBible.info data of 2026-12-07, Arthur's decision of 2026-12-08.
+- Before Task 64: the rule applied to 3 of the 3,866 links: `o3385` from Matthew 13:35, `o3515` from 1 Timothy 3:16, and `h1733`. The data of 2026-12-07 renumbers the links of OpenBible.info, and its link from 1 Timothy 3:16 to Romans 16:25 has 24 votes, 25 before. Other links of the same verses rose, so the limit of section 4.5 no longer keeps it, and the link data has no such link.
+- What the reader sees on the World English Bible pages: Matthew 13:35 has one echo link fewer. Before Task 64, 1 Timothy 3:16 also had one echo link fewer. In Jude, the cross-reference line "(Romans 16:25–27)" shows as words, with no control. The designer ran the built site of Task 28 with the link `h1733` left out of the link data of Jude, and the line showed in this form.
 - The rule applies to no link on the pages of the two other translations. The designer checked this on 2026-11-16 against the site data. In the Berean data, 2 links start at a verse that the main text does not have, Mark 9:44 and Mark 15:28. The Berean data has an item with a note for each, so these links show, as before.
 - A page address with a verse that the translation does not have opens its chapter at the top. Example: `#/book/romans/16/25`.
 - When the reader changes the translation and the new text does not have the verse at the top of the page, the page keeps the verse before it. Task 21 has this rule.
@@ -792,13 +793,13 @@ Arthur decided on 2026-11-16: the site keeps the verse numbers of the source, an
 
 - The form of Romans 14:24 to 14:26 on the page: one text block of the paragraph style.
 - The rule for the heading "Doxology" of Romans 16, in section 13.3.
-- The rule for the 3 links, in section 13.4.
+- The rule for the links of section 13.4: 2 links from Task 64, 3 links before Task 64.
 - The value `web` and the name of the data folder.
 - The words of the credit on the Sources page.
 
 ### 13.9 Not decided and not checked
 
-1. An option that the designer did not take: the World English Bible pages show the heading "Doxology", its cross-reference line, and the 3 links at Romans 14:24, where the words are. This needs a rule that moves a heading of the Berean data, and a map of the verse numbers 16:25 to 16:27 to 14:24 to 14:26. Arthur can ask for it.
+1. An option that the designer did not take: the World English Bible pages show the heading "Doxology", its cross-reference line, and the 3 links at Romans 14:24, where the words are. This needs a rule that moves a heading of the Berean data, and a map of the verse numbers 16:25 to 16:27 to 14:24 to 14:26. Arthur can ask for it. From Task 64 the rule of section 13.4 applies to 2 links, so this option is for 2 links. Before Task 64: 3 links.
 2. The pages of eBible.org do not say whether the name "World English Bible" can go with the headings and the paragraphs of a different source. Arthur did not ask eBible.org.
 3. The designer did not read the source files. Each number of this section about the source is from the report of Task 29.
 4. The report did not count the words-of-Jesus marks that go on over a verse number. Task 30 gives the number.
@@ -2963,7 +2964,7 @@ Arthur asked on 2026-12-07 for all cross-referencing quotes in four directions: 
 Arthur approved the look from the renders of 2026-12-07 in the chat, at 1440 px and at 390 px.
 
 - The switch. A row below the first paragraph, with the shape and the words of the other switches: the label "Cross-references" and the state "On" or "Off". It is off at the first visit. It stores nothing.
-- The slider row, below the switch row, with a visible label "Least links for a line", the slider, its value, and the count of lines. Example: "10  247 lines". The value of the slider stays in the state of the page and is not stored.
+- The slider row, below the switch row, with a visible label "Least links for a line", the slider, its value, and the count of lines. Example: "10  247 lines". This is the count before Task 64. Section 24.7 replaced the slider. The value of the slider stays in the state of the page and is not stored.
 - When the count of books with no cross-reference line is above 0, the row says it after the count: "15 books have no cross-reference line at this setting." The count uses the cross-reference lines only. A book with a quotation line but no cross-reference line is in the count.
 - The slider is a native range input with a label. Its target is 24 px high or more. The line `accent-color` takes the name of the color of the switch.
 - A cross-reference line. Stroke `--quote-name-dim`. Dash "3 3". Width: the quotation line width of the same count step, times 0.55, and 0.6 at the least. Opacity 0.22. With a book selected: 0.7 for a line of the book and 0.03 for the others. The quotation line has 0.4 and, with a book selected, 0.9 and 0.04, as now.
@@ -2973,31 +2974,33 @@ Arthur approved the look from the renders of 2026-12-07 in the chat, at 1440 px 
 
 ### 24.5 The numbers
 
-The chat made these numbers with `scripts/build-crossref-pairs.mjs` on 2026-12-07.
+The chat made these numbers with `scripts/build-crossref-pairs.mjs` on 2026-12-07. Task 64 made them again on 2026-12-08, with the OpenBible.info data of 2026-12-07 of section 27. The table has the numbers of Task 64.
 
 | Number | Value |
 |---|---|
 | Links of `readOpenBible` | 301,528 |
-| Links with 20 votes or more | 15,901 |
-| Pairs of books with at least one such link | 1,139 of 2,145 |
+| Links with 20 votes or more | 16,070 |
+| Pairs of books with at least one such link | 1,145 of 2,145 |
 | Of these, pairs with a quotation line, left out | 125 |
-| Pairs in `public/data/crossref-pairs.json` | 1,014 |
-| OT to OT, between the testaments, NT to NT | 361, 367, 286 |
-| Largest `n` | 352 |
-| Pairs with `n` of 1, 3, 5, 10, 20, 50 or more | 1,014, 574, 414, 247, 146, 37 |
+| Pairs in `public/data/crossref-pairs.json` | 1,020 |
+| OT to OT, between the testaments, NT to NT | 363, 370, 287 |
+| Largest `n` | 357, Psalms with Isaiah |
+| Pairs with `n` of 1, 3, 5, 10, 20, 50 or more | 1,020, 578, 419, 249, 147, 38 |
 | Books with no cross-reference line at 10 | 15 |
-| File size of `crossref-pairs.json` | 42,286 bytes |
-| SHA-256 of `crossref-pairs.json` | `e09347956c1684878d27e8d02dfbf594c2569f79cf053ac910b4ea076013a9cc` |
+| File size of `crossref-pairs.json` | 42,535 bytes |
+| SHA-256 of `crossref-pairs.json` | `5683646f2d0092eb0485feda65b5e5a8c89cf79d87173da0880def942ffaa29f` |
+
+Before Task 64, with the data of 2026-11-09: links with 20 votes or more 15,901; pairs with at least one such link 1,139; pairs 1,014; OT to OT, between the testaments, NT to NT 361, 367, 286; largest `n` 352, Psalms with Isaiah; pairs with `n` of 1, 3, 5, 10, 20, 50 or more 1,014, 574, 414, 247, 146, 37; 15 books with no line at 10; 42,286 bytes; SHA-256 `e09347956c1684878d27e8d02dfbf594c2569f79cf053ac910b4ea076013a9cc`. The links of `readOpenBible`, the pairs left out for a quotation line, and the books with no line at 10 do not change.
 
 If your numbers differ, find the cause and give it. Do not change the code to make the numbers agree.
 
-The renders of the chat used a simpler merge of the rows and gave 251 lines at 10. The number of the script, 247, is the correct one.
+The renders of the chat used a simpler merge of the rows and gave 251 lines at 10. The number of the script, 247, was the correct one before Task 64. From Task 64 it is 249.
 
 ### 24.6 Known limits
 
 - A cross-reference line has no direction, because the source has none.
 - The count of a pair grows with the length of the two books. At 10, 15 short books have no line, for example Jude and Philemon. Arthur chose on 2026-12-07 to leave this as it is, with the slider and the sentence of 24.4.
-- With the switch on and a low limit the diagram is dense. At 1 the page shows 1,014 gray lines.
+- With the switch on and a low limit the diagram is dense. At 1 the page shows 1,020 gray lines. Before Task 64: 1,014.
 - NT to NT and OT to OT have no quotation line until Task 58 and a decision of Arthur.
 - No one checked the page with a screen reader, in dark mode, or on a real phone.
 
@@ -3010,8 +3013,8 @@ This section replaces rule 2 of 24.1, rules 7 and 8 of 24.3, and the bullets of 
 The rules:
 
 1. The line steps have six steps, one for each limit of 24.5: 50, 20, 10, 5, 3, and 1. A pair shows if `n` is the limit of the selected step or more.
-2. The order is few lines first: 37, 146, 247, 414, 574, and 1,014 lines. The page counts the lines from `public/data/crossref-pairs.json`. No person writes a count by hand.
-3. The first step is the limit 10, with 247 lines. The selected step stays in the state of the page and is not stored.
+2. The order is few lines first: 38, 147, 249, 419, 578, and 1,020 lines. The page counts the lines from `public/data/crossref-pairs.json`. No person writes a count by hand. Before Task 64: 37, 146, 247, 414, 574, and 1,014 lines.
+3. The first step is the limit 10, with 249 lines. Before Task 64: 247 lines. The selected step stays in the state of the page and is not stored.
 4. The line steps show only when the switch "Cross-references" is on. A change of the step does not change a quotation line.
 
 The look: values of the chat, with Arthur's choice of variant B.
@@ -3019,17 +3022,17 @@ The look: values of the chat, with Arthur's choice of variant B.
 - The label above the steps: "How many cross-reference lines". Inrond 15 px, weight 600, `--ink`.
 - The row: the steps side by side, aligned at the bottom, with 6 px between them. In the wide layout the row is 420 px wide at most. In the narrow layout it is as wide as the column.
 - A step is one control with three parts, from the top: a bar, the count of lines, and the limit.
-- The bar. Its height is 4 px plus 56 px times the square root of the count divided by the largest count. So the step of 37 lines still has a bar. It is 70% as wide as the step, with top corners of 3 px. Not selected: `--switch-off`, opacity 0.45. Selected: `--ink`, opacity 1.
+- The bar. Its height is 4 px plus 56 px times the square root of the count divided by the largest count. So the step of 38 lines still has a bar. Before Task 64: the step of 37 lines. It is 70% as wide as the step, with top corners of 3 px. Not selected: `--switch-off`, opacity 0.45. Selected: `--ink`, opacity 1.
 - The count of lines: Inrond 14 px, `--ink`, with figures of one width. Selected: weight 700. A count of 1,000 or more has a comma.
 - The limit: the number and "+", for example "10+". Inrond 12 px, `--ink-secondary`.
 - A step under the pointer has the background `--hover`, with corners of 6 px.
-- The sentence below the row, in `--ink-secondary`, 15 px: "247 lines: pairs of books with 10 links or more. 15 books have no cross-reference line at this setting." The second sentence shows only when the count of books with no cross-reference line is above 0, by the rule of 24.4.
+- The sentence below the row, in `--ink-secondary`, 15 px: "249 lines: pairs of books with 10 links or more. 15 books have no cross-reference line at this setting." Before Task 64 the count was 247. The second sentence shows only when the count of books with no cross-reference line is above 0, by the rule of 24.4.
 - The foot line of the page, with the switch on, ends: "A line needs the number of links that the selected step shows."
 
 Keyboard and screen reader:
 
 - The six steps are one radio group with the name "How many cross-reference lines". The group is one stop of the Tab key. The arrow keys move the selection and the focus to the next step or the previous step, and wrap at the ends.
-- The name of a step is the count and the limit, for example "247 lines, 10 links or more".
+- The name of a step is the count and the limit, for example "249 lines, 10 links or more". Before Task 64: "247 lines, 10 links or more".
 - The sentence below the row is a polite live region. Task 60 says if it gives a problem in the axe check, as Task 59 step 10 did for the slider value.
 
 Not checked in the prototype: an axe check, a screen reader, a real phone, dark mode at 375 px, and a selected book with the line steps on.
@@ -3060,7 +3063,8 @@ The numbers are from Task 61 and from the count of the chat on 2026-12-08. The c
 
 ### 25.3 The rules
 
-1. The quotation lines and the cross-reference lines do not change: same data, same colors, same counts. The line steps of section 24.7 keep their counts 37, 146, 247, 414, 574, and 1,014.
+1. The quotation lines and the cross-reference lines do not change: same data, same colors, same counts. The line steps of section 24.7 keep their counts 38, 147, 249, 419, 578, and 1,020, the counts of Task 64.
+   Before Task 64: 37, 146, 247, 414, 574, and 1,014.
 2. A parallel line joins two different books of one testament. OT to OT and NT to NT only.
 3. The count of a pair, `n`, is the number of passages of the UBS file that have a verse of each of the two books. A passage with verses of three books counts once for each of the three pairs. A passage with verses of one book gives no pair.
 4. The source of a parallel line is the UBS database only. The file `public/data/parallel-pairs.json` has the items `from`, `to`, and `n`, with `from` first in Bible order, like `public/data/crossref-pairs.json`. A pair with a quotation line gets no parallel line. The data has no such pair, and the rule stays for a later source.
@@ -3153,3 +3157,28 @@ After Task 63, Arthur decided that the route changes to `#/connections`, and tha
 1. The address of the page is `#/connections`. The links of the top menu, of the menu panel, and of the reference bar go there.
 2. The old address `#/quotations` opens the same page, and the site changes the address to `#/connections` with no new entry in the browser history. So old links and bookmarks still work, and "Back" does not open the old address again.
 3. The page has the code name `quotations` in the router, and the component is `QuotationsPage`. The function that gives the address is `connectionsHref`, because it gives the new address. No file changes its name.
+
+## 27. The OpenBible.info data of 2026-12-07
+
+### 27.1 The decision
+
+Arthur downloaded a new version of the OpenBible.info cross-references on 2026-12-08. Its header line says `CC-BY 2026-12-07`. The file of the site says `CC-BY 2026-11-09`. The chat compared the two files on 2026-12-08:
+
+- Both have 344,799 rows. No row is new and none is gone. The pairs of verses are the same.
+- 17,025 rows have a new vote count: the mean change is +1.05, the highest rise is 10, and the highest fall is 2.
+- Rows with 20 votes or more: 17,726 before and 17,918 after. 198 rows rise to 20 votes or more, and 6 fall below 20 votes.
+
+Arthur chose to update the site to the new file. This is the same source, so it is not a new source and needs no new approval of a source.
+
+### 27.2 The rules
+
+1. The limit of 20 votes, and each other rule of section 4.5 and section 24.3, do not change. Only the data changes.
+2. Each number that names the OpenBible.info data comes from the scripts, not from a person. This includes the counts of the marks, the read-with lists, the cross-reference lines, the line steps of section 24.7, and the books with no line.
+3. The quotation links, the Berean links, the parallel lines, and `public/data/parallel-pairs.json` do not change. The set of quotation pairs does not change, because the Bible Quotation Database does not change.
+4. A number that changes in section 24.5, section 24.7, section 25.3 rule 1, or `docs/DATA-SOURCES.md` keeps its old value in one line that says "before Task 64", so the history stays.
+5. If the new file makes a book pair appear or disappear, the report says which pairs. Section 24.7 rule 1 (the six limits) does not change.
+
+### 27.3 Known limits
+
+- The chat did not compute the counts after the update. Task 64 gives them.
+- The chat could not open the page of OpenBible.info. The statement of the licence on the page is as in section 3 of `docs/DATA-SOURCES.md`, from a search result. Task 64 reads the whole section "About This Page" in a browser.

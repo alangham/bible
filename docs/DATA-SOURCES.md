@@ -117,7 +117,7 @@ These are findings. Arthur must decide on them. They do not change the design.
 ## 3. OpenBible.info cross-references
 
 - Use: source for echo links. Task 7.
-- Page: `https://www.openbible.info/labs/cross-references/`. Read on 2026-11-13.
+- Page: `https://www.openbible.info/labs/cross-references/`. Read on 2026-11-13, and again on 2026-12-08 at 14:41 CST in Task 64. On 2026-12-08 the section "About This Page" says that the data draws mainly on public-domain sources, mainly the Treasury of Scripture Knowledge, and that data from the Topical Bible and the Twitter Bible Search of OpenBible.info gave the first votes. It names no date of the data, no form of credit, and no new rule about the votes. The licence statement and its link are the same as below.
 - Download: `https://a.openbible.info/data/cross-references.zip`. About 2 MB.
 - Licence: Creative Commons Attribution 4.0 (CC BY 4.0). The page states: "Unless otherwise indicated, all content is licensed under a Creative Commons Attribution License." The link goes to `http://creativecommons.org/licenses/by/4.0/`.
 - Content: about 340,000 cross-references. The page says that most of the data comes from the Treasury of Scripture Knowledge, which is public domain. The data has votes.
@@ -135,11 +135,14 @@ These are findings. Arthur must decide on them. They do not change the design.
 
 ### Use in Task 7: echo links and read-with lists
 
-- Download: `https://a.openbible.info/data/cross-references.zip`, on 2026-11-14. 1,984,024 bytes. SHA-256 `d31c71a7b124227769a0bc8a24f048f53b327294e47033e64b5d2ae4aaf12b87`. The zip file is not committed.
-- The zip file holds one file, `cross_references.txt`, with the header line "From Verse, To Verse, Votes, #www.openbible.info CC-BY 2026-11-09". It is committed as `sources/openbible/cross_references.txt`: 8,303,274 bytes, SHA-256 `3916a74371a83fb1d461574a970e631957c84879f695c7e67951d078b6ecc315`, 344,799 rows.
-- Strength: each row has a vote count, from −86 to 1,318.
-- The site counts a row and its reverse as one link, with the higher votes. It leaves out 64 rows: 18 that cross two books, 1 with a verse that the Bible text does not have (3 John 1:15), and 45 that link a verse to a passage that starts at the same verse. 301,528 links remain.
-- Marks: the limit that Arthur approved on 2026-11-14 (docs/DESIGN.md section 4.5) keeps 2,076 echo links. Links that another source gives for the same pair are not counted twice.
+- Download: `https://a.openbible.info/data/cross-references.zip`, by Arthur on 2026-12-08 at 14:22 CST, the time of the file in his Downloads folder. 1,984,227 bytes. SHA-256 `ec8144fd34f09d0f4790f1ea13f38a61d3e9d2ac98852343a9f2647c9781d85f`. The zip file is not committed. Task 64.
+- Before Task 64: downloaded on 2026-11-14, 1,984,024 bytes, SHA-256 `d31c71a7b124227769a0bc8a24f048f53b327294e47033e64b5d2ae4aaf12b87`.
+- The zip file holds one file, `cross_references.txt`, with the header line "From Verse, To Verse, Votes, #www.openbible.info CC-BY 2026-12-07". The four parts of the header line are separated by tabs. It is committed as `sources/openbible/cross_references.txt`: 8,303,855 bytes, SHA-256 `c197915cdf9bed531d84ea602fce46ff7c1ac7cb01155b0ec701d26fb15636dc`, 344,799 rows. Each row is data: 3 parts separated by tabs. The file has no other text.
+- Before Task 64: the header line ended "CC-BY 2026-11-09", and the file had 8,303,274 bytes, SHA-256 `3916a74371a83fb1d461574a970e631957c84879f695c7e67951d078b6ecc315`, 344,799 rows.
+- Strength: each row has a vote count, from −85 to 1,322. 17,918 rows have 20 votes or more. Before Task 64: from −86 to 1,318, and 17,726 rows.
+- The site counts a row and its reverse as one link, with the higher votes. It leaves out 64 rows: 18 that cross two books, 1 with a verse that the Bible text does not have (3 John 1:15), and 45 that link a verse to a passage that starts at the same verse. 301,528 links remain. Task 64 gave the same numbers with the file of 2026-12-07.
+- Marks: the limit that Arthur approved on 2026-11-14 (docs/DESIGN.md section 4.5) keeps 2,084 echo links, from Task 64. Links that another source gives for the same pair are not counted twice.
+- Before Task 64: 2,072 echo links, from `scripts/build-links.mjs` with the file of 2026-11-09. Task 7 wrote 2,076. Task 7b made it 2,072, and this line kept 2,076 until Task 64.
 - Read-with lists: the sum of the votes between two chapters, by the rule in docs/DESIGN.md section 4.5.
 - Changes to the data, for the CC BY 4.0 credit: the site uses a part of the links, and adds their votes between chapters. The "Sources" page says so.
 - Script: `scripts/build-links.mjs`.

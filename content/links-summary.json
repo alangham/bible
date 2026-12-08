@@ -2,7 +2,7 @@
  "quotation": 523,
  "echoQuotationDatabase": 255,
  "echoBsb": 1016,
- "echoOpenBible": 2072,
+ "echoOpenBible": 2084,
  "hiddenOverlaps": {
   "Bible Quotation Database": 4,
   "Berean Standard Bible": 23,
@@ -16,21 +16,21 @@
   "1Sam.2.1\t1Sam.2.1-1Sam.2.10\t3 (from a verse to a passage that starts at the same verse)",
   "1Chr.6.4\t1Chr.6.4-1Chr.6.6\t2 (from a verse to a passage that starts at the same verse)",
   "1Chr.16.8\t1Chr.16.8-1Chr.16.22\t8 (from a verse to a passage that starts at the same verse)",
-  "Ezra.4.3\t2Chr.36.22-Ezra.1.3\t2 (crosses two books)",
+  "Ezra.4.3\t2Chr.36.22-Ezra.1.3\t3 (crosses two books)",
   "Ezra.6.3\t2Chr.36.22-Ezra.1.4\t4 (crosses two books)",
   "Isa.38.1\tIsa.38.1-Isa.38.8\t21 (from a verse to a passage that starts at the same verse)",
   "Isa.39.1\tIsa.39.1-Isa.39.8\t2 (from a verse to a passage that starts at the same verse)",
   "Isa.44.28\t2Chr.36.22-Ezra.1.3\t13 (crosses two books)",
   "Jer.27.22\t2Chr.36.21-Ezra.1.5\t2 (crosses two books)",
   "Jer.29.10\t2Chr.36.21-Ezra.1.2\t8 (crosses two books)",
-  "Jer.31.31\tJer.31.31-Jer.31.34\t38 (from a verse to a passage that starts at the same verse)",
+  "Jer.31.31\tJer.31.31-Jer.31.34\t39 (from a verse to a passage that starts at the same verse)",
   "Jer.51.15\tJer.51.15-Jer.51.19\t4 (from a verse to a passage that starts at the same verse)",
   "Ezek.14.7\tEzek.14.7-Ezek.14.8\t2 (from a verse to a passage that starts at the same verse)",
   "Ezek.36.3\tJer.52.1-Lam.1.5\t2 (crosses two books)",
   "Dan.6.28\t2Chr.36.22-Ezra.1.2\t3 (crosses two books)",
   "Dan.10.1\t2Chr.36.22-Ezra.1.2\t3 (crosses two books)",
   "Hag.1.1\tHag.2.20-Zech.1.1\t2 (crosses two books)",
-  "Matt.5.3\tMatt.5.3-Matt.5.12\t46 (from a verse to a passage that starts at the same verse)",
+  "Matt.5.3\tMatt.5.3-Matt.5.12\t47 (from a verse to a passage that starts at the same verse)",
   "Matt.12.31\tMatt.12.31-Matt.12.32\t10 (from a verse to a passage that starts at the same verse)",
   "Matt.13.1\tMatt.13.1-Matt.13.15\t6 (from a verse to a passage that starts at the same verse)",
   "Matt.15.29\tMatt.15.29-Matt.15.31\t3 (from a verse to a passage that starts at the same verse)",
@@ -65,11 +65,11 @@
   "Acts.11.5\tActs.11.5-Acts.11.14\t2 (from a verse to a passage that starts at the same verse)",
   "Acts.11.30\t2John.1.1-3John.1.15\t2 (crosses two books)",
   "Acts.16.10\tActs.16.10-Acts.16.17\t2 (from a verse to a passage that starts at the same verse)",
-  "Rom.1.7\tEph.6.23-Phil.1.2\t3 (crosses two books)",
   "Rom.1.7\t1Thess.5.28-2Thess.1.2\t3 (crosses two books)",
+  "Rom.1.7\tEph.6.23-Phil.1.2\t3 (crosses two books)",
   "1Cor.11.23\t1Cor.11.23-1Cor.11.25\t13 (from a verse to a passage that starts at the same verse)",
-  "Eph.5.22\tEph.5.22-Eph.6.9\t16 (from a verse to a passage that starts at the same verse)",
-  "Titus.1.6\tTitus.1.6-Titus.1.8\t4 (from a verse to a passage that starts at the same verse)",
+  "Eph.5.22\tEph.5.22-Eph.6.9\t17 (from a verse to a passage that starts at the same verse)",
+  "Titus.1.6\tTitus.1.6-Titus.1.8\t5 (from a verse to a passage that starts at the same verse)",
   "1Pet.5.1\t2John.1.1-3John.1.15\t8 (crosses two books)",
   "1John.3.18\t2John.1.1-3John.1.15\t11 (crosses two books)",
   "2John.1.1\t2John.1.13-3John.1.15\t7 (crosses two books)",
@@ -322,13 +322,13 @@
   },
   {
    "source": "OpenBible.info",
-   "link": "Malachi 4:6 - Luke 1:16-17",
-   "quotation": "Luke 1:17 - Malachi 4:6"
+   "link": "1 Corinthians 1:31 - Jeremiah 9:23-24",
+   "quotation": "1 Corinthians 1:31 - Jeremiah 9:24"
   },
   {
    "source": "OpenBible.info",
-   "link": "1 Corinthians 1:31 - Jeremiah 9:23-24",
-   "quotation": "1 Corinthians 1:31 - Jeremiah 9:24"
+   "link": "Malachi 4:6 - Luke 1:16-17",
+   "quotation": "Luke 1:17 - Malachi 4:6"
   },
   {
    "source": "OpenBible.info",
@@ -357,13 +357,13 @@
   },
   {
    "source": "OpenBible.info",
-   "link": "Deuteronomy 5:16 - Ephesians 6:1-3",
-   "quotation": "Ephesians 6:2 - Deuteronomy 5:16"
+   "link": "Revelation 4:8 - Isaiah 6:2-13",
+   "quotation": "Revelation 4:8 - Isaiah 6:3"
   },
   {
    "source": "OpenBible.info",
-   "link": "Revelation 4:8 - Isaiah 6:2-13",
-   "quotation": "Revelation 4:8 - Isaiah 6:3"
+   "link": "Deuteronomy 5:16 - Ephesians 6:1-3",
+   "quotation": "Ephesians 6:2 - Deuteronomy 5:16"
   },
   {
    "source": "OpenBible.info",
@@ -432,16 +432,6 @@
   },
   {
    "source": "OpenBible.info",
-   "link": "Amos 9:11 - Acts 15:15-17",
-   "quotation": "Acts 15:16 - Amos 9:11"
-  },
-  {
-   "source": "OpenBible.info",
-   "link": "Psalms 69:9 - John 2:14-17",
-   "quotation": "John 2:17 - Psalms 69:9"
-  },
-  {
-   "source": "OpenBible.info",
    "link": "Jeremiah 31:31 - Hebrews 8:6-13",
    "quotation": "Hebrews 8:8-12 - Jeremiah 31:31-34"
   },
@@ -449,6 +439,16 @@
    "source": "OpenBible.info",
    "link": "2 Corinthians 10:17 - Jeremiah 9:23-24",
    "quotation": "2 Corinthians 10:17 - Jeremiah 9:24"
+  },
+  {
+   "source": "OpenBible.info",
+   "link": "Amos 9:11 - Acts 15:15-17",
+   "quotation": "Acts 15:16 - Amos 9:11"
+  },
+  {
+   "source": "OpenBible.info",
+   "link": "Psalms 69:9 - John 2:14-17",
+   "quotation": "John 2:17 - Psalms 69:9"
   },
   {
    "source": "OpenBible.info",

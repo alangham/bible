@@ -27,8 +27,8 @@ const quotations = JSON.parse(readFileSync(join(root, 'public/data/quotation-pai
 const order = new Map(books.map((b, i) => [b.id, i]))
 
 /** The numbers of docs/DESIGN.md section 24.5. */
-const SHA256 = 'e09347956c1684878d27e8d02dfbf594c2569f79cf053ac910b4ea076013a9cc'
-const AT_LEAST: Record<number, number> = { 1: 1014, 3: 574, 5: 414, 10: 247, 20: 146, 50: 37 }
+const SHA256 = '5683646f2d0092eb0485feda65b5e5a8c89cf79d87173da0880def942ffaa29f'
+const AT_LEAST: Record<number, number> = { 1: 1020, 3: 578, 5: 419, 10: 249, 20: 147, 50: 38 }
 
 const read = () => {
   const bytes = readFileSync(FILE)
@@ -42,15 +42,15 @@ describe('scripts/build-crossref-pairs.mjs', () => {
     const report = JSON.parse(out)
     expect(report).toEqual({
       links: 301528,
-      linksWith20Votes: 15901,
-      bookPairsWithAnyLink: 1139,
+      linksWith20Votes: 16070,
+      bookPairsWithAnyLink: 1145,
       bookPairsLeftOutForQuotation: 125,
-      pairs: 1014,
-      byClass: { 'OT-OT': 361, 'OT-NT': 367, 'NT-NT': 286 },
-      maxN: 352,
-      atLeast: { 1: 1014, 3: 574, 5: 414, 10: 247, 20: 146, 50: 37 },
+      pairs: 1020,
+      byClass: { 'OT-OT': 363, 'OT-NT': 370, 'NT-NT': 287 },
+      maxN: 357,
+      atLeast: { 1: 1020, 3: 578, 5: 419, 10: 249, 20: 147, 50: 38 },
       booksWithNoLineAt10: 15,
-      bytes: 42286,
+      bytes: 42535,
       sha256: SHA256,
     })
     expect(readFileSync(FILE).equals(before)).toBe(true)
@@ -60,13 +60,13 @@ describe('scripts/build-crossref-pairs.mjs', () => {
 describe('public/data/crossref-pairs.json', () => {
   it('has the size and the SHA-256 of section 24.5', () => {
     const { bytes } = read()
-    expect(bytes.length).toBe(42286)
+    expect(bytes.length).toBe(42535)
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(SHA256)
   })
 
   it('is a list of { from, to, n }, with two different books, "from" first in Bible order, in the order of the books', () => {
     const { pairs } = read()
-    expect(pairs).toHaveLength(1014)
+    expect(pairs).toHaveLength(1020)
     const seen = new Set<string>()
     let last = [-1, -1]
     for (const p of pairs) {
@@ -94,14 +94,14 @@ describe('public/data/crossref-pairs.json', () => {
     for (const p of read().pairs) expect(quoted.has(`${p.from}|${p.to}`), `${p.from} ${p.to}`).toBe(false)
   })
 
-  it('has the numbers of section 24.5 for the limits 1, 3, 5, 10, 20, and 50, and 352 as the largest count', () => {
+  it('has the numbers of section 24.5 for the limits 1, 3, 5, 10, 20, and 50, and 357 as the largest count', () => {
     const { pairs } = read()
     for (const [limit, count] of Object.entries(AT_LEAST)) expect(linesAtLimit(pairs, Number(limit)), `limit ${limit}`).toHaveLength(count)
-    expect(Math.max(...pairs.map((p) => p.n))).toBe(352)
+    expect(Math.max(...pairs.map((p) => p.n))).toBe(357)
     const testament = (id: string) => (order.get(id)! < 39 ? 'OT' : 'NT')
     const byClass: Record<string, number> = {}
     for (const p of pairs) byClass[`${testament(p.from)}-${testament(p.to)}`] = (byClass[`${testament(p.from)}-${testament(p.to)}`] ?? 0) + 1
-    expect(byClass).toEqual({ 'OT-OT': 361, 'OT-NT': 367, 'NT-NT': 286 })
+    expect(byClass).toEqual({ 'OT-OT': 363, 'OT-NT': 370, 'NT-NT': 287 })
   })
 })
 
@@ -164,10 +164,10 @@ describe('the line steps', () => {
     expect(LINE_STEP_LIMITS).toContain(FIRST_LINE_STEP_LIMIT)
   })
 
-  it('gives 37, 146, 247, 414, 574, and 1,014 lines for the file, with 15 books with no line at 10 and none at 1', () => {
+  it('gives 38, 147, 249, 419, 578, and 1,020 lines for the file, with 15 books with no line at 10 and none at 1', () => {
     const steps = lineSteps(books, read().pairs, LINE_STEP_LIMITS)
     expect(steps.map((s) => s.limit)).toEqual([50, 20, 10, 5, 3, 1])
-    expect(steps.map((s) => s.lines)).toEqual([37, 146, 247, 414, 574, 1014])
+    expect(steps.map((s) => s.lines)).toEqual([38, 147, 249, 419, 578, 1020])
     expect(steps.find((s) => s.limit === 10)!.noLine).toBe(15)
     expect(steps.find((s) => s.limit === 1)!.noLine).toBe(0)
   })

@@ -101,20 +101,20 @@ test.describe('Quotations page, parallel lines', () => {
       await expect(steps(page)).toHaveCount(0)
     })
 
-    test(`with both switches on: 247 gray lines and 85 parallel lines, and a step of one kind does not change the other, ${name} layout`, async ({ page }) => {
+    test(`with both switches on: 249 gray lines and 85 parallel lines, and a step of one kind does not change the other, ${name} layout`, async ({ page }) => {
       await openQuotations(page, viewport)
       await crossrefSwitch(page).click()
       await parallelSwitch(page).click()
-      await expect(page.locator('.q-echo')).toHaveCount(247)
+      await expect(page.locator('.q-echo')).toHaveCount(249)
       await expect(page.locator('.q-parallel')).toHaveCount(85)
       await expect(page.locator('.q-line')).toHaveCount(129)
       await expect(page.locator('.ref-foot')).toHaveText(FOOT + FOOT_CROSSREF + FOOT_PARALLEL)
-      await crossrefSteps(page).getByRole('radio', { name: '1,014 lines, 1 link or more', exact: true }).click()
-      await expect(page.locator('.q-echo')).toHaveCount(1014)
+      await crossrefSteps(page).getByRole('radio', { name: '1,020 lines, 1 link or more', exact: true }).click()
+      await expect(page.locator('.q-echo')).toHaveCount(1020)
       await expect(page.locator('.q-parallel')).toHaveCount(85)
       await step(page, '25 lines, 10 passages or more').click()
       await expect(page.locator('.q-parallel')).toHaveCount(25)
-      await expect(page.locator('.q-echo')).toHaveCount(1014)
+      await expect(page.locator('.q-echo')).toHaveCount(1020)
       // The order of drawing: gray lines, then parallel lines, then quotation lines.
       const order = await diagram(page).evaluate((svg) => {
         const paths = [...svg.querySelectorAll('path.q-echo, path.q-parallel, path.q-line')]

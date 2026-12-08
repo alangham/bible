@@ -2,7 +2,7 @@
 
 Do the tasks in this order. Do one task, then stop and report to Arthur. Each task is complete in itself: you do not need to read a different task to do it. The design is in `docs/DESIGN.md`.
 
-Status values: `TODO`, `DONE`, `BLOCKED`.
+Status values: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, `DONE`. Only Arthur sets `ready-for-agent`. `docs/agents/triage-labels.md` gives the meaning of each.
 
 ---
 

@@ -23,7 +23,7 @@ Arthur decided on 2026-11-16 to add the World English Bible as a third translati
 ## How to work
 
 1. Open `docs/TASKS.md`.
-2. Find the first task that has the status `TODO`.
+2. Find the first task that has the status `ready-for-agent`.
 3. Do only that task.
 4. Run the `reviewer` agent on your changes. The agent is in `.claude/agents/reviewer.md`. If that file does not exist, copy `docs/agents/reviewer.md` to that path first.
 5. If the task has the line "Accuracy review: yes", run the `accuracy-reviewer` agent also. The agent is in `.claude/agents/accuracy-reviewer.md`. If that file does not exist, copy `docs/agents/accuracy-reviewer.md` to that path first.
@@ -133,3 +133,17 @@ Use these names in code, comments, and reports. One name for each thing.
 | note link | A reference to a different Aquifer note, as a link. Its pop-up shows that note with the short credit. Section 22.8. |
 
 These names are from the first build. Do not use them for the new pages: table, stack, spine, cover, spread, scene.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are the numbered tasks in `docs/TASKS.md`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles are the `Status:` values of an open task, and `DONE` closes a task. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: the glossary is the Names table in this file, and the decisions are the sections of `docs/DESIGN.md`. See `docs/agents/domain.md`.

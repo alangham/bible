@@ -9,25 +9,32 @@
 //   links, under the quotation lines. docs/DESIGN.md section 24, docs/TASKS.md Task 59.
 // - The line steps select how many cross-reference lines show: six steps, each with a bar and a count of lines.
 //   The switch and the line steps store nothing. docs/DESIGN.md section 24.7, docs/TASKS.md Task 60.
+// - The switch "Parallel passages" adds the parallel lines: solid lines between books of one testament with passages
+//   of the UBS Parallel Passages Database, over the gray lines and under the quotation lines. Its own line steps, with
+//   five steps, select how many show. It does not depend on the switch "Cross-references", and it stores nothing.
+//   docs/DESIGN.md section 25, docs/TASKS.md Task 62.
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
-import { loadCrossrefPairs, loadQuotationPairs, type CrossrefPair, type QuotationPair } from '../data/dates.ts'
+import { loadCrossrefPairs, loadParallelPairs, loadQuotationPairs, type CrossrefPair, type QuotationPair } from '../data/dates.ts'
 import { bookHref } from '../router.ts'
 import type { ScreenLayout } from '../screenLayout.ts'
 import { bandLabel } from '../wall/layout.ts'
 import {
-  crossrefLines,
-  crossrefLineSteps,
-  crossrefList,
   crossrefWidth,
   diagram,
   FIRST_LINE_STEP_LIMIT,
+  FIRST_PARALLEL_STEP_LIMIT,
   hitHeight,
+  LINE_STEP_LIMITS,
+  lineSteps,
+  linesAtLimit,
   NARROW_SIZE,
+  pairList,
+  PARALLEL_STEP_LIMITS,
+  parallelWidth,
   quotationLists,
   WIDE_SIZE,
-  type CrossrefLineStep,
 } from './quotationLayout.ts'
 import { RefBar } from './RefBar.tsx'
 
@@ -40,6 +47,9 @@ const GRAY_NAME = 'var(--quote-name-dim)'
 /** The color of a cross-reference line. docs/DESIGN.md section 24.3 rule 6. */
 const CROSSREF_INK = 'var(--quote-name-dim)'
 
+/** The color of a parallel line. docs/DESIGN.md section 25.4. */
+const PARALLEL_INK = 'var(--parallel-line)'
+
 export function QuotationsPage({ books, layout }: { books: Book[]; layout: ScreenLayout }) {
   const [pairs, setPairs] = useState<QuotationPair[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -50,6 +60,12 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
   // docs/DESIGN.md sections 24.4 and 24.7.
   const [crossrefOn, setCrossrefOn] = useState(false)
   const [limit, setLimit] = useState(FIRST_LINE_STEP_LIMIT)
+  // The switch "Parallel passages" and its line steps: off at each visit, and the first step at the limit 3. Neither
+  // is stored, and neither depends on the switch "Cross-references". docs/DESIGN.md section 25.3 rules 7 and 8.
+  const [parallels, setParallels] = useState<CrossrefPair[] | null>(null)
+  const [parallelError, setParallelError] = useState<string | null>(null)
+  const [parallelOn, setParallelOn] = useState(false)
+  const [parallelLimit, setParallelLimit] = useState(FIRST_PARALLEL_STEP_LIMIT)
   const panelHeading = useRef<HTMLHeadingElement>(null)
   const focusPanel = useRef(false)
 
@@ -57,6 +73,7 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
     window.scrollTo(0, 0)
     loadQuotationPairs().then(setPairs, (e: unknown) => setError(String(e)))
     loadCrossrefPairs().then(setCrossrefs, (e: unknown) => setCrossrefError(String(e)))
+    loadParallelPairs().then(setParallels, (e: unknown) => setParallelError(String(e)))
   }, [])
 
   // After a book in the list selects a different book, the focus goes to the heading of the list.
@@ -68,8 +85,12 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
   const toggle = (id: string) => setSelected((s) => (s === id ? null : id))
   const book = selected ? books.find((b) => b.id === selected) : undefined
   // The cross-reference lines at the limit of the selected step. None with the switch off.
-  const lines = useMemo(() => (crossrefOn && crossrefs ? crossrefLines(crossrefs, limit) : []), [crossrefOn, crossrefs, limit])
-  const steps = useMemo(() => (crossrefs ? crossrefLineSteps(books, crossrefs) : []), [books, crossrefs])
+  const lines = useMemo(() => (crossrefOn && crossrefs ? linesAtLimit(crossrefs, limit) : []), [crossrefOn, crossrefs, limit])
+  // The parallel lines at the limit of their selected step. None with their switch off.
+  const parallelLines = useMemo(
+    () => (parallelOn && parallels ? linesAtLimit(parallels, parallelLimit) : []),
+    [parallelOn, parallels, parallelLimit],
+  )
 
   return (
     <div className="ref-page" data-page="quotations">
@@ -79,7 +100,8 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
         <p className="ref-lead">
           Which books of the New Testament quote which books of the Old Testament. A line joins two books that have one quotation link or more. The color of a line goes from the book
           that quotes to the book that it quotes. Select a book to see its lines. Switch on Cross-references to see which books refer to each other in
-          any direction. A cross-reference is not a quotation.
+          any direction. A cross-reference is not a quotation. Switch on Parallel passages to see where two books of the same testament tell the same
+          account or give the same words. A parallel passage is not a quotation.
         </p>
         {/* The switch "Cross-references", in the form of the other switches: the name, and the state "On" or "Off".
             Its name is "Cross-references"; the state is aria-pressed. */}
@@ -90,9 +112,40 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
           </span>
         </button>
         {/* The line steps: only with the switch on. The selected step is in the state of the page. docs/DESIGN.md section 24.7. */}
-        {crossrefOn && steps.length > 0 && <LineSteps steps={steps} limit={limit} onLimit={setLimit} />}
+        {crossrefOn && crossrefs && (
+          <LineSteps
+            label="How many cross-reference lines"
+            unit={['link', 'links']}
+            kind="cross-reference line"
+            books={books}
+            pairs={crossrefs}
+            limits={LINE_STEP_LIMITS}
+            limit={limit}
+            onLimit={setLimit}
+          />
+        )}
+        {/* The switch "Parallel passages", below the switch "Cross-references" and its line steps. docs/DESIGN.md section 25.4. */}
+        <button type="button" className="q-switch" aria-pressed={parallelOn} onClick={() => setParallelOn(!parallelOn)}>
+          <span>Parallel passages</span>
+          <span className="q-switch-state" aria-hidden="true">
+            {parallelOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        {parallelOn && parallels && (
+          <LineSteps
+            label="How many parallel lines"
+            unit={['passage', 'passages']}
+            kind="parallel line"
+            books={books}
+            pairs={parallels}
+            limits={PARALLEL_STEP_LIMITS}
+            limit={parallelLimit}
+            onLimit={setParallelLimit}
+          />
+        )}
         {error && <p role="alert">The quotation links did not load. {error}</p>}
         {crossrefOn && crossrefError && <p role="alert">The cross-reference links did not load. {crossrefError}</p>}
+        {parallelOn && parallelError && <p role="alert">The parallel passages did not load. {parallelError}</p>}
         {layout === 'narrow' && (
           <select className="q-select" aria-label="Select a book" value={selected ?? ''} onChange={(e) => setSelected(e.target.value || null)}>
             <option value="">Select a book</option>
@@ -104,12 +157,13 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
           </select>
         )}
         <div className="q-layout" data-ready={pairs !== null}>
-          {pairs && <Diagram books={books} pairs={pairs} crossrefs={lines} layout={layout} selected={selected} onSelect={toggle} />}
+          {pairs && <Diagram books={books} pairs={pairs} crossrefs={lines} parallels={parallelLines} layout={layout} selected={selected} onSelect={toggle} />}
           {pairs && book && (
             <BookList
               books={books}
               pairs={pairs}
               crossrefs={crossrefOn ? lines : null}
+              parallels={parallelOn ? parallelLines : null}
               book={book}
               headingRef={panelHeading}
               onSelect={(id) => {
@@ -122,6 +176,8 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
         <p className="ref-foot">
           From the Bible Quotation Database. A thicker line has more quotation links.
           {crossrefOn && ' Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the selected step shows.'}
+          {parallelOn &&
+            ' Solid blue lines are parallel passages of the UBS Parallel Passages Database, CC BY-SA 4.0. A line needs the number of passages that the selected step shows.'}
         </p>
       </main>
     </div>
@@ -133,18 +189,29 @@ const count = (n: number) => n.toLocaleString('en-US')
 const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`
 
 interface LineStepsProps {
-  steps: CrossrefLineStep[]
+  /** The visible label above the steps, and the name of the radio group. */
+  label: string
+  /** The unit of the limit, one and many: "link" for the cross-reference lines, "passage" for the parallel lines. */
+  unit: [string, string]
+  /** The name of one line of the kind, for the sentence below the row: "cross-reference line" or "parallel line". */
+  kind: string
+  books: Book[]
+  pairs: CrossrefPair[]
+  /** The limits of the steps, few lines first. */
+  limits: readonly number[]
   limit: number
   onLimit: (limit: number) => void
 }
 
 /**
- * The line steps: six native radio inputs in one radio group, few lines first. Each step has a bar, the count of
+ * The line steps of one kind of line: native radio inputs in one radio group, few lines first. The cross-reference
+ * lines have six steps, and the parallel lines have five: docs/DESIGN.md sections 24.7 and 25.4. Each step has a bar, the count of
  * lines, and the limit. The height of a bar is 4 px plus 56 px times the square root of its count over the largest
  * count. A native radio group is one stop of the Tab key, and its arrow keys move the selection and the focus and
  * wrap at the ends. docs/DESIGN.md section 24.7.
  */
-function LineSteps({ steps, limit, onLimit }: LineStepsProps) {
+function LineSteps({ label, unit, kind, books, pairs, limits, limit, onLimit }: LineStepsProps) {
+  const steps = useMemo(() => lineSteps(books, pairs, limits), [books, pairs, limits])
   const labelId = useId()
   const name = useId()
   const largest = Math.max(1, ...steps.map((s) => s.lines))
@@ -152,7 +219,7 @@ function LineSteps({ steps, limit, onLimit }: LineStepsProps) {
   return (
     <div className="q-steps">
       <span className="q-steps-label" id={labelId}>
-        How many cross-reference lines
+        {label}
       </span>
       <div className="q-steps-row" role="radiogroup" aria-labelledby={labelId}>
         {steps.map((s) => (
@@ -162,7 +229,7 @@ function LineSteps({ steps, limit, onLimit }: LineStepsProps) {
               name={name}
               value={s.limit}
               checked={s.limit === limit}
-              aria-label={`${plural(s.lines, 'line', 'lines')}, ${plural(s.limit, 'link', 'links')} or more`}
+              aria-label={`${plural(s.lines, 'line', 'lines')}, ${plural(s.limit, unit[0], unit[1])} or more`}
               onChange={() => onLimit(s.limit)}
             />
             <span className="q-steps-bar" style={{ '--bar': Math.sqrt(s.lines / largest) } as CSSProperties} aria-hidden="true" />
@@ -178,11 +245,11 @@ function LineSteps({ steps, limit, onLimit }: LineStepsProps) {
       <p className="q-steps-meaning" aria-live="polite">
         {selected && (
           <>
-            {plural(selected.lines, 'line', 'lines')}: pairs of books with {plural(selected.limit, 'link', 'links')} or more.
+            {plural(selected.lines, 'line', 'lines')}: pairs of books with {plural(selected.limit, unit[0], unit[1])} or more.
             {selected.noLine > 0 && (
               <span className="q-steps-none">
                 {' '}
-                {plural(selected.noLine, 'book has', 'books have')} no cross-reference line at this setting.
+                {plural(selected.noLine, 'book has', 'books have')} no {kind} at this setting.
               </span>
             )}
           </>
@@ -197,16 +264,20 @@ interface DiagramProps {
   pairs: QuotationPair[]
   /** The cross-reference lines at the limit. Empty with the switch off. */
   crossrefs: CrossrefPair[]
+  /** The parallel lines at their limit. Empty with their switch off. */
+  parallels: CrossrefPair[]
   layout: ScreenLayout
   selected: string | null
   onSelect: (id: string) => void
 }
 
-function Diagram({ books, pairs, crossrefs, layout, selected, onSelect }: DiagramProps) {
+function Diagram({ books, pairs, crossrefs, parallels, layout, selected, onSelect }: DiagramProps) {
   const size = layout === 'narrow' ? NARROW_SIZE : WIDE_SIZE
   const d = useMemo(() => diagram(books, pairs, size), [books, pairs, size])
   // The cross-reference lines use the same curve as the quotation lines. A cross-reference line has no direction.
   const x = useMemo(() => diagram(books, crossrefs, size).lines, [books, crossrefs, size])
+  // The parallel lines use the same curve too. A parallel line has no direction. docs/DESIGN.md section 25.3 rule 6.
+  const par = useMemo(() => diagram(books, parallels, size).lines, [books, parallels, size])
   const ids = useId().replace(/:/g, '')
   const linked = useMemo(() => {
     const set = new Set<string>()
@@ -216,13 +287,14 @@ function Diagram({ books, pairs, crossrefs, layout, selected, onSelect }: Diagra
         if (p.to === selected) set.add(p.from)
       }
     // A name with a cross-reference line to the selected book also keeps its color. docs/DESIGN.md section 24.4.
+    // A name with a line of any kind to the selected book keeps its color. docs/DESIGN.md section 25.4.
     if (selected)
-      for (const p of crossrefs) {
+      for (const p of [...crossrefs, ...parallels]) {
         if (p.from === selected) set.add(p.to)
         if (p.to === selected) set.add(p.from)
       }
     return set
-  }, [pairs, crossrefs, selected])
+  }, [pairs, crossrefs, parallels, selected])
   // The hit area of a name: the room of one book along the circle, 24 px at most, and 24 px at least
   // on the wide diagram. src/reference/quotationLayout.ts, function hitHeight.
   const hit = hitHeight(size, d.unit)
@@ -272,6 +344,26 @@ function Diagram({ books, pairs, crossrefs, layout, selected, onSelect }: Diagra
               strokeWidth={crossrefWidth(size, l.pair.n)}
               strokeOpacity={selected ? (on ? 0.7 : 0.03) : 0.22}
               strokeDasharray="3 3"
+              strokeLinecap="round"
+            />
+          )
+        })}
+        {/* The parallel lines, over the gray lines and under the quotation lines. docs/DESIGN.md section 25.4. */}
+        {par.map((l, i) => {
+          const on = !selected || l.pair.from === selected || l.pair.to === selected
+          return (
+            <path
+              key={`p${i}`}
+              className="q-parallel"
+              data-from={l.pair.from}
+              data-to={l.pair.to}
+              data-n={l.pair.n}
+              data-on={on}
+              d={l.d}
+              fill="none"
+              stroke={PARALLEL_INK}
+              strokeWidth={parallelWidth(size, l.pair.n)}
+              strokeOpacity={selected ? (on ? 0.9 : 0.04) : 0.5}
               strokeLinecap="round"
             />
           )
@@ -343,13 +435,15 @@ interface BookListProps {
   pairs: QuotationPair[]
   /** The cross-reference lines at the limit, or null with the switch off. */
   crossrefs: CrossrefPair[] | null
+  /** The parallel lines at their limit, or null with their switch off. */
+  parallels: CrossrefPair[] | null
   book: Book
   headingRef: RefObject<HTMLHeadingElement | null>
   onSelect: (id: string) => void
 }
 
 /** The text form of the lines of the selected book. */
-function BookList({ books, pairs, crossrefs, book, headingRef, onSelect }: BookListProps) {
+function BookList({ books, pairs, crossrefs, parallels, book, headingRef, onSelect }: BookListProps) {
   const lists = quotationLists(books, pairs, book.id)
   const color = groupVar(groupOf(book))
   const list = (items: { book: Book; n: number }[], label: string, unit: [string, string] = ['quotation link', 'quotation links']) =>
@@ -383,7 +477,14 @@ function BookList({ books, pairs, crossrefs, book, headingRef, onSelect }: BookL
       {crossrefs && (
         <>
           <h3>Cross-references</h3>
-          {list(crossrefList(books, crossrefs, book.id), `Books with cross-reference lines to ${book.name}`, ['cross-reference link', 'cross-reference links'])}
+          {list(pairList(books, crossrefs, book.id), `Books with cross-reference lines to ${book.name}`, ['cross-reference link', 'cross-reference links'])}
+        </>
+      )}
+      {/* The group "Parallel passages", after "Cross-references". docs/DESIGN.md section 25.3 rule 9. */}
+      {parallels && (
+        <>
+          <h3>Parallel passages</h3>
+          {list(pairList(books, parallels, book.id), `Books with parallel lines to ${book.name}`, ['passage', 'passages'])}
         </>
       )}
       <a className="q-open" href={bookHref(book.id)}>

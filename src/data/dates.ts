@@ -46,6 +46,8 @@ export interface QuotationPair {
  * A pair of books with cross-reference links, from public/data/crossref-pairs.json. docs/DESIGN.md section 24.3.
  * The links are the OpenBible.info links with 20 votes or more. A cross-reference line has no direction: `from` is
  * the book that is first in Bible order, and `to` is the other book. `n` is the number of links between the two.
+ * The parallel lines use the same type, from public/data/parallel-pairs.json: there `n` is the number of passages of
+ * the UBS Parallel Passages Database with a verse of each book. docs/DESIGN.md section 25.3.
  */
 export interface CrossrefPair {
   from: string
@@ -107,5 +109,15 @@ export async function loadQuotationPairs(): Promise<QuotationPair[]> {
 export async function loadCrossrefPairs(): Promise<CrossrefPair[]> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/crossref-pairs.json`)
   if (!res.ok) throw new Error(`crossref-pairs.json: HTTP ${res.status}`)
+  return (await res.json()) as CrossrefPair[]
+}
+
+/**
+ * The pairs of books for the parallel lines of the Quotations page, CC BY-SA 4.0. scripts/build-parallel-pairs.mjs
+ * makes the file. docs/DESIGN.md section 25.
+ */
+export async function loadParallelPairs(): Promise<CrossrefPair[]> {
+  const res = await fetch(`${import.meta.env.BASE_URL}data/parallel-pairs.json`)
+  if (!res.ok) throw new Error(`parallel-pairs.json: HTTP ${res.status}`)
   return (await res.json()) as CrossrefPair[]
 }

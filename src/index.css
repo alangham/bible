@@ -87,6 +87,8 @@
   /* The quotation diagram: a line that is not selected, and a book name with no line to the selected book. */
   --quote-line-dim: #1d1d1f;
   --quote-name-dim: #6e6e73;
+  /* The parallel lines of the Quotations page. docs/DESIGN.md section 25.4, Task 62. */
+  --parallel-line: #2F6FB0;
 
   /* The corners of the band in its four places: .wall-band, .rd-band, .pop-band, and .q-band.
      docs/DESIGN.md section 7.4, docs/TASKS.md Task 32. */
@@ -152,6 +154,7 @@
   --map-dot-open: #1C1C1E;
   --quote-line-dim: #F5F5F7;
   --quote-name-dim: #A1A1A6;
+  --parallel-line: #7FB2E5;
 }
 
 body {
@@ -2464,6 +2467,11 @@ html:has(.reading) {
   color: var(--ink-secondary);
   font-weight: 500;
 }
+/* The switch "Parallel passages" comes after the switch "Cross-references" or after its line steps. The negative top
+   margin of the first switch is only for the space below the first paragraph. docs/DESIGN.md section 25.4. */
+.q-switch ~ .q-switch {
+  margin-top: 0;
+}
 
 .q-steps {
   margin: 0 0 20px;
@@ -2550,7 +2558,8 @@ html:has(.reading) {
   line-height: 1.5;
 }
 
-.q-echo {
+.q-echo,
+.q-parallel {
   transition: stroke-opacity 0.3s;
 }
 
@@ -2841,7 +2850,8 @@ html:has(.reading) {
 
 @media (prefers-reduced-motion: reduce) {
   .q-line,
-  .q-echo {
+  .q-echo,
+  .q-parallel {
     transition: none;
   }
 }

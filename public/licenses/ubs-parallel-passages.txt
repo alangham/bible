@@ -1,0 +1,10 @@
+UBS Parallel Passage Database, © 2023 United Bible Societies.
+https://github.com/ubsicap/ubs-open-license/tree/main/parallel%20passages
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+This site counts the passages of each pair of books of one testament. It uses no text and no match numbers of the database.
+
+The file public/data/parallel-pairs.json of this site, at data/parallel-pairs.json on the site, is made from the database, and it is under CC BY-SA 4.0.
+The code of this site is under the GNU General Public License v3.0 or later. This notice does not change that.

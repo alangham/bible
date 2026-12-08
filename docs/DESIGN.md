@@ -1706,6 +1706,7 @@ This table is the only source of a dark value. The light values are those of `sr
 | `--map-dot-open` | `#fff` | `#1C1C1E` |
 | `--quote-line-dim` | `#1d1d1f` | `#F5F5F7` |
 | `--quote-name-dim` | `#6e6e73` | `#A1A1A6` |
+| `--parallel-line` | `#2F6FB0` | `#7FB2E5` |
 
 The ten group names. Section 18.5 has the contrast of each:
 
@@ -3032,3 +3033,88 @@ Keyboard and screen reader:
 - The sentence below the row is a polite live region. Task 60 says if it gives a problem in the axe check, as Task 59 step 10 did for the slider value.
 
 Not checked in the prototype: an axe check, a screen reader, a real phone, dark mode at 375 px, and a selected book with the line steps on.
+
+## 25. Quotations: parallel passages, of 2026-12-08
+
+### 25.1 The decision
+
+Task 61 is a report on the UBS Parallel Passages Database: `docs/reviews/task-61-ubs-report.md`. Arthur read its four choices on 2026-12-08 and chose choice 3: a new kind of line, "parallel passages", with its own color and its own switch. With this choice, Arthur approves the UBS database as a source of the site, for this one use.
+
+The licence rule that Arthur accepted on 2026-12-08, with the answer of the chat:
+
+1. The code of the site stays `GPL-3.0-or-later`. Nothing in this section changes it.
+2. The data file made from the UBS database, `public/data/parallel-pairs.json`, is under CC BY-SA 4.0. A notice file goes with it. The UBS files that the site keeps in `sources/` keep their licence and their text.
+3. No lawyer has checked if a file of counts is an adaptation of the database. The site treats it as one, so the licence of the file is CC BY-SA 4.0 in each case.
+4. The other data of the site keeps its own licence, as `docs/DATA-SOURCES.md` records.
+
+### 25.2 What the data has
+
+The numbers are from Task 61 and from the count of the chat on 2026-12-08. The count script of the chat gave the same numbers as the report.
+
+- The file is `ParallelPassages.xml`: 2,193 passages. A passage is a set of verses that match in words. 1,184 have OT verses only, 760 have NT verses only, and 249 have both.
+- The file has no direction. The verses of a passage are in Bible order. A parallel passage is not a quotation, and a line from it is not a quotation line.
+- 518 OT passages are Samuel or Kings with Chronicles. 543 NT passages have only Matthew, Mark, and Luke.
+- The pairs of books in one testament: 241, with 41 OT to OT and 200 NT to NT. 6 of the OT to OT pairs and 28 of the NT to NT pairs have no cross-reference line at any step of section 24.7. 1 Kings with 2 Chronicles (215 passages) and Ezra with Nehemiah (61) are two of the six.
+- 105 of the 241 pairs have 1 passage. One passage has 17 verses, one greeting verse of each of 17 NT books. It joins many pairs of NT books with a count of 1.
+- The OT to NT pairs are not used. 101 of the 110 pairs already have a quotation line, and the 9 others are echo links of the Bible Quotation Database. Section 4.5 gives no quotation line for them.
+
+### 25.3 The rules
+
+1. The quotation lines and the cross-reference lines do not change: same data, same colors, same counts. The line steps of section 24.7 keep their counts 37, 146, 247, 414, 574, and 1,014.
+2. A parallel line joins two different books of one testament. OT to OT and NT to NT only.
+3. The count of a pair, `n`, is the number of passages of the UBS file that have a verse of each of the two books. A passage with verses of three books counts once for each of the three pairs. A passage with verses of one book gives no pair.
+4. The source of a parallel line is the UBS database only. The file `public/data/parallel-pairs.json` has the items `from`, `to`, and `n`, with `from` first in Bible order, like `public/data/crossref-pairs.json`. A pair with a quotation line gets no parallel line. The data has no such pair, and the rule stays for a later source.
+5. A pair can have a cross-reference line and a parallel line. The page draws both. The parallel line is over the gray line. The counts of the line steps of both kinds do not change.
+6. A parallel line has no direction, because the source has none.
+7. The switch "Parallel passages" is off at the first visit. It stores nothing. It does not depend on the switch "Cross-references".
+8. The line steps of the parallel lines show only when their switch is on. They have the same parts and the same keyboard as the line steps of section 24.7, with five steps: the limits 10, 5, 3, 2, and 1, few lines first. A pair shows if `n` is the limit of the selected step or more. The first selected step is the limit 3. Both values are values of the chat. Reason for the limit 3: at the limit 1 the page has 241 lines, and 105 of them have 1 passage. A page with all 241 lines is dense.
+9. A selected book. Its parallel lines are bright and the other lines are dim, as for the other kinds. The list of the book gets a group "Parallel passages", after "Cross-references". It has the books with a parallel line at the selected step, with `n` for each, with most passages first, then Bible order. The count has the words "passage" and "passages". A book with no such line shows "None."
+10. The first sentence of the page stays as in section 24.3 rule 2. After the sentence on cross-references, the page has this sentence: "Switch on Parallel passages to see where two books of the same testament tell the same account or give the same words. A parallel passage is not a quotation." This sentence is a value of the chat.
+
+### 25.4 The look: values of the chat, with no decision of Arthur
+
+Arthur has not seen this look. The first render is the review.
+
+- The switch. A row below the switch "Cross-references" and its line steps, with the shape and the words of the other switches: the label "Parallel passages" and the state "On" or "Off". The line steps of the parallel lines come below this row.
+- The line steps. The same component as in section 24.7, with these changes: the label above the steps is "How many parallel lines". The limit under a bar is the number and "+", for example "3+". The name of a step for a screen reader is the count and the limit, for example "85 lines, 3 passages or more". The sentence below the row: "85 lines: pairs of books with 3 passages or more. 23 books have no parallel line at this setting." The second sentence shows only when the count of books is above 0.
+- The line. Color: the new name `--parallel-line`. Solid. Width: the quotation line width of the same count step: `size.lineWidths[lineStep(n)]`. Opacity 0.5. With a book selected: 0.9 for a line of the book and 0.04 for the others. The order of drawing: gray lines, then parallel lines, then quotation lines.
+- The new name `--parallel-line`. Light `#2F6FB0`. Dark `#7FB2E5`. The chat found the contrast by arithmetic: about 5.2 to 1 against `#fff`, and about 7.7 to 1 against `#1C1C1E`. A tool must check it. The ten group colors have no blue of this kind. Add a row for the name to the table of section 18.11.
+- The names of the books. With a book selected, a name with a line to it of any kind keeps its color. Other names are gray, as now.
+- The foot line of the page. With the switch on it has one more sentence: "Solid blue lines are parallel passages of the UBS Parallel Passages Database, CC BY-SA 4.0. A line needs the number of passages that the selected step shows."
+- The Sources page. A new section "Parallel passages" has the credit, the licence, and the statement of change. See 25.5.
+
+### 25.5 The credit and the licence
+
+- The credit line of the UBS README: "UBS Parallel Passage Database, © 2023 United Bible Societies." The Sources page gives this line, a link to the folder `https://github.com/ubsicap/ubs-open-license/tree/main/parallel%20passages`, the name "CC BY-SA 4.0" with a link to `https://creativecommons.org/licenses/by-sa/4.0/`, and the statement of change: "This site counts the passages of each pair of books of one testament. It uses no text and no match numbers of the database."
+- The notice file `public/licenses/ubs-parallel-passages.txt` has the same credit, the licence name and link, the statement of change, and a line that says that the file `public/data/parallel-pairs.json` is under CC BY-SA 4.0. The folder `public/licenses/` already holds a notice file for a font.
+- The three UBS files stay unchanged in `sources/ubs-parallel-passages/`: `ParallelPassages.xml`, `README.md`, and `LICENSE.md`. The commit of the repository and the SHA-256 of each file are in `docs/DATA-SOURCES.md`.
+- The `README.md` of the site gets one sentence in its section "License": the file `public/data/parallel-pairs.json` is under CC BY-SA 4.0, and the code stays `GPL-3.0-or-later`.
+- Known open question: the page of Creative Commons on compatible licences names GPLv3. The code of the site says "or later". No one checked if "or later" is a conflict. This does not change the rule above, because the data file has its own licence.
+
+### 25.6 The numbers
+
+The chat made these numbers on 2026-12-08, with a Python count of the file that Task 61 read.
+
+| Number | Value |
+|---|---|
+| Commit of the repository `ubs-open-license` | `b5ec693622d2a116eb3b0442e37b7e078275e16d` |
+| `ParallelPassages.xml`, bytes | 336,250 |
+| `ParallelPassages.xml`, SHA-256 | `d43e7554556c1a1c5e2464e6b5ad8a4ab9118ada11060bf6b200abf3d0d0a394` |
+| Passages | 2,193 |
+| Pairs of books in one testament | 241: 41 OT to OT, 200 NT to NT |
+| Pairs with `n` of 1, 2, 3, 5, 10 or more | 241, 136, 85, 37, 25 |
+| Books with no parallel line at the limits 10, 5, 3, 2, 1 | 41, 31, 23, 21, 15 |
+| Largest `n` | 470, Matthew with Luke |
+| `parallel-pairs.json`, bytes | 10,362, from the build of Task 62 |
+| `parallel-pairs.json`, SHA-256 | `77b9bc39b4c7d29ba964bc6010cee7ddc832b1e44895771b103d16860d9498c4`, from the build of Task 62 |
+
+If your numbers differ, find the cause and give it. Do not change the code to make the numbers agree. Task 62 recorded the size and the SHA-256 of `parallel-pairs.json` in the table.
+
+### 25.7 Known limits
+
+- A parallel line has no direction, and it is not a quotation.
+- A passage is the unit of `n`. The units of the three kinds of line differ: links of OpenBible.info, passages of the UBS database, and quotation links. The page never adds them.
+- The pairs with `n` of 1 are many, and a passage with many verses gives many of them.
+- The OT references of the file use the verse numbers of the Hebrew text in places, not those of the Berean Standard Bible. A pair of books does not depend on this.
+- No lawyer has checked the licence rule of 25.1.
+- No one checked the page with a screen reader or on a real phone.

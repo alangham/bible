@@ -24,17 +24,24 @@ const light = block(':root {')
 const dark = block(":root[data-mode='dark'] {")
 const lightOf = new Map(light)
 const darkOf = new Map(dark)
+/**
+ * The names that came after the 45 names of Task 44, with the section of docs/DESIGN.md that gives their values. The
+ * hashes below keep the 45 names of Task 44 and leave these out, so a change of an old value still fails a test.
+ */
+const LATER: Record<string, string> = { '--parallel-line': 'section 25.4, Task 62' }
+const of44 = dark.filter(([n]) => !(n in LATER))
 const sha256 = (lines: string[]) => createHash('sha256').update(lines.map((l) => `${l}\n`).join('')).digest('hex')
 
 describe('the dark values', () => {
-  it('give each of the 45 color names of the light mode a dark value, and add no name', () => {
-    expect(dark).toHaveLength(45)
+  it('give each of the 46 color names of the light mode a dark value, and add no name: the 45 of Task 44 and --parallel-line', () => {
+    expect(dark).toHaveLength(46)
+    expect(of44).toHaveLength(45)
     // --band-radius is the one name of the first :root block that is not a color.
     expect(dark.map(([n]) => n).sort()).toEqual(light.map(([n]) => n).filter((n) => n !== '--band-radius').sort())
   })
 
   it('are those of the table of docs/DESIGN.md section 18.11: the SHA-256 of the 55 lines', () => {
-    const lines = [...dark.map(([n, v]) => `${n}=${v}`), ...GROUPS.map((g) => `${groupProperty(g)}=${DARK_GROUP_COLORS[g.name]}`)]
+    const lines = [...of44.map(([n, v]) => `${n}=${v}`), ...GROUPS.map((g) => `${groupProperty(g)}=${DARK_GROUP_COLORS[g.name]}`)]
     expect(lines).toHaveLength(55)
     expect(sha256(lines)).toBe('3ae78db0ebd1487092306268eeffbaf7b338fd6de9c07d82b2fcfaefc9069121')
   })
@@ -42,8 +49,17 @@ describe('the dark values', () => {
   it('leave the light values of the 45 names and of the ten groups as in commit b889e82', () => {
     // The 55 lines "name=light value", in the order of section 18.11. The hash is that of src/index.css and
     // src/data/books.ts of commit b889e82.
-    const lines = [...dark.map(([n]) => `${n}=${lightOf.get(n)}`), ...GROUPS.map((g) => `${groupProperty(g)}=${g.color}`)]
+    const lines = [...of44.map(([n]) => `${n}=${lightOf.get(n)}`), ...GROUPS.map((g) => `${groupProperty(g)}=${g.color}`)]
     expect(sha256(lines)).toBe('cf072f1b2e12ef67b0cb073870ae74482598d18711648791f0c8210b174a9eae')
+  })
+
+  it('give --parallel-line the values of section 25.4, and a contrast of 3 to 1 or more against the page of each mode', () => {
+    expect(lightOf.get('--parallel-line')).toBe('#2F6FB0')
+    expect(darkOf.get('--parallel-line')).toBe('#7FB2E5')
+    // A line is not text: WCAG 1.4.11 asks for 3 to 1. The light page is #fff, written #FFFFFF for contrastRatio.
+    expect(lightOf.get('--page')).toBe('#fff')
+    expect(contrastRatio('#2F6FB0', '#FFFFFF')).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio('#7FB2E5', darkOf.get('--page')!)).toBeGreaterThanOrEqual(3)
   })
 
   it('give each dark group color a contrast of 4.5 to 1 or more on the page, and on the page with the hover', () => {

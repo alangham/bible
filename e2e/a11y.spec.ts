@@ -303,6 +303,29 @@ for (const layout of LAYOUTS) {
     })
   }
 
+  // The Quotations page with the switch "Parallel passages" on, alone and then with "Cross-references", in light mode
+  // and in dark mode. docs/TASKS.md Task 62 step 11. The checks of the page run in light mode only, as above.
+  for (const dark of [false, true]) {
+    test(`accessibility: the quotation diagram with Parallel passages on, then both switches on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
+      if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
+      await page.setViewportSize(layout.viewport)
+      await page.goto('./#/quotations')
+      await settled(page)
+      await page.getByRole('button', { name: 'Parallel passages' }).click()
+      await expect(page.locator('.q-parallel')).toHaveCount(85)
+      expect(await axe(page)).toEqual([])
+      if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])
+      await page.getByRole('button', { name: 'Cross-references' }).click()
+      await expect(page.locator('.q-echo')).toHaveCount(247)
+      if (layout.name === 'narrow') await page.getByRole('combobox', { name: 'Select a book' }).selectOption('romans')
+      else await page.getByRole('button', { name: 'Romans', exact: true }).click()
+      await expect(page.locator('.q-list h3')).toHaveCount(4)
+      await page.waitForTimeout(400)
+      if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])
+      expect(await axe(page)).toEqual([])
+    })
+  }
+
   // The King James Version stored, and the World English Bible stored. The wall has no translation control since
   // Task 22, so the wall looks the same. docs/TASKS.md Task 21 step 11 and Task 31 step 11.
   for (const [id, name] of [

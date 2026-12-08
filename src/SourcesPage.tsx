@@ -138,6 +138,18 @@ export function SourcesPage() {
           </p>
         </section>
 
+        {/* The parallel lines of the Quotations page: docs/DESIGN.md section 25.5, docs/TASKS.md Task 62 step 9. The
+            license is in section 16 of docs/DATA-SOURCES.md. */}
+        <section aria-labelledby="sources-parallels">
+          <h2 id="sources-parallels">Parallel passages</h2>
+          <p className="credit-ubs">
+            The parallel lines of the Quotations page:{' '}
+            <a href="https://github.com/ubsicap/ubs-open-license/tree/main/parallel%20passages">UBS Parallel Passage Database</a>, © 2023 United Bible
+            Societies. The license is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+          </p>
+          <p>This site counts the passages of each pair of books of one testament. It uses no text and no match numbers of the database.</p>
+        </section>
+
         <section aria-labelledby="sources-introductions">
           <h2 id="sources-introductions">Book introductions</h2>
           <p>The introductions of the books use facts from these sources. The text of each introduction is written for this site.</p>

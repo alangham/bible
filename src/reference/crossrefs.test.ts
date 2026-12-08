@@ -9,13 +9,13 @@ import { describe, expect, it } from 'vitest'
 import type { Book } from '../data/books.ts'
 import type { CrossrefPair, QuotationPair } from '../data/dates.ts'
 import {
-  booksWithNoCrossrefLine,
-  crossrefLines,
-  crossrefLineSteps,
-  crossrefList,
+  booksWithNoLine,
+  linesAtLimit,
+  pairList,
   crossrefWidth,
   FIRST_LINE_STEP_LIMIT,
   LINE_STEP_LIMITS,
+  lineSteps,
   NARROW_SIZE,
   WIDE_SIZE,
 } from './quotationLayout.ts'
@@ -96,7 +96,7 @@ describe('public/data/crossref-pairs.json', () => {
 
   it('has the numbers of section 24.5 for the limits 1, 3, 5, 10, 20, and 50, and 352 as the largest count', () => {
     const { pairs } = read()
-    for (const [limit, count] of Object.entries(AT_LEAST)) expect(crossrefLines(pairs, Number(limit)), `limit ${limit}`).toHaveLength(count)
+    for (const [limit, count] of Object.entries(AT_LEAST)) expect(linesAtLimit(pairs, Number(limit)), `limit ${limit}`).toHaveLength(count)
     expect(Math.max(...pairs.map((p) => p.n))).toBe(352)
     const testament = (id: string) => (order.get(id)! < 39 ? 'OT' : 'NT')
     const byClass: Record<string, number> = {}
@@ -114,41 +114,41 @@ describe('the cross-reference lines at a limit', () => {
   ]
 
   it('gives the pairs with the limit or more links, in the order of the file', () => {
-    expect(crossrefLines(pairs, 1)).toEqual(pairs)
-    expect(crossrefLines(pairs, 10)).toEqual([pairs[0], pairs[2]])
-    expect(crossrefLines(pairs, 11)).toEqual([pairs[0]])
-    expect(crossrefLines(pairs, 50)).toEqual([])
+    expect(linesAtLimit(pairs, 1)).toEqual(pairs)
+    expect(linesAtLimit(pairs, 10)).toEqual([pairs[0], pairs[2]])
+    expect(linesAtLimit(pairs, 11)).toEqual([pairs[0]])
+    expect(linesAtLimit(pairs, 50)).toEqual([])
   })
 
   it('gives the books with no cross-reference line, in Bible order', () => {
-    expect(booksWithNoCrossrefLine(books, pairs, 1)).toHaveLength(66 - 6)
-    const at10 = booksWithNoCrossrefLine(books, pairs, 10).map((b) => b.id)
+    expect(booksWithNoLine(books, pairs, 1)).toHaveLength(66 - 6)
+    const at10 = booksWithNoLine(books, pairs, 10).map((b) => b.id)
     expect(at10).toHaveLength(63)
     expect(at10).not.toContain('genesis')
     expect(at10).not.toContain('hebrews')
     expect(at10).toContain('jude')
     expect(at10).toEqual(books.map((b) => b.id).filter((id) => at10.includes(id)))
-    expect(booksWithNoCrossrefLine(books, pairs, 13)).toHaveLength(66)
+    expect(booksWithNoLine(books, pairs, 13)).toHaveLength(66)
   })
 
   it('gives 15 books with no line at 10 for the file, and none at 1', () => {
     const { pairs: file } = read()
-    expect(booksWithNoCrossrefLine(books, file, 10)).toHaveLength(15)
-    expect(booksWithNoCrossrefLine(books, file, 1)).toHaveLength(0)
+    expect(booksWithNoLine(books, file, 10)).toHaveLength(15)
+    expect(booksWithNoLine(books, file, 1)).toHaveLength(0)
   })
 
   it('gives the list of a book: most links first, then Bible order, from either end of a line', () => {
     const more: CrossrefPair[] = [...pairs, { from: 'genesis', to: 'leviticus', n: 3 }]
-    expect(crossrefList(books, more, 'genesis').map((x) => [x.book.id, x.n])).toEqual([
+    expect(pairList(books, more, 'genesis').map((x) => [x.book.id, x.n])).toEqual([
       ['exodus', 12],
       ['leviticus', 3],
       ['jude', 3],
     ])
-    expect(crossrefList(books, more, 'exodus').map((x) => [x.book.id, x.n])).toEqual([
+    expect(pairList(books, more, 'exodus').map((x) => [x.book.id, x.n])).toEqual([
       ['genesis', 12],
       ['hebrews', 10],
     ])
-    expect(crossrefList(books, more, 'psalms')).toEqual([])
+    expect(pairList(books, more, 'psalms')).toEqual([])
   })
 
   it('makes a line 0.55 times the quotation line width of the same count step, and 0.6 at the least', () => {
@@ -165,7 +165,7 @@ describe('the line steps', () => {
   })
 
   it('gives 37, 146, 247, 414, 574, and 1,014 lines for the file, with 15 books with no line at 10 and none at 1', () => {
-    const steps = crossrefLineSteps(books, read().pairs)
+    const steps = lineSteps(books, read().pairs, LINE_STEP_LIMITS)
     expect(steps.map((s) => s.limit)).toEqual([50, 20, 10, 5, 3, 1])
     expect(steps.map((s) => s.lines)).toEqual([37, 146, 247, 414, 574, 1014])
     expect(steps.find((s) => s.limit === 10)!.noLine).toBe(15)
@@ -178,7 +178,7 @@ describe('the line steps', () => {
       { from: 'genesis', to: 'jude', n: 3 },
       { from: 'ruth', to: 'philemon', n: 1 },
     ]
-    expect(crossrefLineSteps(books, pairs)).toEqual([
+    expect(lineSteps(books, pairs, LINE_STEP_LIMITS)).toEqual([
       { limit: 50, lines: 1, noLine: 64 },
       { limit: 20, lines: 1, noLine: 64 },
       { limit: 10, lines: 1, noLine: 64 },

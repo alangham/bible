@@ -167,58 +167,68 @@ export function quotationLists(books: Book[], pairs: QuotationPair[], id: string
   }
 }
 
+// The cross-reference lines (docs/DESIGN.md section 24) and the parallel lines (section 25) are both pairs of books
+// with a count `n` and no direction. The functions below work for both kinds: the lines at a limit, the books with no
+// line, the line steps, and the group of the list of a book.
+
 /**
- * The cross-reference lines at a limit: the pairs with `limit` links or more. The order of the file stays.
- * docs/DESIGN.md section 24.3 rule 7.
+ * The lines at a limit: the pairs with `limit` or more in `n`. The order of the file stays.
+ * docs/DESIGN.md section 24.7 rule 1, and section 25.3 rule 8.
  */
-export function crossrefLines(pairs: CrossrefPair[], limit: number): CrossrefPair[] {
+export function linesAtLimit(pairs: CrossrefPair[], limit: number): CrossrefPair[] {
   return pairs.filter((p) => p.n >= limit)
 }
 
 /**
- * The books with no cross-reference line at a limit, in Bible order. A book with a quotation line but no
- * cross-reference line is one of them. docs/DESIGN.md section 24.4.
+ * The books with no line of one kind at a limit, in Bible order. A book with a line of a different kind but no line of
+ * this kind is one of them. docs/DESIGN.md sections 24.4 and 25.4.
  */
-export function booksWithNoCrossrefLine(books: Book[], pairs: CrossrefPair[], limit: number): Book[] {
+export function booksWithNoLine(books: Book[], pairs: CrossrefPair[], limit: number): Book[] {
   const lined = new Set<string>()
-  for (const p of crossrefLines(pairs, limit)) {
+  for (const p of linesAtLimit(pairs, limit)) {
     lined.add(p.from)
     lined.add(p.to)
   }
   return books.filter((b) => !lined.has(b.id))
 }
 
-/** The six limits of the line steps, few lines first. docs/DESIGN.md section 24.7 rule 1. */
+/** The six limits of the line steps of the cross-reference lines, few lines first. docs/DESIGN.md section 24.7 rule 1. */
 export const LINE_STEP_LIMITS = [50, 20, 10, 5, 3, 1] as const
 
-/** The limit of the first selected step. docs/DESIGN.md section 24.7 rule 3. */
+/** The limit of the first selected step of the cross-reference lines. docs/DESIGN.md section 24.7 rule 3. */
 export const FIRST_LINE_STEP_LIMIT = 10
 
-/** One of the line steps: its limit, the count of cross-reference lines, and the count of books with no such line. */
-export interface CrossrefLineStep {
+/** The five limits of the line steps of the parallel lines, few lines first. docs/DESIGN.md section 25.3 rule 8. */
+export const PARALLEL_STEP_LIMITS = [10, 5, 3, 2, 1] as const
+
+/** The limit of the first selected step of the parallel lines. docs/DESIGN.md section 25.3 rule 8. */
+export const FIRST_PARALLEL_STEP_LIMIT = 3
+
+/** One of the line steps: its limit, the count of lines at the limit, and the count of books with no such line. */
+export interface LineStep {
   limit: number
   lines: number
   noLine: number
 }
 
 /**
- * The six line steps of the Quotations page, few lines first. The counts come from the file, not from a person.
- * docs/DESIGN.md section 24.7 rules 1 and 2. (The function lineStep above is a different thing: the count step
- * of the width of a line.)
+ * The line steps of one kind of line, in the order of `limits`. The counts come from the file, not from a person.
+ * docs/DESIGN.md section 24.7 rules 1 and 2, and section 25.3 rule 8. (The function lineStep above is a different
+ * thing: the count step of the width of a line.)
  */
-export function crossrefLineSteps(books: Book[], pairs: CrossrefPair[]): CrossrefLineStep[] {
-  return LINE_STEP_LIMITS.map((limit) => ({
+export function lineSteps(books: Book[], pairs: CrossrefPair[], limits: readonly number[]): LineStep[] {
+  return limits.map((limit) => ({
     limit,
-    lines: crossrefLines(pairs, limit).length,
-    noLine: booksWithNoCrossrefLine(books, pairs, limit).length,
+    lines: linesAtLimit(pairs, limit).length,
+    noLine: booksWithNoLine(books, pairs, limit).length,
   }))
 }
 
 /**
- * The third group of the list of a book: the books with a cross-reference line to it. Most links first, then
- * Bible order. docs/DESIGN.md section 24.3 rule 9. `lines` are the cross-reference lines at the selected limit.
+ * The group of one kind of line in the list of a book: the books with a line to it. Highest `n` first, then Bible
+ * order. `lines` are the lines at the selected limit. docs/DESIGN.md section 24.3 rule 9, and section 25.3 rule 9.
  */
-export function crossrefList(books: Book[], lines: CrossrefPair[], id: string): { book: Book; n: number }[] {
+export function pairList(books: Book[], lines: CrossrefPair[], id: string): { book: Book; n: number }[] {
   const order = new Map(books.map((b, i) => [b.id, i]))
   return lines
     .filter((p) => (p.from === id || p.to === id) && order.has(p.from) && order.has(p.to))
@@ -230,4 +240,9 @@ export function crossrefList(books: Book[], lines: CrossrefPair[], id: string): 
 /** The width of a cross-reference line: the quotation line width of the same count step, times 0.55, and 0.6 at the least. */
 export function crossrefWidth(size: DiagramSize, n: number): number {
   return Math.max(0.6, Math.round(size.lineWidths[lineStep(n)] * 0.55 * 1000) / 1000)
+}
+
+/** The width of a parallel line: the quotation line width of the same count step. docs/DESIGN.md section 25.4. */
+export function parallelWidth(size: DiagramSize, n: number): number {
+  return size.lineWidths[lineStep(n)]
 }

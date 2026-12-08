@@ -599,3 +599,54 @@ From Task 55, a reference in a note is a link: section 22 of `docs/DESIGN.md`. T
 - The numbers of the build of Task 55: 39,103 passage links and 9 plain `bible-ref` tags, 1,123 note links and 121 plain `resource-ref` tags, 37,132 links with all verses, and 1,971 with the first verse. These are the numbers of sections 22.3 and 22.4.
 - The 67 files have 8,631,317 bytes, and 2,371,130 bytes with gzip at level 9. Before Task 55, they had 6,593,568 bytes, and 2,051,543 bytes with gzip at level 9. The first build of Task 55, with no chapter and no verse in a note link, had 8,616,728 bytes.
 - The Sources page says from Task 55: "The references of the notes to passages and to other notes are links on this site. The site does not show the other links of the files."
+
+## 16. UBS Parallel Passages Database: the parallel lines of the Quotations page
+
+From Task 62, the Quotations page has a third kind of line, the parallel lines, with the switch "Parallel passages". Section 25 of `docs/DESIGN.md` has the design. Task 61 read the source: `docs/reviews/task-61-ubs-report.md`. Arthur approved this source on 2026-12-08, for this one use only. The UBS database is not a source of the links of the reading page, and the site makes no link from it.
+
+| Fact | Value | Verified by Claude Code? |
+|---|---|---|
+| Name | UBS Parallel Passage Database. The README of the folder has the title "Paratext Parallel Passages Database", and the README of the repository says "UBS Paratext Parallel Passages Database". | Verified on 2026-12-08: the three names in the two README files. The site uses the name of the credit line. |
+| Credit line | UBS Parallel Passage Database, © 2023 United Bible Societies. | Verified on 2026-12-08: the line in parentheses below the licence notice of `README.md` of the folder. The README does not say in words that this is the form of the credit. |
+| License | Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) | Verified on 2026-12-08: the README of the folder, its `LICENSE.md` with the legal text of CC BY-SA 4.0, and the GitHub licence field `CC-BY-SA-4.0` of the repository. |
+| Address of the license | `https://creativecommons.org/licenses/by-sa/4.0/` | The canonical address of section 14. |
+| Repository | `https://github.com/ubsicap/ubs-open-license` | Verified on 2026-12-08. |
+| Folder | `parallel passages`, at `https://github.com/ubsicap/ubs-open-license/tree/main/parallel%20passages` | Verified on 2026-12-08. |
+| Commit | `b5ec693622d2a116eb3b0442e37b7e078275e16d`, of 2026-12-02 08:35 UTC, the newest commit of `main` on 2026-12-08 | Verified on 2026-12-08 with the GitHub API. The last change in the folder is `c0e18ec`, of 2023-11-02. The last change of `ParallelPassages.xml` is `fd7bcf8`, of 2023-07-10. |
+| Files in the repository of the site | `sources/ubs-parallel-passages/ParallelPassages.xml`, `README.md`, and `LICENSE.md`, from the raw URLs of the commit, with no change | Downloaded by Task 62 on 2026-12-08 at 18:51:05 UTC. |
+| SHA-256 of `ParallelPassages.xml` | `d43e7554556c1a1c5e2464e6b5ad8a4ab9118ada11060bf6b200abf3d0d0a394`, 336,250 bytes | Verified on 2026-12-08: the value of Task 61 and of section 25.6 of `docs/DESIGN.md`. |
+| SHA-256 of `README.md` | `c7a50b1c25b34ddf1abdc5f587b556f4faf17f6569b9973862d8bc661d9c6210`, 3,182 bytes | Verified on 2026-12-08: the value of Task 61. |
+| SHA-256 of `LICENSE.md` | `7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297`, 20,131 bytes | Verified on 2026-12-08: the value of Task 61. |
+| A notice of the disclaimer of warranties | The README of the folder has none. The disclaimer is section 5 of `LICENSE.md`. | Verified on 2026-12-08 by Task 61. |
+| What the file has | 2,193 passages. Each verse element has a book code, a reference, and a string of match numbers. It has no Bible text. | Verified on 2026-12-08 by Task 61 and by `scripts/build-parallel-pairs.mjs`. |
+| Instructions for a reader or a model | None | Verified on 2026-12-08 by Task 61. |
+
+### The license
+
+The license is the license of section 14, and the summary of section 14 applies. The rule that Arthur accepted on 2026-12-08 is in section 25.1 of `docs/DESIGN.md`:
+
+- The code of the site stays `GPL-3.0-or-later`.
+- The data file `public/data/parallel-pairs.json` is under CC BY-SA 4.0. No lawyer has checked if a file of counts is an adaptation of the database. The site treats it as one, so the licence of the file is CC BY-SA 4.0 in each case.
+- The three UBS files in `sources/ubs-parallel-passages/` keep their licence and their text.
+
+How the site meets each point:
+
+- The Sources page has the section "Parallel passages", with the credit line, a link to the folder, the name "CC BY-SA 4.0" with a link to the license, and the statement of change: "This site counts the passages of each pair of books of one testament. It uses no text and no match numbers of the database."
+- The foot line of the Quotations page, with the switch "Parallel passages" on, names the UBS Parallel Passages Database and CC BY-SA 4.0.
+- The notice file `public/licenses/ubs-parallel-passages.txt` has the credit line, the name and the link of the license, the statement of change, and the licence of `public/data/parallel-pairs.json`.
+- The section "License" of `README.md` says that `public/data/parallel-pairs.json` is under CC BY-SA 4.0, and that the code stays `GPL-3.0-or-later`.
+- The site uses the name "United Bible Societies" as a reference only, with no logo.
+
+### The data on the site
+
+`scripts/build-parallel-pairs.mjs` makes `public/data/parallel-pairs.json`. It reads only the book code of each reference. For each pair of different books of one testament, `n` is the number of passages with a verse of each book. A passage counts once for a pair. The numbers of the build of Task 62, the same as section 25.6 of `docs/DESIGN.md`:
+
+| Number | Value |
+|---|---|
+| Passages | 2,193 |
+| Pairs | 241: 41 OT to OT, 200 NT to NT |
+| Pairs with `n` of 1, 2, 3, 5, 10 or more | 241, 136, 85, 37, 25 |
+| Books with no parallel line at the limits 10, 5, 3, 2, 1 | 41, 31, 23, 21, 15 |
+| Largest `n` | 470, Matthew with Luke |
+| Size of `parallel-pairs.json` | 10,362 bytes |
+| SHA-256 of `parallel-pairs.json` | `77b9bc39b4c7d29ba964bc6010cee7ddc832b1e44895771b103d16860d9498c4` |

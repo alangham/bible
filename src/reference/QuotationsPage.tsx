@@ -96,7 +96,7 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
     <div className="ref-page" data-page="quotations">
       <RefBar current="quotations" />
       <main className="ref-main">
-        <h1>Quotations</h1>
+        <h1>Connections</h1>
         <p className="ref-lead">
           Which books of the New Testament quote which books of the Old Testament. A line joins two books that have one quotation link or more. The color of a line goes from the book
           that quotes to the book that it quotes. Select a book to see its lines. Switch on Cross-references to see which books refer to each other in

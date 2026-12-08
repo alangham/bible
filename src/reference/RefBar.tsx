@@ -1,5 +1,5 @@
 // The top bar of the Reference pages. docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 step 3.
-// "Books" goes back to the wall. The links "Timeline", "Quotations", and "Sources" open the three
+// "Books" goes back to the wall. The links "Timeline", "Connections", and "Sources" open the three
 // pages. The link of the current page has an underline.
 
 import { quotationsHref, sourcesHref, timelineHref } from '../router.ts'
@@ -8,7 +8,7 @@ export type ReferencePage = 'timeline' | 'quotations' | 'sources'
 
 const PAGES: { page: ReferencePage; name: string; href: string }[] = [
   { page: 'timeline', name: 'Timeline', href: timelineHref() },
-  { page: 'quotations', name: 'Quotations', href: quotationsHref() },
+  { page: 'quotations', name: 'Connections', href: quotationsHref() },
   { page: 'sources', name: 'Sources', href: sourcesHref() },
 ]
 

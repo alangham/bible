@@ -88,10 +88,10 @@ test.describe('wall', () => {
     expect(await width('Genesis')).toBeCloseTo(168, 0)
   })
 
-  test('the top bar has the links Timeline, Quotations, and Sources', async ({ page }) => {
+  test('the top bar has the links Timeline, Connections, and Sources', async ({ page }) => {
     await openWall(page, WIDE)
     const reference = page.getByRole('navigation', { name: 'Reference' })
-    await expect(reference.getByRole('link')).toHaveText(['Timeline', 'Quotations', 'Sources'])
+    await expect(reference.getByRole('link')).toHaveText(['Timeline', 'Connections', 'Sources'])
     await reference.getByRole('link', { name: 'Timeline' }).click()
     await expect(page).toHaveURL(/#\/timeline$/)
   })

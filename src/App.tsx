@@ -24,7 +24,7 @@ function App() {
   // chapter of its top bar. Each other page has the name of its Reference page, or no place. While the book
   // list loads, or when it did not load, the page shows a message, and the title is the name only.
   const reading = route.page === 'book' || route.page === 'chapter'
-  const refPlace = { sources: 'Sources', timeline: 'Timeline', quotations: 'Quotations' } as Record<string, string | undefined>
+  const refPlace = { sources: 'Sources', timeline: 'Timeline', quotations: 'Connections' } as Record<string, string | undefined>
   // The map page, section 15.11: "Places of Acts". A book that the site does not have: the name only.
   const mapBook = route.page === 'map' ? books?.find((b) => b.id === route.id) : undefined
   const place = route.page === 'map' ? (mapBook ? `Places of ${mapBook.name}` : undefined) : refPlace[route.page]

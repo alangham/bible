@@ -36,12 +36,12 @@ test.describe('Reference section', () => {
     await page.setViewportSize(WIDE)
     for (const [name, hash, heading] of [
       ['Timeline', '#/timeline', /timeline/i],
-      ['Quotations', '#/quotations', /quotations/i],
+      ['Connections', '#/quotations', /connections/i],
       ['Sources', '#/sources', /sources/i],
     ] as const) {
       await page.goto('./')
       const links = page.getByRole('navigation', { name: 'Reference' }).getByRole('link')
-      await expect(links).toHaveText(['Timeline', 'Quotations', 'Sources'])
+      await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
       await links.filter({ hasText: name }).click()
       await expect(page).toHaveURL(new RegExp(`${hash}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
@@ -52,8 +52,8 @@ test.describe('Reference section', () => {
     for (const viewport of [WIDE, NARROW]) {
       await openQuotations(page, viewport)
       const bar = page.locator('.ref-bar')
-      await expect(bar.getByRole('link')).toHaveText(['‹ Books', 'Timeline', 'Quotations', 'Sources'])
-      const current = bar.getByRole('link', { name: 'Quotations' })
+      await expect(bar.getByRole('link')).toHaveText(['‹ Books', 'Timeline', 'Connections', 'Sources'])
+      const current = bar.getByRole('link', { name: 'Connections' })
       await expect(current).toHaveAttribute('aria-current', 'page')
       await expect(current).toHaveCSS('border-bottom-color', 'rgb(29, 29, 31)')
       await expect(bar.getByRole('link', { name: 'Sources' })).not.toHaveAttribute('aria-current', 'page')

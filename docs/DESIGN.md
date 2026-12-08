@@ -3118,3 +3118,30 @@ If your numbers differ, find the cause and give it. Do not change the code to ma
 - The OT references of the file use the verse numbers of the Hebrew text in places, not those of the Berean Standard Bible. A pair of books does not depend on this.
 - No lawyer has checked the licence rule of 25.1.
 - No one checked the page with a screen reader or on a real phone.
+
+## 26. The name of the Quotations page, of 2026-12-08
+
+### 26.1 The decision
+
+After Tasks 59 to 62, the page has three kinds of line: quotation lines, cross-reference lines, and parallel lines. The page tells the reader that two of the three are not quotations. Arthur asked on 2026-12-08 if the name of the page should change. He chose this:
+
+1. The name that the reader sees changes from "Quotations" to "Connections".
+2. The route stays `#/quotations`. Reason: the hash of a page is not a visible name, and a change would break old links and bookmarks for no gain.
+3. The first sentence of the page stays as Arthur decided it in section 7.8: "Which books of the New Testament quote which books of the Old Testament." The page still opens on quotations only. The two other kinds are off at the first visit.
+
+### 26.2 The rules
+
+1. The visible name is "Connections", with a capital C and no other word. It replaces "Quotations" in each place that the reader sees: the link in the top menu, the link in the reference bar, the heading `h1` of the page, the place name in the title of the browser tab ("Connections · Bible Wall"), and the name of the current page for a screen reader.
+2. The order of the links does not change: Timeline, Connections, Sources.
+3. A sentence on the Sources page that names the page changes to "The Connections page". The names of the data do not change: "Quotations of the Old Testament in the New Testament" is the title of the Bible Quotation Database, and "quotation lines" and "quotation links" are the names of a kind of line and of a kind of link.
+4. In `docs/` and in the code, "the Quotations page" stays the name of the route and of the component, `QuotationsPage`, and of the page `quotations` of the router. No file and no identifier changes its name. This keeps the documents of Tasks 15 to 62 true. This section replaces the working name "Quotations" of section 7.8, for the reader only.
+5. The name of the switch "Cross-references", the name of the switch "Parallel passages", and the text of the page do not change.
+
+### 26.3 The look
+
+No change of look. The new word has 11 letters, and the old word had 10. The links must still fit in the top menu, in the reference bar, and on a narrow screen at 390 px with no wrap and no overlap.
+
+### 26.4 Known limits
+
+- The documents and the comments of the code still say "Quotations page". A new reader of the code must read this section first.
+- The address `#/quotations` and the name "Connections" differ. This is a value of the chat, and Arthur accepted it.

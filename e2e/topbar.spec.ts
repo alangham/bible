@@ -81,7 +81,7 @@ test.describe('the top bar of the wall', () => {
   test('at 1440 by 900 px, the bar has the three links, and the bar and the 66 book names are in the window with no scroll', async ({ page }) => {
     await openWall(page, WIDE)
     const links = page.locator('header.wall-bar').getByRole('navigation', { name: 'Reference' }).getByRole('link')
-    await expect(links).toHaveText(['Timeline', 'Quotations', 'Sources'])
+    await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
     for (const link of await links.all()) await expect(link).not.toHaveAttribute('aria-current')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(WIDE.height)
     const bar = await rect(page.locator('header.wall-bar'))
@@ -96,7 +96,7 @@ test.describe('the top bar of the wall', () => {
   })
 
   test('at 1440 by 900 px, each link of the bar opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Quotations', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
       await openWall(page, WIDE)
       await page.locator('header.wall-bar').getByRole('link', { name }).click()
       await expect(page).toHaveURL(address)
@@ -125,7 +125,7 @@ test.describe('the top bar of the wall', () => {
     await menu(page).click()
     await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
     const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
-    await expect(links).toHaveText(['Timeline', 'Quotations', 'Sources'])
+    await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
     await expect(links.first()).toBeFocused()
     await expect(page.locator('.bar-shade')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -139,7 +139,7 @@ test.describe('the top bar of the wall', () => {
   })
 
   test('at 390 by 844 px, each link of the menu panel opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Quotations', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
       await openWall(page, NARROW)
       await menu(page).click()
       await menuPanel(page).getByRole('link', { name }).click()
@@ -494,7 +494,7 @@ test.describe('the top bar of the reading page', () => {
     await expect(echo).toHaveAttribute('aria-pressed', 'true')
     await expect(echo.locator('.menu-state')).toHaveText('On')
     await expect(panel.locator('.menu-rule')).toBeVisible()
-    await expect(panel.getByRole('navigation', { name: 'Reference' }).getByRole('link')).toHaveText(['Timeline', 'Quotations', 'Sources'])
+    await expect(panel.getByRole('navigation', { name: 'Reference' }).getByRole('link')).toHaveText(['Timeline', 'Connections', 'Sources'])
     await expect(page.locator('[data-kind="echo"]:visible').first()).toBeAttached()
     await echo.click()
     await expect(echo).toHaveAttribute('aria-pressed', 'false')
@@ -513,7 +513,7 @@ test.describe('the top bar of the reading page', () => {
   })
 
   test('at 390 px wide, each link of the menu panel on the reading page opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Quotations', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
       await openChapter(page, NARROW, 'ruth', 1)
       await menu(page).click()
       await menuPanel(page).getByRole('link', { name }).click()

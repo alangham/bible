@@ -208,6 +208,6 @@ test.describe('Quotations page, cross-reference lines', () => {
 
   test('the Sources page says that the Quotations page counts the OpenBible.info links for each pair of books', async ({ page }) => {
     await page.goto('./#/sources')
-    await expect(page.locator('.credit-openbible')).toContainText('The Quotations page also counts these links for each pair of books, the ones with 20 votes or more.')
+    await expect(page.locator('.credit-openbible')).toContainText('The Connections page also counts these links for each pair of books, the ones with 20 votes or more.')
   })
 })

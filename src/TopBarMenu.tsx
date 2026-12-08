@@ -8,7 +8,7 @@ import { quotationsHref, sourcesHref, timelineHref } from './router.ts'
 
 const REFERENCE_PAGES = [
   { name: 'Timeline', href: timelineHref() },
-  { name: 'Quotations', href: quotationsHref() },
+  { name: 'Connections', href: quotationsHref() },
   { name: 'Sources', href: sourcesHref() },
 ]
 

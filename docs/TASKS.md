@@ -4169,3 +4169,34 @@ Done when:
 - All tests pass.
 
 Stop and report. Commit the change of the chat in `docs/DESIGN.md` and `docs/TASKS.md` with this task.
+
+---
+
+## Task 63. The name of the page: "Connections"
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The reader sees the name "Connections" for the page that was "Quotations". The route and the code do not change.
+
+Arthur decided this on 2026-12-08. Read section 26 of `docs/DESIGN.md` first.
+
+WARNING: Do not change the route `#/quotations`, `src/router.ts`, the name of a file, the name of a component, or the name of an identifier. Do not change the first sentence of the page. Do not change the name of a data source, "quotation lines", or "quotation links".
+
+Steps:
+
+1. Change the visible name by section 26.2 rule 1 in these places: the list in `src/TopBarMenu.tsx`, the list in `src/reference/RefBar.tsx`, the heading `h1` in `src/reference/QuotationsPage.tsx`, and the place name in `src/App.tsx` that makes the title of the tab. Search `src/` for each other place where the reader sees the word "Quotations" as the name of the page, and change it too. List each place in the report.
+2. Change the sentences of `src/SourcesPage.tsx` that name the page, by rule 3. Check each use of the word "Quotations" there: leave the title of the Bible Quotation Database as it is.
+3. Change the e2e tests and the unit tests that look for the visible name: the files `e2e/title.spec.ts`, `e2e/topbar.spec.ts`, `e2e/reference.spec.ts`, `e2e/wall.spec.ts`, `e2e/quotations-crossrefs.spec.ts`, and any other file that `grep` finds. The expected title is "Connections · Bible Wall". The names of the files and of the functions in tests stay.
+4. Take screenshots at 1440 by 900 px and at 390 by 844 px: the top menu open, the reference bar on the page, and the page with its heading. Put them in `docs/screenshots/task-63/`. Say in the report if a link wraps or overlaps.
+5. Run the axe check on the page, in light mode and in dark mode, at both sizes.
+6. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- `grep -rn "'Quotations'" src e2e` shows only a use that the report explains.
+- The route `#/quotations` still opens the page, and its tab title is "Connections · Bible Wall".
+- All tests pass.
+
+Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task.

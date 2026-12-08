@@ -55,11 +55,11 @@ describe('the dark values', () => {
 
   it('give --parallel-line the values of section 25.4, and a contrast of 3 to 1 or more against the page of each mode', () => {
     expect(lightOf.get('--parallel-line')).toBe('#2F6FB0')
-    expect(darkOf.get('--parallel-line')).toBe('#7FB2E5')
+    expect(darkOf.get('--parallel-line')).toBe('#3F7FE6')
     // A line is not text: WCAG 1.4.11 asks for 3 to 1. The light page is #fff, written #FFFFFF for contrastRatio.
     expect(lightOf.get('--page')).toBe('#fff')
     expect(contrastRatio('#2F6FB0', '#FFFFFF')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#7FB2E5', darkOf.get('--page')!)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio('#3F7FE6', darkOf.get('--page')!)).toBeGreaterThanOrEqual(3)
   })
 
   it('give each dark group color a contrast of 4.5 to 1 or more on the page, and on the page with the hover', () => {

@@ -1706,7 +1706,7 @@ This table is the only source of a dark value. The light values are those of `sr
 | `--map-dot-open` | `#fff` | `#1C1C1E` |
 | `--quote-line-dim` | `#1d1d1f` | `#F5F5F7` |
 | `--quote-name-dim` | `#6e6e73` | `#A1A1A6` |
-| `--parallel-line` | `#2F6FB0` | `#7FB2E5` |
+| `--parallel-line` | `#2F6FB0` | `#3F7FE6` |
 
 The ten group names. Section 18.5 has the contrast of each:
 
@@ -3078,7 +3078,7 @@ Arthur has not seen this look. The first render is the review.
 - The switch. A row below the switch "Cross-references" and its line steps, with the shape and the words of the other switches: the label "Parallel passages" and the state "On" or "Off". The line steps of the parallel lines come below this row.
 - The line steps. The same component as in section 24.7, with these changes: the label above the steps is "How many parallel lines". The limit under a bar is the number and "+", for example "3+". The name of a step for a screen reader is the count and the limit, for example "85 lines, 3 passages or more". The sentence below the row: "85 lines: pairs of books with 3 passages or more. 23 books have no parallel line at this setting." The second sentence shows only when the count of books is above 0.
 - The line. Color: the new name `--parallel-line`. Solid. Width: the quotation line width of the same count step: `size.lineWidths[lineStep(n)]`. Opacity 0.5. With a book selected: 0.9 for a line of the book and 0.04 for the others. The order of drawing: gray lines, then parallel lines, then quotation lines.
-- The new name `--parallel-line`. Light `#2F6FB0`. Dark `#7FB2E5`. The chat found the contrast by arithmetic: about 5.2 to 1 against `#fff`, and about 7.7 to 1 against `#1C1C1E`. A tool must check it. The ten group colors have no blue of this kind. Add a row for the name to the table of section 18.11.
+- The new name `--parallel-line`. Light `#2F6FB0`. Dark `#3F7FE6`. Arthur chose this dark value on 2026-12-08, from three values in a render of the chat. The first dark value, `#7FB2E5`, was almost the same as the dark blue of the Letters of Paul, `#8DB3EA`. In light mode the Letters of Paul are navy, `#1B2A41`, so the light value has no clash. The chat found the contrast by arithmetic: about 5.2 to 1 against `#fff`, and about 4.4 to 1 against `#1C1C1E`. A tool must check it, and a value under 3 to 1 is not allowed. Add a row for the name to the table of section 18.11.
 - The names of the books. With a book selected, a name with a line to it of any kind keeps its color. Other names are gray, as now.
 - The foot line of the page. With the switch on it has one more sentence: "Solid blue lines are parallel passages of the UBS Parallel Passages Database, CC BY-SA 4.0. A line needs the number of passages that the selected step shows."
 - The Sources page. A new section "Parallel passages" has the credit, the licence, and the statement of change. See 25.5.

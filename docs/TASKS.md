@@ -4141,3 +4141,31 @@ Done when:
 - `src/colors.test.ts` passes: no component and no rule has a color value.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. In the report, put the size and the SHA-256 of `public/data/parallel-pairs.json` in the table of section 25.6.
+
+---
+
+## Task 62b. The dark value of `--parallel-line`
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: In dark mode, the parallel lines do not look like the quotation lines of the Letters of Paul.
+
+Arthur decided this on 2026-12-08, after the report of Task 62. The dark value `#7FB2E5` is almost the same as `#8DB3EA`, the dark value of the Letters of Paul. Arthur chose `#3F7FE6`. Read section 25.4 of `docs/DESIGN.md`, and the row of `--parallel-line` in section 18.11. The chat already changed the two places in `docs/DESIGN.md`.
+
+WARNING: Change no other color, no light value, and no other file of the site than those in the steps.
+
+Steps:
+
+1. Change the dark value of `--parallel-line` in `src/index.css` from `#7FB2E5` to `#3F7FE6`. The light value `#2F6FB0` stays.
+2. Change the two lines of `src/data/darkMode.test.ts` that name `#7FB2E5`: the expected dark value and the contrast check. Keep the check that the contrast against `--page` is 3 to 1 or more. Give the contrast that the test computes in the report. The chat found about 4.4 to 1 by arithmetic.
+3. Take the two dark screenshots of Task 62 again at 1440 by 900 px and at 390 by 844 px, with both switches on, and replace `dark-both-1440.png` and `dark-both-390.png` in `docs/screenshots/task-62/`. Add one dark screenshot with a book of the Letters of Paul selected, for example Romans, with both switches on, at 1440 by 900 px. Say in the report if a parallel line and a quotation line of Romans are easy to tell apart.
+4. Run `npm run lint`, `npm run build`, `npm test`, and the e2e files `e2e/quotations-parallels.spec.ts` and `e2e/a11y.spec.ts`.
+
+Done when:
+
+- `grep -r 7FB2E5 src` finds nothing.
+- All tests pass.
+
+Stop and report. Commit the change of the chat in `docs/DESIGN.md` and `docs/TASKS.md` with this task.

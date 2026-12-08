@@ -188,6 +188,32 @@ export function booksWithNoCrossrefLine(books: Book[], pairs: CrossrefPair[], li
   return books.filter((b) => !lined.has(b.id))
 }
 
+/** The six limits of the line steps, few lines first. docs/DESIGN.md section 24.7 rule 1. */
+export const LINE_STEP_LIMITS = [50, 20, 10, 5, 3, 1] as const
+
+/** The limit of the first selected step. docs/DESIGN.md section 24.7 rule 3. */
+export const FIRST_LINE_STEP_LIMIT = 10
+
+/** One of the line steps: its limit, the count of cross-reference lines, and the count of books with no such line. */
+export interface CrossrefLineStep {
+  limit: number
+  lines: number
+  noLine: number
+}
+
+/**
+ * The six line steps of the Quotations page, few lines first. The counts come from the file, not from a person.
+ * docs/DESIGN.md section 24.7 rules 1 and 2. (The function lineStep above is a different thing: the count step
+ * of the width of a line.)
+ */
+export function crossrefLineSteps(books: Book[], pairs: CrossrefPair[]): CrossrefLineStep[] {
+  return LINE_STEP_LIMITS.map((limit) => ({
+    limit,
+    lines: crossrefLines(pairs, limit).length,
+    noLine: booksWithNoCrossrefLine(books, pairs, limit).length,
+  }))
+}
+
 /**
  * The third group of the list of a book: the books with a cross-reference line to it. Most links first, then
  * Bible order. docs/DESIGN.md section 24.3 rule 9. `lines` are the cross-reference lines at the selected limit.

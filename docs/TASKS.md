@@ -3960,3 +3960,47 @@ Done when:
 - `src/colors.test.ts` passes: no component and no rule has a color value.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task.
+
+---
+
+## Task 60. The Quotations page: the line steps in place of the slider
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: the reader of the Quotations page selects how many cross-reference lines show with the six line steps of variant B, "Bar steps". The slider "Least links for a line" of Task 59 goes.
+
+Arthur decided this on 2026-12-08. Read section 24.7 of `docs/DESIGN.md` first. Then read sections 24.3 to 24.5, and section 18.11 for the dark values.
+
+The chat made a prototype for the look only, with three variants. It is on the local branch `prototype/line-steps`, commit `91557b3`. Read it with `git show prototype/line-steps:src/reference/LineStepsPrototype.tsx` and `git show prototype/line-steps:src/reference/lineStepsPrototype.css`. Take the look of variant B only.
+
+This task shows on the site: six bars with counts on the Quotations page, in place of the slider row.
+
+WARNING: Do not merge, rebase, or push the branch `prototype/line-steps`. Do not copy its switcher, its variants A and C, or its file names into `src/`.
+
+WARNING: Do not change `public/data/crossref-pairs.json`, `public/data/quotation-pairs.json`, any quotation line, or any data of the links of the reading page.
+
+WARNING: If a test fails in a full run, record the name of the test and its error before you run the tests again. Give them in the report.
+
+Steps:
+
+1. Add a pure function to `src/reference/quotationLayout.ts` that gives the six line steps: for each limit of section 24.7 rule 1, the limit, the count of cross-reference lines, and the count of books with no cross-reference line. Use `crossrefLines` and `booksWithNoCrossrefLine`. Its input is the books and the file.
+2. Add unit tests of the function to `src/reference/crossrefs.test.ts`. The counts of lines are 37, 146, 247, 414, 574, and 1,014, in that order. The count of books with no line is 15 at the limit 10 and 0 at the limit 1.
+3. Change `src/reference/QuotationsPage.tsx`. Remove the slider row. Add the line steps by section 24.7: the label, the radio group with the six steps, the sentence below, and the keyboard. The first step is the limit 10. Change the end of the foot line by section 24.7.
+4. Remove the CSS rules of the slider row from `src/index.css`: `.q-limit`, `.q-limit-value`, `.q-limit-count`, and the rule of the range input. Add rules for the line steps with the values of section 24.7. Use only the names of the colors. Check the light mode and the dark mode.
+5. The narrow layout. The line steps are as wide as the column, between the switch row and the list control that selects a book.
+6. Change `e2e/quotations-crossrefs.spec.ts`. Remove each use of the slider. With the switch off, the page has no line steps, no `.q-echo` line, and 129 quotation lines. With the switch on, the step "247 lines, 10 links or more" is selected, and the page has 247 cross-reference lines. Each step selects its count: 37, 146, 247, 414, 574, and 1,014 lines. At the limit 10 the sentence names 15 books. At the limit 1 the sentence has no second sentence. The arrow keys move the selection and wrap at the ends. After a book is selected, the list has the group "Cross-references".
+7. Run the axe check on the page with the switch on, in light mode and in dark mode, in the wide layout and in the narrow layout. Say if the live region of the sentence gives a problem.
+8. Take screenshots at 1440 by 900 px and at 390 by 844 px: switch on at 247 lines, switch on at 1,014 lines, a selected book, and dark mode at 247 lines. Put them in `docs/screenshots/task-60/`.
+9. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- The page has no slider and no text "Least links for a line".
+- The six steps show the counts 37, 146, 247, 414, 574, and 1,014, from the data file.
+- With the switch off, the diagram has the same 129 quotation lines and the same names as before this task.
+- `npm run build` has no errors, and all tests pass.
+- `src/colors.test.ts` passes: no component and no rule has a color value.
+
+Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task.

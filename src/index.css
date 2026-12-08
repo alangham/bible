@@ -2437,7 +2437,7 @@ html:has(.reading) {
   text-decoration: none;
 }
 
-/* The switch "Cross-references" and the slider row of the Quotations page. docs/DESIGN.md section 24.4, Task 59.
+/* The switch "Cross-references" and the line steps of the Quotations page. docs/DESIGN.md sections 24.4 and 24.7, Tasks 59 and 60.
    The switch has the form of the other switches: the name, and the state "On" or "Off" in the secondary ink. */
 .q-switch {
   display: flex;
@@ -2465,32 +2465,89 @@ html:has(.reading) {
   font-weight: 500;
 }
 
-.q-limit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  max-width: 640px;
+.q-steps {
   margin: 0 0 20px;
+}
+.q-steps-label {
+  display: block;
+  margin-bottom: 6px;
   color: var(--ink);
   font-size: 15px;
-  line-height: 1.5;
+  font-weight: 600;
 }
-.q-limit input[type='range'] {
-  flex: 0 1 220px;
-  min-width: 140px;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--ink);
+/* The line steps: six steps side by side, aligned at the bottom, 420 px wide at most. docs/DESIGN.md section 24.7. */
+.q-steps-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 420px;
+}
+.q-steps-step {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-secondary);
+  font: 500 13px Inrond, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.q-limit-value {
-  min-width: 2ch;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+/* The native radio input covers its step, with no look of its own, above the bar: the bar has an opacity, so it
+   paints above a later layer with no z-index. The step shows the focus of the input. */
+.q-steps-step input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
-.q-limit-count {
+.q-steps-step:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .q-steps-step:hover {
+    background: var(--hover);
+  }
+}
+/* The bar: 4 px plus 56 px times the square root of its count over the largest count. */
+.q-steps-bar {
+  display: block;
+  width: 70%;
+  height: calc(4px + var(--bar) * 56px);
+  border-radius: 3px 3px 0 0;
+  background: var(--switch-off);
+  opacity: 0.45;
+}
+.q-steps-count {
+  color: var(--ink);
+  font-size: 14px;
+}
+.q-steps-limit {
+  font-size: 12px;
+}
+.q-steps-step:has(input:checked) .q-steps-bar {
+  background: var(--ink);
+  opacity: 1;
+}
+.q-steps-step:has(input:checked) .q-steps-count {
+  font-weight: 700;
+}
+.q-steps-meaning {
+  margin: 8px 0 0;
   color: var(--ink-secondary);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .q-echo {
@@ -2776,6 +2833,10 @@ html:has(.reading) {
 .app[data-layout='narrow'] .q-list {
   max-width: none;
   padding-top: 0;
+}
+
+.app[data-layout='narrow'] .q-steps-row {
+  max-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

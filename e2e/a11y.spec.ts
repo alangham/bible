@@ -281,7 +281,8 @@ for (const layout of LAYOUTS) {
     expect(await axe(page)).toEqual([])
   })
 
-  // The Quotations page with the switch "Cross-references" on, in light mode and in dark mode. docs/TASKS.md Task 59 step 10.
+  // The Quotations page with the switch "Cross-references" on and the line steps, in light mode and in dark mode.
+  // docs/TASKS.md Task 59 step 10 and Task 60 step 7.
   // The checks of the page run in light mode only: their contrast check takes a white page. axe runs in both.
   for (const dark of [false, true]) {
     test(`accessibility: the quotation diagram with Cross-references on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {

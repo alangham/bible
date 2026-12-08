@@ -6,8 +6,9 @@
 // - The list of the selected book is the text form of its lines.
 // - In the narrow layout, a list control above the diagram selects a book.
 // - The switch "Cross-references" adds the cross-reference lines: gray dashed lines between books with OpenBible.info
-//   links, under the quotation lines. The slider sets how many links a pair needs for a line. The switch and the
-//   slider store nothing. docs/DESIGN.md section 24, docs/TASKS.md Task 59.
+//   links, under the quotation lines. docs/DESIGN.md section 24, docs/TASKS.md Task 59.
+// - The line steps select how many cross-reference lines show: six steps, each with a bar and a count of lines.
+//   The switch and the line steps store nothing. docs/DESIGN.md section 24.7, docs/TASKS.md Task 60.
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
@@ -16,15 +17,17 @@ import { bookHref } from '../router.ts'
 import type { ScreenLayout } from '../screenLayout.ts'
 import { bandLabel } from '../wall/layout.ts'
 import {
-  booksWithNoCrossrefLine,
   crossrefLines,
+  crossrefLineSteps,
   crossrefList,
   crossrefWidth,
   diagram,
+  FIRST_LINE_STEP_LIMIT,
   hitHeight,
   NARROW_SIZE,
   quotationLists,
   WIDE_SIZE,
+  type CrossrefLineStep,
 } from './quotationLayout.ts'
 import { RefBar } from './RefBar.tsx'
 
@@ -37,21 +40,16 @@ const GRAY_NAME = 'var(--quote-name-dim)'
 /** The color of a cross-reference line. docs/DESIGN.md section 24.3 rule 6. */
 const CROSSREF_INK = 'var(--quote-name-dim)'
 
-/** The first value of the slider, and its range. docs/DESIGN.md section 24.3 rule 7. */
-const FIRST_LIMIT = 10
-const MIN_LIMIT = 1
-const MAX_LIMIT = 50
-
 export function QuotationsPage({ books, layout }: { books: Book[]; layout: ScreenLayout }) {
   const [pairs, setPairs] = useState<QuotationPair[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [crossrefs, setCrossrefs] = useState<CrossrefPair[] | null>(null)
   const [crossrefError, setCrossrefError] = useState<string | null>(null)
-  // The switch is off at each visit, and the slider starts at 10. Neither is stored. docs/DESIGN.md section 24.4.
+  // The switch is off at each visit, and the line steps start at the limit 10. Neither is stored.
+  // docs/DESIGN.md sections 24.4 and 24.7.
   const [crossrefOn, setCrossrefOn] = useState(false)
-  const [limit, setLimit] = useState(FIRST_LIMIT)
-  const limitId = useId()
+  const [limit, setLimit] = useState(FIRST_LINE_STEP_LIMIT)
   const panelHeading = useRef<HTMLHeadingElement>(null)
   const focusPanel = useRef(false)
 
@@ -69,9 +67,9 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
 
   const toggle = (id: string) => setSelected((s) => (s === id ? null : id))
   const book = selected ? books.find((b) => b.id === selected) : undefined
-  // The cross-reference lines at the limit of the slider. None with the switch off.
+  // The cross-reference lines at the limit of the selected step. None with the switch off.
   const lines = useMemo(() => (crossrefOn && crossrefs ? crossrefLines(crossrefs, limit) : []), [crossrefOn, crossrefs, limit])
-  const noLine = useMemo(() => (crossrefOn && crossrefs ? booksWithNoCrossrefLine(books, crossrefs, limit).length : 0), [books, crossrefOn, crossrefs, limit])
+  const steps = useMemo(() => (crossrefs ? crossrefLineSteps(books, crossrefs) : []), [books, crossrefs])
 
   return (
     <div className="ref-page" data-page="quotations">
@@ -91,35 +89,8 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
             {crossrefOn ? 'On' : 'Off'}
           </span>
         </button>
-        {/* The slider row: only with the switch on. The value is in the state of the page. docs/DESIGN.md section 24.4. */}
-        {crossrefOn && (
-          <div className="q-limit">
-            <label htmlFor={limitId}>Least links for a line</label>
-            <input
-              id={limitId}
-              type="range"
-              min={MIN_LIMIT}
-              max={MAX_LIMIT}
-              step={1}
-              value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
-            />
-            <output htmlFor={limitId} className="q-limit-value">
-              {limit}
-            </output>
-            <span className="q-limit-count">
-              {lines.length} {lines.length === 1 ? 'line' : 'lines'}
-              {noLine > 0 && (
-                <>
-                  {'. '}
-                  <span className="q-limit-none">
-                    {noLine} {noLine === 1 ? 'book has' : 'books have'} no cross-reference line at this setting.
-                  </span>
-                </>
-              )}
-            </span>
-          </div>
-        )}
+        {/* The line steps: only with the switch on. The selected step is in the state of the page. docs/DESIGN.md section 24.7. */}
+        {crossrefOn && steps.length > 0 && <LineSteps steps={steps} limit={limit} onLimit={setLimit} />}
         {error && <p role="alert">The quotation links did not load. {error}</p>}
         {crossrefOn && crossrefError && <p role="alert">The cross-reference links did not load. {crossrefError}</p>}
         {layout === 'narrow' && (
@@ -150,9 +121,73 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
         </div>
         <p className="ref-foot">
           From the Bible Quotation Database. A thicker line has more quotation links.
-          {crossrefOn && ' Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the slider shows.'}
+          {crossrefOn && ' Gray dashed lines are cross-references of OpenBible.info, with 20 votes or more. A line needs the number of links that the selected step shows.'}
         </p>
       </main>
+    </div>
+  )
+}
+
+/** A count with a comma after the thousands, for example 1,014. docs/DESIGN.md section 24.7. */
+const count = (n: number) => n.toLocaleString('en-US')
+const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`
+
+interface LineStepsProps {
+  steps: CrossrefLineStep[]
+  limit: number
+  onLimit: (limit: number) => void
+}
+
+/**
+ * The line steps: six native radio inputs in one radio group, few lines first. Each step has a bar, the count of
+ * lines, and the limit. The height of a bar is 4 px plus 56 px times the square root of its count over the largest
+ * count. A native radio group is one stop of the Tab key, and its arrow keys move the selection and the focus and
+ * wrap at the ends. docs/DESIGN.md section 24.7.
+ */
+function LineSteps({ steps, limit, onLimit }: LineStepsProps) {
+  const labelId = useId()
+  const name = useId()
+  const largest = Math.max(1, ...steps.map((s) => s.lines))
+  const selected = steps.find((s) => s.limit === limit)
+  return (
+    <div className="q-steps">
+      <span className="q-steps-label" id={labelId}>
+        How many cross-reference lines
+      </span>
+      <div className="q-steps-row" role="radiogroup" aria-labelledby={labelId}>
+        {steps.map((s) => (
+          <label key={s.limit} className="q-steps-step">
+            <input
+              type="radio"
+              name={name}
+              value={s.limit}
+              checked={s.limit === limit}
+              aria-label={`${plural(s.lines, 'line', 'lines')}, ${plural(s.limit, 'link', 'links')} or more`}
+              onChange={() => onLimit(s.limit)}
+            />
+            <span className="q-steps-bar" style={{ '--bar': Math.sqrt(s.lines / largest) } as CSSProperties} aria-hidden="true" />
+            <span className="q-steps-count" aria-hidden="true">
+              {count(s.lines)}
+            </span>
+            <span className="q-steps-limit" aria-hidden="true">
+              {s.limit}+
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="q-steps-meaning" aria-live="polite">
+        {selected && (
+          <>
+            {plural(selected.lines, 'line', 'lines')}: pairs of books with {plural(selected.limit, 'link', 'links')} or more.
+            {selected.noLine > 0 && (
+              <span className="q-steps-none">
+                {' '}
+                {plural(selected.noLine, 'book has', 'books have')} no cross-reference line at this setting.
+              </span>
+            )}
+          </>
+        )}
+      </p>
     </div>
   )
 }

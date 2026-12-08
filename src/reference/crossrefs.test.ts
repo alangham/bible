@@ -1,5 +1,5 @@
 // The cross-reference lines of the Quotations page: the script, the file, and the pure functions.
-// docs/DESIGN.md section 24, docs/TASKS.md Task 59 steps 3 and 4.
+// docs/DESIGN.md section 24, docs/TASKS.md Task 59 steps 3 and 4, and the line steps of Task 60 step 2.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -8,7 +8,17 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Book } from '../data/books.ts'
 import type { CrossrefPair, QuotationPair } from '../data/dates.ts'
-import { booksWithNoCrossrefLine, crossrefLines, crossrefList, crossrefWidth, NARROW_SIZE, WIDE_SIZE } from './quotationLayout.ts'
+import {
+  booksWithNoCrossrefLine,
+  crossrefLines,
+  crossrefLineSteps,
+  crossrefList,
+  crossrefWidth,
+  FIRST_LINE_STEP_LIMIT,
+  LINE_STEP_LIMITS,
+  NARROW_SIZE,
+  WIDE_SIZE,
+} from './quotationLayout.ts'
 
 const root = join(import.meta.dirname, '..', '..')
 const FILE = join(root, 'public/data/crossref-pairs.json')
@@ -144,5 +154,37 @@ describe('the cross-reference lines at a limit', () => {
   it('makes a line 0.55 times the quotation line width of the same count step, and 0.6 at the least', () => {
     expect([1, 3, 10].map((n) => crossrefWidth(WIDE_SIZE, n))).toEqual([0.605, 1.155, 1.98])
     expect([1, 3, 10].map((n) => crossrefWidth(NARROW_SIZE, n))).toEqual([0.6, 0.77, 1.32])
+  })
+})
+
+describe('the line steps', () => {
+  it('has the six limits of section 24.7, few lines first, and the first step at 10', () => {
+    expect(LINE_STEP_LIMITS).toEqual([50, 20, 10, 5, 3, 1])
+    expect(FIRST_LINE_STEP_LIMIT).toBe(10)
+    expect(LINE_STEP_LIMITS).toContain(FIRST_LINE_STEP_LIMIT)
+  })
+
+  it('gives 37, 146, 247, 414, 574, and 1,014 lines for the file, with 15 books with no line at 10 and none at 1', () => {
+    const steps = crossrefLineSteps(books, read().pairs)
+    expect(steps.map((s) => s.limit)).toEqual([50, 20, 10, 5, 3, 1])
+    expect(steps.map((s) => s.lines)).toEqual([37, 146, 247, 414, 574, 1014])
+    expect(steps.find((s) => s.limit === 10)!.noLine).toBe(15)
+    expect(steps.find((s) => s.limit === 1)!.noLine).toBe(0)
+  })
+
+  it('counts the lines and the books with no line of a small set', () => {
+    const pairs: CrossrefPair[] = [
+      { from: 'genesis', to: 'exodus', n: 50 },
+      { from: 'genesis', to: 'jude', n: 3 },
+      { from: 'ruth', to: 'philemon', n: 1 },
+    ]
+    expect(crossrefLineSteps(books, pairs)).toEqual([
+      { limit: 50, lines: 1, noLine: 64 },
+      { limit: 20, lines: 1, noLine: 64 },
+      { limit: 10, lines: 1, noLine: 64 },
+      { limit: 5, lines: 1, noLine: 64 },
+      { limit: 3, lines: 2, noLine: 63 },
+      { limit: 1, lines: 3, noLine: 61 },
+    ])
   })
 })

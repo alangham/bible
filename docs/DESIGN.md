@@ -2999,3 +2999,36 @@ The renders of the chat used a simpler merge of the rows and gave 251 lines at 1
 - With the switch on and a low limit the diagram is dense. At 1 the page shows 1,014 gray lines.
 - NT to NT and OT to OT have no quotation line until Task 58 and a decision of Arthur.
 - No one checked the page with a screen reader, in dark mode, or on a real phone.
+
+### 24.7 The line steps, of 2026-12-08
+
+Arthur chose on 2026-12-08 the line steps in place of the slider. The chat made three variants in a prototype on the real Quotations page, with the real data. Arthur chose variant B, "Bar steps". The prototype is on the local branch `prototype/line-steps`, commit `91557b3`, in the files `src/reference/LineStepsPrototype.tsx` and `src/reference/lineStepsPrototype.css`. It is a reference for the look only. Do not merge the branch.
+
+This section replaces rule 2 of 24.1, rules 7 and 8 of 24.3, and the bullets of 24.4 about the slider row and the slider. Where 24.1 to 24.6 say "the slider", the line steps are correct.
+
+The rules:
+
+1. The line steps have six steps, one for each limit of 24.5: 50, 20, 10, 5, 3, and 1. A pair shows if `n` is the limit of the selected step or more.
+2. The order is few lines first: 37, 146, 247, 414, 574, and 1,014 lines. The page counts the lines from `public/data/crossref-pairs.json`. No person writes a count by hand.
+3. The first step is the limit 10, with 247 lines. The selected step stays in the state of the page and is not stored.
+4. The line steps show only when the switch "Cross-references" is on. A change of the step does not change a quotation line.
+
+The look: values of the chat, with Arthur's choice of variant B.
+
+- The label above the steps: "How many cross-reference lines". Inrond 15 px, weight 600, `--ink`.
+- The row: the steps side by side, aligned at the bottom, with 6 px between them. In the wide layout the row is 420 px wide at most. In the narrow layout it is as wide as the column.
+- A step is one control with three parts, from the top: a bar, the count of lines, and the limit.
+- The bar. Its height is 4 px plus 56 px times the square root of the count divided by the largest count. So the step of 37 lines still has a bar. It is 70% as wide as the step, with top corners of 3 px. Not selected: `--switch-off`, opacity 0.45. Selected: `--ink`, opacity 1.
+- The count of lines: Inrond 14 px, `--ink`, with figures of one width. Selected: weight 700. A count of 1,000 or more has a comma.
+- The limit: the number and "+", for example "10+". Inrond 12 px, `--ink-secondary`.
+- A step under the pointer has the background `--hover`, with corners of 6 px.
+- The sentence below the row, in `--ink-secondary`, 15 px: "247 lines: pairs of books with 10 links or more. 15 books have no cross-reference line at this setting." The second sentence shows only when the count of books with no cross-reference line is above 0, by the rule of 24.4.
+- The foot line of the page, with the switch on, ends: "A line needs the number of links that the selected step shows."
+
+Keyboard and screen reader:
+
+- The six steps are one radio group with the name "How many cross-reference lines". The group is one stop of the Tab key. The arrow keys move the selection and the focus to the next step or the previous step, and wrap at the ends.
+- The name of a step is the count and the limit, for example "247 lines, 10 links or more".
+- The sentence below the row is a polite live region. Task 60 says if it gives a problem in the axe check, as Task 59 step 10 did for the slider value.
+
+Not checked in the prototype: an axe check, a screen reader, a real phone, dark mode at 375 px, and a selected book with the line steps on.

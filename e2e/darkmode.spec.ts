@@ -130,7 +130,7 @@ const VIEWS: { name: string; open: (page: Page) => Promise<void> }[] = [
   {
     name: 'the Quotations page, with Romans selected',
     open: async (p) => {
-      await p.goto('./#/quotations')
+      await p.goto('./#/connections')
       await expect(p.locator('.q-layout[data-ready="true"]')).toBeVisible()
       await p.getByRole('group', { name: 'Diagram of the quotation links between books' }).getByRole('button', { name: 'Romans', exact: true }).click()
     },
@@ -194,7 +194,7 @@ for (const vp of VIEWPORTS) {
         { hash: '#/', part: 'main.wall' },
         { hash: '#/book/acts/map', part: '.ref-page' },
         { hash: '#/timeline', part: '.ref-page' },
-        { hash: '#/quotations', part: '.ref-page' },
+        { hash: '#/connections', part: '.ref-page' },
         { hash: '#/sources', part: '.ref-page' },
       ]
       for (const { hash, part } of pages) {

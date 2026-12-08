@@ -4,11 +4,11 @@
 // - "Menu": in the narrow layout, the control at the right of the bar. It opens the menu panel.
 
 import type { ReactNode, RefObject } from 'react'
-import { quotationsHref, sourcesHref, timelineHref } from './router.ts'
+import { connectionsHref, sourcesHref, timelineHref } from './router.ts'
 
 const REFERENCE_PAGES = [
   { name: 'Timeline', href: timelineHref() },
-  { name: 'Connections', href: quotationsHref() },
+  { name: 'Connections', href: connectionsHref() },
   { name: 'Sources', href: sourcesHref() },
 ]
 

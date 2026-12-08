@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookHref, chapterHref, mapHref, parseRoute, quotationsHref, sourcesHref, timelineHref } from './router.ts'
+import { bookHref, chapterHref, mapHref, parseRoute, connectionsHref, redirectOf, sourcesHref, timelineHref } from './router.ts'
 
 describe('parseRoute', () => {
   it('gives the wall for an empty hash', () => {
@@ -32,9 +32,18 @@ describe('parseRoute', () => {
     expect(parseRoute('#/book/acts/map/')).toEqual({ page: 'map', id: 'acts' })
   })
 
-  it('gives the quotation diagram for #/quotations', () => {
-    expect(parseRoute(quotationsHref())).toEqual({ page: 'quotations' })
+  it('gives the quotation diagram for #/connections, and for the old address #/quotations', () => {
+    expect(connectionsHref()).toBe('#/connections')
+    expect(parseRoute(connectionsHref())).toEqual({ page: 'quotations' })
+    expect(parseRoute('#/connections/')).toEqual({ page: 'quotations' })
+    expect(parseRoute('#/quotations')).toEqual({ page: 'quotations' })
     expect(parseRoute('#/quotations/')).toEqual({ page: 'quotations' })
+  })
+
+  it('changes the old address #/quotations to #/connections, and no other address', () => {
+    expect(redirectOf('#/quotations')).toBe('#/connections')
+    expect(redirectOf('#/quotations/')).toBe('#/connections')
+    for (const hash of ['', '#/', '#/connections', '#/timeline', '#/sources', '#/book/acts', '#/quotationsx']) expect(redirectOf(hash)).toBeUndefined()
   })
 
   it('gives the Sources page for #/sources', () => {

@@ -20,7 +20,7 @@ const nameOf = (id: string) => books.find((b) => b.id === id)!.name
 
 async function openQuotations(page: Page, viewport: { width: number; height: number }) {
   await page.setViewportSize(viewport)
-  await page.goto('./#/quotations')
+  await page.goto('./#/connections')
   await expect(page.locator('.q-layout')).toHaveAttribute('data-ready', 'true')
 }
 

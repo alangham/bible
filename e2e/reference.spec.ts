@@ -20,7 +20,7 @@ const nameOf = (id: string) => books.find((b) => b.id === id)!.name
 
 async function openQuotations(page: Page, viewport: { width: number; height: number }) {
   await page.setViewportSize(viewport)
-  await page.goto('./#/quotations')
+  await page.goto('./#/connections')
   await expect(page.locator('.q-layout')).toHaveAttribute('data-ready', 'true')
 }
 
@@ -36,7 +36,7 @@ test.describe('Reference section', () => {
     await page.setViewportSize(WIDE)
     for (const [name, hash, heading] of [
       ['Timeline', '#/timeline', /timeline/i],
-      ['Connections', '#/quotations', /connections/i],
+      ['Connections', '#/connections', /connections/i],
       ['Sources', '#/sources', /sources/i],
     ] as const) {
       await page.goto('./')
@@ -46,6 +46,33 @@ test.describe('Reference section', () => {
       await expect(page).toHaveURL(new RegExp(`${hash}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
     }
+  })
+
+  test('the old address #/quotations opens the page "Connections" at #/connections, and "Back" does not return to it', async ({ page }) => {
+    // docs/DESIGN.md section 26.5, docs/TASKS.md Task 63b.
+    await page.setViewportSize(WIDE)
+    await page.goto('./#/timeline')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timeline')
+    await page.goto('./#/quotations')
+    await expect(page).toHaveURL(/#\/connections$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connections')
+    await expect(page).toHaveTitle('Connections · Bible Wall')
+    await expect(page.locator('.q-layout')).toHaveAttribute('data-ready', 'true')
+    await page.goBack()
+    await expect(page).toHaveURL(/#\/timeline$/)
+  })
+
+  test('a first load at the old address #/quotations opens the page "Connections" at #/connections', async ({ page }) => {
+    // docs/DESIGN.md section 26.5: an old bookmark or a link from a different site.
+    await page.setViewportSize(WIDE)
+    await page.goto('./#/quotations')
+    await expect(page).toHaveURL(/#\/connections$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connections')
+    await expect(page).toHaveTitle('Connections · Bible Wall')
+    await expect(page.locator('.q-layout')).toHaveAttribute('data-ready', 'true')
+    // "Back" leaves the site: the page before is the blank page of the test browser, not #/quotations.
+    await page.goBack()
+    expect(page.url()).toBe('about:blank')
   })
 
   test('the top bar of a Reference page has "Books" and the three pages, and the current page has an underline', async ({ page }) => {

@@ -181,7 +181,7 @@ for (const vp of VIEWPORTS) {
         { hash: '#/', part: 'main.wall' },
         { hash: '#/book/acts/map', part: '.ref-page' },
         { hash: '#/timeline', part: '.ref-page' },
-        { hash: '#/quotations', part: '.ref-page' },
+        { hash: '#/connections', part: '.ref-page' },
         { hash: '#/sources', part: '.ref-page' },
       ]
       for (const { hash, part } of pages) {

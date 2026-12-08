@@ -51,7 +51,7 @@ const PAGES: { name: string; path: string; minTarget?: number; open?: string }[]
   { name: 'reading, poetry', path: './#/book/psalms/119', minTarget: 24 },
   { name: 'reading, links', path: './#/book/hebrews/9', minTarget: 24 },
   { name: 'sources', path: './#/sources', minTarget: 24 },
-  { name: 'quotations', path: './#/quotations', minTarget: 24 },
+  { name: 'quotations', path: './#/connections', minTarget: 24 },
   { name: 'timeline', path: './#/timeline', minTarget: 24 },
 ]
 
@@ -271,7 +271,7 @@ for (const layout of LAYOUTS) {
 
   test(`accessibility: the quotation diagram with Romans selected, ${layout.name} layout`, async ({ page }) => {
     await page.setViewportSize(layout.viewport)
-    await page.goto('./#/quotations')
+    await page.goto('./#/connections')
     await settled(page)
     if (layout.name === 'narrow') await page.getByRole('combobox', { name: 'Select a book' }).selectOption('romans')
     else await page.getByRole('button', { name: 'Romans', exact: true }).click()
@@ -288,7 +288,7 @@ for (const layout of LAYOUTS) {
     test(`accessibility: the quotation diagram with Cross-references on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
       if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
       await page.setViewportSize(layout.viewport)
-      await page.goto('./#/quotations')
+      await page.goto('./#/connections')
       await settled(page)
       await page.getByRole('button', { name: 'Cross-references' }).click()
       await expect(page.locator('.q-echo')).toHaveCount(247)
@@ -309,7 +309,7 @@ for (const layout of LAYOUTS) {
     test(`accessibility: the quotation diagram with Parallel passages on, then both switches on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
       if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
       await page.setViewportSize(layout.viewport)
-      await page.goto('./#/quotations')
+      await page.goto('./#/connections')
       await settled(page)
       await page.getByRole('button', { name: 'Parallel passages' }).click()
       await expect(page.locator('.q-parallel')).toHaveCount(85)

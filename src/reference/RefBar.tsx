@@ -2,13 +2,13 @@
 // "Books" goes back to the wall. The links "Timeline", "Connections", and "Sources" open the three
 // pages. The link of the current page has an underline.
 
-import { quotationsHref, sourcesHref, timelineHref } from '../router.ts'
+import { connectionsHref, sourcesHref, timelineHref } from '../router.ts'
 
 export type ReferencePage = 'timeline' | 'quotations' | 'sources'
 
 const PAGES: { page: ReferencePage; name: string; href: string }[] = [
   { page: 'timeline', name: 'Timeline', href: timelineHref() },
-  { page: 'quotations', name: 'Connections', href: quotationsHref() },
+  { page: 'quotations', name: 'Connections', href: connectionsHref() },
   { page: 'sources', name: 'Sources', href: sourcesHref() },
 ]
 

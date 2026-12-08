@@ -1,6 +1,6 @@
 // Hash routes, because GitHub Pages has no rewrite rules.
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 export type Route =
   | { page: 'wall' }
@@ -14,7 +14,9 @@ export type Route =
 export function parseRoute(hash: string): Route {
   if (/^#\/sources\/?$/.test(hash)) return { page: 'sources' }
   if (/^#\/timeline\/?$/.test(hash)) return { page: 'timeline' }
-  if (/^#\/quotations\/?$/.test(hash)) return { page: 'quotations' }
+  // The page "Connections" has the code name "quotations". docs/DESIGN.md section 26.5. The old address #/quotations
+  // opens the same page, and useRoute changes it to #/connections.
+  if (/^#\/(?:connections|quotations)\/?$/.test(hash)) return { page: 'quotations' }
   const map = /^#\/book\/([a-z0-9-]+)\/map\/?$/.exec(hash)
   if (map) return { page: 'map', id: map[1] }
   const book = /^#\/book\/([a-z0-9-]+)\/?$/.exec(hash)
@@ -28,6 +30,11 @@ export function parseRoute(hash: string): Route {
   return { page: 'wall' }
 }
 
+/** The address that replaces an old address, or undefined. #/quotations is now #/connections: docs/DESIGN.md section 26.5. */
+export function redirectOf(hash: string): string | undefined {
+  return /^#\/quotations\/?$/.test(hash) ? connectionsHref() : undefined
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)
@@ -39,6 +46,11 @@ export function useRoute(): Route {
     () => window.location.hash,
     () => '',
   )
+  useEffect(() => {
+    const to = redirectOf(hash)
+    // replaceState, so that "Back" does not open the old address again.
+    if (to) window.history.replaceState(window.history.state, '', to)
+  }, [hash])
   return parseRoute(hash)
 }
 
@@ -52,9 +64,9 @@ export function timelineHref(): string {
   return '#/timeline'
 }
 
-/** The quotation diagram. docs/DESIGN.md section 7.8, docs/TASKS.md Task 15. */
-export function quotationsHref(): string {
-  return '#/quotations'
+/** The page "Connections", the quotation diagram. docs/DESIGN.md sections 7.8 and 26.5, docs/TASKS.md Tasks 15 and 63b. */
+export function connectionsHref(): string {
+  return '#/connections'
 }
 
 /** A book: the reading page at the last-read chapter of the book, or at chapter 1. */

@@ -119,7 +119,7 @@ test('the narrow heights of the map: Joshua 520 px, Acts 300 px at 390 by 844', 
 test('the one link to the map page is the line "Where" of "About this book"', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   // The pages with no "About this book": no link to the map page, hidden or shown.
-  for (const path of ['./', './#/sources', './#/timeline', './#/quotations']) {
+  for (const path of ['./', './#/sources', './#/timeline', './#/connections']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     await expect(page.locator('a[href*="/map"]')).toHaveCount(0)

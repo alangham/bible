@@ -319,7 +319,7 @@ Arthur decided each item in this section on 2026-11-14, in a design chat. The se
 | `#/book/<id>/<chapter>` | The reading page at that chapter. |
 | `#/book/<id>/<chapter>/<verse>` | The reading page at that verse. Travel uses this address. |
 | `#/timeline` | The timeline. |
-| `#/quotations` | The quotation diagram. |
+| `#/connections` | The quotation diagram, the page "Connections". Until 2026-12-08 the address was `#/quotations`. Section 26.5. |
 | `#/sources` | The Sources page. |
 
 - When the reader scrolls to a different chapter, the address changes to that chapter. The change adds no entry to the browser history.
@@ -3126,7 +3126,7 @@ If your numbers differ, find the cause and give it. Do not change the code to ma
 After Tasks 59 to 62, the page has three kinds of line: quotation lines, cross-reference lines, and parallel lines. The page tells the reader that two of the three are not quotations. Arthur asked on 2026-12-08 if the name of the page should change. He chose this:
 
 1. The name that the reader sees changes from "Quotations" to "Connections".
-2. The route stays `#/quotations`. Reason: the hash of a page is not a visible name, and a change would break old links and bookmarks for no gain.
+2. The route stays `#/quotations`. Reason: the hash of a page is not a visible name, and a change would break old links and bookmarks for no gain. Section 26.5 replaces this rule.
 3. The first sentence of the page stays as Arthur decided it in section 7.8: "Which books of the New Testament quote which books of the Old Testament." The page still opens on quotations only. The two other kinds are off at the first visit.
 
 ### 26.2 The rules
@@ -3134,7 +3134,7 @@ After Tasks 59 to 62, the page has three kinds of line: quotation lines, cross-r
 1. The visible name is "Connections", with a capital C and no other word. It replaces "Quotations" in each place that the reader sees: the link in the top menu, the link in the reference bar, the heading `h1` of the page, the place name in the title of the browser tab ("Connections · Bible Wall"), and the name of the current page for a screen reader.
 2. The order of the links does not change: Timeline, Connections, Sources.
 3. A sentence on the Sources page that names the page changes to "The Connections page". The names of the data do not change: "Quotations of the Old Testament in the New Testament" is the title of the Bible Quotation Database, and "quotation lines" and "quotation links" are the names of a kind of line and of a kind of link.
-4. In `docs/` and in the code, "the Quotations page" stays the name of the route and of the component, `QuotationsPage`, and of the page `quotations` of the router. No file and no identifier changes its name. This keeps the documents of Tasks 15 to 62 true. This section replaces the working name "Quotations" of section 7.8, for the reader only.
+4. In `docs/` and in the code, "the Quotations page" stays the name of the route and of the component, `QuotationsPage`, and of the page `quotations` of the router. No file and no identifier changes its name. This keeps the documents of Tasks 15 to 62 true. This section replaces the working name "Quotations" of section 7.8, for the reader only. For the route, section 26.5 replaces this rule.
 5. The name of the switch "Cross-references", the name of the switch "Parallel passages", and the text of the page do not change.
 
 ### 26.3 The look
@@ -3144,4 +3144,12 @@ No change of look. The new word has 11 letters, and the old word had 10. The lin
 ### 26.4 Known limits
 
 - The documents and the comments of the code still say "Quotations page". A new reader of the code must read this section first.
-- The address `#/quotations` and the name "Connections" differ. This is a value of the chat, and Arthur accepted it.
+- The address `#/quotations` and the name "Connections" differ. This is a value of the chat, and Arthur accepted it. Section 26.5 replaces this item: the address is now `#/connections`.
+
+### 26.5 The route, of 2026-12-08
+
+After Task 63, Arthur decided that the route changes to `#/connections`, and that the old address `#/quotations` stays as a redirect. This replaces rule 2 of section 26.1, the route in rule 4 of section 26.2, and the second item of section 26.4.
+
+1. The address of the page is `#/connections`. The links of the top menu, of the menu panel, and of the reference bar go there.
+2. The old address `#/quotations` opens the same page, and the site changes the address to `#/connections` with no new entry in the browser history. So old links and bookmarks still work, and "Back" does not open the old address again.
+3. The page has the code name `quotations` in the router, and the component is `QuotationsPage`. The function that gives the address is `connectionsHref`, because it gives the new address. No file changes its name.

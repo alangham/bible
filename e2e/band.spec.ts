@@ -43,7 +43,7 @@ for (const vp of VIEWPORTS) {
     await expect(dialog).toBeVisible()
     await expectCorners(dialog.locator('.pop-band'), 'the pop-up', 1)
 
-    await page.goto('./#/quotations')
+    await page.goto('./#/connections')
     if (vp.size.width < 900) await page.getByRole('combobox', { name: 'Select a book' }).selectOption('romans')
     else await page.getByRole('button', { name: 'Romans', exact: true }).click()
     await expect(page.locator('.q-list h2')).toHaveText('Romans')

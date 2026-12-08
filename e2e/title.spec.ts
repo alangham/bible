@@ -88,7 +88,7 @@ test.describe('the title of the browser tab', () => {
     await page.setViewportSize(WIDE)
     for (const [path, title] of [
       ['timeline', 'Timeline · Bible Wall'],
-      ['quotations', 'Connections · Bible Wall'],
+      ['connections', 'Connections · Bible Wall'],
       ['sources', 'Sources · Bible Wall'],
     ] as const) {
       await page.goto(`./#/${path}`)

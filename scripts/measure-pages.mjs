@@ -42,7 +42,7 @@ const PAGES = [
     },
   },
   { name: 'timeline', hash: '#/timeline' },
-  { name: 'quotations', hash: '#/quotations' },
+  { name: 'quotations', hash: '#/connections' },
   { name: 'sources', hash: '#/sources' },
 ]
 
@@ -246,7 +246,7 @@ for (const [layout, width, height] of SIZES) {
     await page.waitForURL(/#\/book\/hebrews/)
     return page.url().split('#')[1]
   })
-  await page.goto(BASE + '#/quotations')
+  await page.goto(BASE + '#/connections')
   await settle(page)
   await op('quotations: select Romans from the keyboard', async () => {
     if (layout === 'wide') {
@@ -346,7 +346,7 @@ for (const [layout, width, height] of SIZES) {
     await mp.getByRole('link', { name: 'Go there' }).click()
     await mp.waitForURL(/#\/book\/exodus\/24\/8$/)
   })
-  await mp.goto(BASE + '#/quotations')
+  await mp.goto(BASE + '#/connections')
   await settle(mp)
   await watch('quotations: select Romans', async () => {
     if (layout === 'wide') await mp.getByRole('button', { name: 'Romans', exact: true }).click()

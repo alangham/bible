@@ -96,7 +96,7 @@ test.describe('the top bar of the wall', () => {
   })
 
   test('at 1440 by 900 px, each link of the bar opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
       await openWall(page, WIDE)
       await page.locator('header.wall-bar').getByRole('link', { name }).click()
       await expect(page).toHaveURL(address)
@@ -139,7 +139,7 @@ test.describe('the top bar of the wall', () => {
   })
 
   test('at 390 by 844 px, each link of the menu panel opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
       await openWall(page, NARROW)
       await menu(page).click()
       await menuPanel(page).getByRole('link', { name }).click()
@@ -197,7 +197,7 @@ test.describe('the top bar of the wall', () => {
     await page.keyboard.press('Tab')
     await expect(links[1]).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/#\/quotations$/)
+    await expect(page).toHaveURL(/#\/connections$/)
   })
 
   test('at 1440 by 900 px, the links of the bar are 24 by 24 px or more, and work with the keyboard', async ({ page }) => {
@@ -513,7 +513,7 @@ test.describe('the top bar of the reading page', () => {
   })
 
   test('at 390 px wide, each link of the menu panel on the reading page opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/quotations$/], ['Sources', /#\/sources$/]] as const) {
+    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
       await openChapter(page, NARROW, 'ruth', 1)
       await menu(page).click()
       await menuPanel(page).getByRole('link', { name }).click()

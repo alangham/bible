@@ -1,4 +1,4 @@
-// The quotation diagram at #/quotations. docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 steps 4 to 8.
+// The quotation diagram at #/connections, the page "Connections". docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 steps 4 to 8.
 // - The 66 book names around a circle, in their groups. A curved line joins two books that have one
 //   quotation link or more, from public/data/quotation-pairs.json.
 // - Each book name is a control. A selected book has its lines bright, and the other lines dim.

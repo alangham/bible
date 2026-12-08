@@ -4200,3 +4200,26 @@ Done when:
 - All tests pass.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task.
+
+## Task 63b. The route `#/connections`
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The address of the page "Connections" is `#/connections`. The old address `#/quotations` still opens the page.
+
+Arthur decided this on 2026-12-08, after the report of Task 63. He also approved the change of the Names row "quotation diagram" in `CLAUDE.md`. Read section 26.5 of `docs/DESIGN.md`.
+
+Steps:
+
+1. Change the route in `src/router.ts` to `#/connections`. Keep `#/quotations` as a second address of the same page, and change it to `#/connections` with `history.replaceState`, so that "Back" does not open it again.
+2. Change the Names row "quotation diagram" in `CLAUDE.md`, so that it names the page "Connections" and its address. Change the row "Reference section" to the three pages Timeline, Connections, and Sources. The name "quotation diagram" stays in the Names table, because the code and the documents use it.
+3. Change the unit tests, the e2e tests, and `scripts/measure-pages.mjs` to the new address. Add a unit test of the redirect and an e2e test that opens `#/quotations`.
+4. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- `#/connections` opens the page, with the tab title "Connections · Bible Wall".
+- `#/quotations` changes to `#/connections` and opens the same page.
+- All tests pass.

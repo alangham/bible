@@ -4,7 +4,7 @@ This file is the list of ideas for later. An idea here is not a task. Claude Cod
 
 Design fixes for pages that exist are in `docs/POLISH.md`, not here.
 
-When an idea is built, its item is removed from this file. The other items keep their numbers, because other files refer to them by number. Removed on 2026-11-18: item 1, a map for each book (Tasks 36 to 40); item 2, a scene of its own for some books (obsolete: the redesign of 2026-11-14 removed the paper-cut scenes); and item 6, the King James Version (Tasks 19 to 21b). Removed on 2026-11-23: item 7, the Aquifer Open Study Notes (Tasks 48 and 49). Its two lines "Other sources" are in item 8.
+When an idea is built, its item is removed from this file. The other items keep their numbers, because other files refer to them by number. Removed on 2026-11-18: item 1, a map for each book (Tasks 36 to 40); item 2, a scene of its own for some books (obsolete: the redesign of 2026-11-14 removed the paper-cut scenes); and item 6, the King James Version (Tasks 19 to 21b). Removed on 2026-11-23: item 7, the Aquifer Open Study Notes (Tasks 48 and 49). Its two lines "Other sources" are in item 8. Removed on 2026-12-11: item 9, the row 'Dark mode' in the menu panel of the wall and of the pages of the Reference section (Task 67).
 
 ---
 
@@ -87,16 +87,3 @@ Other sources that the designer found on 2026-11-23. They are not decided:
 
 - `https://github.com/BibleAquifer/BiblicaStudyNotesKeyTerms`: the Biblica notes have links to this list of key terms. The designer did not read it.
 - `https://github.com/BibleAquifer/AquiferOpenBibleDictionary`: an adaptation of the Tyndale Open Bible Dictionary, with the license CC BY-SA 4.0. It has an entry "Flesh".
-
----
-
-## 9. The row "Dark mode" in the menu panel of the wall and of the pages of the Reference section
-
-Added: 2026-12-11, by Arthur, from section 28.2 item 11 of `docs/DESIGN.md`.
-
-Idea: the reader changes the dark mode from a reading page only. The menu panel of the wall and of the pages "Timeline", "Connections", and "Sources" can get the row "Dark mode" also, in the two layouts.
-
-Open questions:
-
-1. Does the row go above the three links, with a thin line between, as on the reading page?
-2. Section 18.3 of `docs/DESIGN.md` says that the reader changes the mode from a reading page. This idea changes that sentence.

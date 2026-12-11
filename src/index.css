@@ -438,16 +438,21 @@ html:has(.wall) {
 }
 
 /*
-  The rows of the links on a page of the Reference section: the place for a check mark at the left, as a row of the
-  translation list has. The row of the current page has the check mark and the weight 600. docs/DESIGN.md section 28.6.
+  The rows of the menu panel of a page of the Reference section: the place for a check mark at the left, as a row of
+  the translation list has. The row of the current page has the check mark and the weight 600. The row "Dark mode" has
+  the empty place, and its state stays at the right. docs/DESIGN.md sections 28.6 and 29.3 rule 6.
 */
-.menu-links[data-check] .menu-row {
+.menu-row.menu-check {
   justify-content: flex-start;
   gap: 10px;
 }
 
-.menu-links[data-check] .menu-row[aria-current='page'] {
+.menu-row.menu-check[aria-current='page'] {
   font-weight: 600;
+}
+
+.menu-check .menu-state {
+  margin-left: auto;
 }
 
 .menu-rule {
@@ -529,7 +534,7 @@ html:has(.wall) {
   font-size: 15px;
 }
 
-.menu-panel[data-layout='wide'] .menu-links[data-check] .menu-row {
+.menu-panel[data-layout='wide'] .menu-row.menu-check {
   gap: 8px;
 }
 

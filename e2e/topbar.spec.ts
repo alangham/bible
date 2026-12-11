@@ -38,6 +38,8 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
 
 const menu = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const menuPanel = (page: Page) => page.locator('#menu-panel')
+/** The dark mode switch, the first row of the menu panel on each page from Task 67. docs/DESIGN.md section 29.3. */
+const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 const translationControl = (page: Page) => page.getByRole('button', { name: /^Translation: / })
 const translationList = (page: Page) => page.locator('#translation-list')
 const where = (page: Page) => page.locator('header.rd-bar .rd-where')
@@ -162,7 +164,8 @@ test.describe('the top bar of the wall', () => {
     await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
     const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
     await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
-    await expect(links.first()).toBeFocused()
+    // From Task 67, the first row is "Dark mode", and the focus goes to it: docs/DESIGN.md section 29.3.
+    await expect(darkRow(page)).toBeFocused()
     await expect(page.locator('.bar-shade')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(menuPanel(page)).toBeHidden()
@@ -182,7 +185,8 @@ test.describe('the top bar of the wall', () => {
     await expect(menuPanel(page)).toBeVisible()
     const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
     await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
-    await expect(links.first()).toBeFocused()
+    // From Task 67, the first row is "Dark mode", and the focus goes to it: docs/DESIGN.md section 29.3.
+    await expect(darkRow(page)).toBeFocused()
     await expectPopup(page)
     // The rows have the hover background of a row of the translation list.
     await links.nth(1).hover()
@@ -259,7 +263,10 @@ test.describe('the top bar of the wall', () => {
     await page.keyboard.press('Enter')
     await expect(menuPanel(page)).toBeVisible()
     const links = await menuPanel(page).getByRole('link').all()
-    await bigEnough(links)
+    await bigEnough([darkRow(page), ...links])
+    // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to the links.
+    await expect(darkRow(page)).toBeFocused()
+    await page.keyboard.press('Tab')
     await expect(links[0]).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(links[1]).toBeFocused()
@@ -276,9 +283,11 @@ test.describe('the top bar of the wall', () => {
     await page.keyboard.press('Enter')
     await expect(menuPanel(page)).toBeVisible()
     const links = await menuPanel(page).getByRole('link').all()
-    await bigEnough(links)
-    for (const [i, link] of links.entries()) {
-      if (i > 0) await page.keyboard.press('Tab')
+    await bigEnough([darkRow(page), ...links])
+    // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to each link.
+    await expect(darkRow(page)).toBeFocused()
+    for (const link of links) {
+      await page.keyboard.press('Tab')
       await expect(link).toBeFocused()
     }
     // The focus shows on a row.
@@ -866,6 +875,9 @@ test.describe('the top bar of the pages of the Reference section', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timeline')
       // The same with the keyboard: Enter on the row of the current page.
       await menu(page).click()
+      // From Task 67, the focus goes to the first row, "Dark mode": Tab goes to the row "Timeline".
+      await expect(darkRow(page)).toBeFocused()
+      await page.keyboard.press('Tab')
       await expect(referenceRows(page).first()).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(menuPanel(page)).toBeHidden()
@@ -887,9 +899,11 @@ test.describe('the top bar of the pages of the Reference section', () => {
       await expect(menuPanel(page)).toBeVisible()
       await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
       const rows = await referenceRows(page).all()
-      await bigEnough(rows)
-      for (const [i, row] of rows.entries()) {
-        if (i > 0) await page.keyboard.press('Tab')
+      await bigEnough([darkRow(page), ...rows])
+      // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to each page row.
+      await expect(darkRow(page)).toBeFocused()
+      for (const row of rows) {
+        await page.keyboard.press('Tab')
         await expect(row).toBeFocused()
       }
       expect(await rows[2].evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
@@ -905,6 +919,7 @@ test.describe('the top bar of the pages of the Reference section', () => {
       await expect(menuPanel(page)).toBeHidden()
       // Enter on a different row opens its page.
       await menu(page).click()
+      await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')
       await expect(rows[1]).toBeFocused()
       await page.keyboard.press('Enter')

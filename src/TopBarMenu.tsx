@@ -5,10 +5,14 @@
 // - The menu panel: a pop-up below "Menu" in the wide layout, and a panel with the full width in the narrow layout.
 //   Its last rows are the links to the pages of the Reference section, in a nav with the label "Reference".
 //   src/usePopupLeft.ts places the pop-up.
+// - DarkModeRow: the dark mode switch, a row of the menu panel of each page that has "Menu". docs/DESIGN.md
+//   sections 18.3 and 29, docs/TASKS.md Task 67.
 // - BarWithMenu: a top bar with "Menu" at the right, the shade of the narrow layout, and the menu panel. The wall
-//   and the pages of the Reference section use it. The reading page has its own bar, with the same "Menu" and panel.
+//   and the pages of the Reference section use it. Its menu panel has the row "Dark mode", a thin line, and the
+//   links. The reading page has its own bar, with the same "Menu" and panel.
 
 import { useCallback, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { setDarkMode, useDarkMode } from './data/darkMode.ts'
 import { connectionsHref, sourcesHref, timelineHref } from './router.ts'
 import type { ScreenLayout } from './screenLayout.ts'
 import { usePanelKeys } from './usePanelKeys.ts'
@@ -51,13 +55,13 @@ function ReferenceLinks({ current, onCurrent }: ReferenceLinksProps) {
     onCurrent?.()
   }
   return (
-    <nav className="menu-links" aria-label="Reference" data-check={marked || undefined}>
+    <nav className="menu-links" aria-label="Reference">
       {REFERENCE_PAGES.map((p) => {
         const here = p.page === current
         return (
           <a
             key={p.page}
-            className="menu-row"
+            className={marked ? 'menu-row menu-check' : 'menu-row'}
             href={p.href}
             aria-current={here ? 'page' : undefined}
             onClick={here ? onClick : undefined}
@@ -68,6 +72,25 @@ function ReferenceLinks({ current, onCurrent }: ReferenceLinksProps) {
         )
       })}
     </nav>
+  )
+}
+
+/**
+ * The dark mode switch: the row "Dark mode", with the state "On" or "Off" at the right. Its name is "Dark mode"; the
+ * state is aria-pressed. A tap changes each color of the page at once, and the panel stays open. One selection applies
+ * to each page. `checkPlace`: on a page of the Reference section, the row has the empty place of a check mark at the
+ * left, so that the words start below the page names. docs/DESIGN.md sections 18.3 and 29.3.
+ */
+export function DarkModeRow({ checkPlace = false }: { checkPlace?: boolean }) {
+  const darkOn = useDarkMode()
+  return (
+    <button type="button" className={checkPlace ? 'menu-row menu-check' : 'menu-row'} aria-pressed={darkOn} onClick={() => setDarkMode(!darkOn)}>
+      {checkPlace && <Check on={false} />}
+      Dark mode
+      <span className="menu-state" aria-hidden="true">
+        {darkOn ? 'On' : 'Off'}
+      </span>
+    </button>
   )
 }
 
@@ -94,7 +117,7 @@ interface MenuPanelProps extends ReferenceLinksProps {
   panelRef: RefObject<HTMLDivElement | null>
   /** Wide layout: the left side of the pop-up, from usePopupLeft. */
   left: number | null
-  /** The rows above the links: on the reading page, the five switch rows and a line. */
+  /** The rows above the links: on the reading page, the five switch rows and a line; on the other pages, the row "Dark mode" and a line. */
   children?: ReactNode
 }
 
@@ -124,9 +147,10 @@ interface BarWithMenuProps {
 
 /**
  * A top bar with "Menu" at the right, in the two layouts, and its menu panel: a pop-up in the wide layout, and a
- * panel with the shade in the narrow layout. A second click on "Menu", a click outside the pop-up, a tap on the
- * shade, and the Escape key close the menu panel. After the Escape key, the focus goes back to "Menu". A change of
- * the layout closes the menu panel. docs/DESIGN.md sections 28.3, 28.4, and 28.6.
+ * panel with the shade in the narrow layout. The menu panel has the row "Dark mode", a thin line, and the three links.
+ * When the panel opens, the focus goes to its first row, as on the reading page. A second click on "Menu", a click
+ * outside the pop-up, a tap on the shade, and the Escape key close the menu panel. After the Escape key, the focus
+ * goes back to "Menu". A change of the layout closes the menu panel. docs/DESIGN.md sections 28.3, 28.4, 28.6, and 29.3.
  */
 export function BarWithMenu({ className, layout, current, children }: BarWithMenuProps) {
   const [open, setOpen] = useState(false)
@@ -143,7 +167,7 @@ export function BarWithMenu({ className, layout, current, children }: BarWithMen
     menuRef.current?.focus()
   }, [])
   const closeOutside = useCallback(() => setOpen(false), [])
-  usePanelKeys(open, panelRef, 'a[href]', close)
+  usePanelKeys(open, panelRef, 'button, a[href]', close)
   const left = usePopupLeft(open && layout === 'wide', menuRef, panelRef, closeOutside)
   return (
     <>
@@ -152,7 +176,10 @@ export function BarWithMenu({ className, layout, current, children }: BarWithMen
         <MenuButton open={open} onToggle={() => setOpen((m) => !m)} buttonRef={menuRef} />
       </header>
       {open && layout === 'narrow' && <div className="bar-shade" onClick={() => setOpen(false)} />}
-      <MenuPanel open={open} layout={layout} panelRef={panelRef} left={left} current={current} onCurrent={close} />
+      <MenuPanel open={open} layout={layout} panelRef={panelRef} left={left} current={current} onCurrent={close}>
+        <DarkModeRow checkPlace={current !== undefined} />
+        <div className="menu-rule" aria-hidden="true" />
+      </MenuPanel>
     </>
   )
 }

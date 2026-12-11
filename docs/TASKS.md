@@ -4364,3 +4364,47 @@ Done when:
 - All tests pass, and the accessibility check has 0 failures.
 
 Stop and report. In the report, give the list of step 6, the tests that changed in step 7, and the number of tests before and after.
+
+---
+
+## Task 67. The dark mode switch in the menu panel of the wall and of the pages of the Reference section
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The reader changes the dark mode from the wall and from the pages "Timeline", "Connections", and "Sources". The menu panel of each of these pages has the row "Dark mode" above the three links.
+
+Arthur decided this on 2026-12-11, and he set this task to `ready-for-agent` on that date. Read section 29 of `docs/DESIGN.md` first: it has each rule of this task. Then read sections 28.3, 28.4, and 28.6 for the menu panel as built, and section 18.3 for the dark mode switch.
+
+WARNING: Do not change the menu panel of the reading page. Do not change the map page.
+
+WARNING: Do not change the words "Dark mode", "On", and "Off", the name or the state of the switch for a screen reader, the storage key `bible-dark-mode`, or the rule for the setting of the device.
+
+WARNING: Do not add a color. Do not put a color value in a component or in a CSS rule.
+
+WARNING: Do not write a second dark mode switch. Use the code of the row "Dark mode" of the reading page. If that code is inside the reading page, move it to a shared place, and make the reading page use it from there.
+
+Steps:
+
+1. Take the baseline before any change. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. Record the number of tests that pass. If a test fails before your change, stop and tell Arthur.
+2. On the wall, add the row "Dark mode" and a thin line above the three links of the menu panel, in the two layouts. Rules 1 to 5 of section 29.3.
+3. On the pages "Timeline", "Connections", and "Sources", add the row "Dark mode" and a thin line above the three links of the menu panel, in the two layouts. The row has an empty place for a check mark at the left, so that the words "Dark mode" start below the same position as the page names. Rule 6 of section 29.3.
+4. Make sure that a click on the row keeps the menu panel open, and that the page changes its colors at once.
+5. Check the wall at 1440 by 900 px with the menu panel open: the pop-up is completely in the window. If it is not, stop and tell Arthur with a screenshot.
+6. Add the checks of section 29.7 to the browser tests in `e2e/`. Change each test that says that the menu panel of the wall or of a page of the Reference section has three rows only. Do not make a test weaker. Say in the report which test changed and why.
+7. Run the accessibility check. The views with the menu panel open on the wall and on the page "Timeline" must have the new row, in the light mode and in the dark mode, in the two layouts.
+8. Take screenshots at 1440 by 900 px and at 390 by 844 px, in the light mode and in the dark mode: the wall with the menu panel open, and the page "Timeline" with the menu panel open. Take one screenshot of John 3 with the menu panel open at each size, to show that it has no change. Put them in `docs/screenshots/task-67/`.
+9. Remove item 9 from `docs/BACKLOG.md`, with the line `---` above it. Add to the paragraph "When an idea is built" at the top of that file: "Removed on 2026-12-11: item 9, the row 'Dark mode' in the menu panel of the wall and of the pages of the Reference section (Task 67)."
+10. Change each comment in `src/` that says that the reader changes the dark mode from a reading page only, so that it is correct.
+11. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- On the wall and on each of the pages "Timeline", "Connections", and "Sources", at 1440 by 900 px and at 390 by 844 px, the menu panel has the row "Dark mode", a thin line, and the three links, in that order.
+- A click on the row changes the page at once, and the menu panel stays open.
+- The selection stays after a new load, and a reading page shows the same mode.
+- The menu panel of the reading page and the map page show no change.
+- All tests pass, and the accessibility check has 0 failures.
+
+Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. In the report, give the result of step 5, the tests that changed in step 6, and the number of tests before and after.

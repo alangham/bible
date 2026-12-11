@@ -439,6 +439,8 @@ for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/j
     await settled(page)
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await expect(page.locator('#menu-panel')).toBeVisible()
+    // From Task 67, the menu panel of the wall has the row "Dark mode" also. docs/TASKS.md Task 67 step 7.
+    await expect(page.locator('#menu-panel').getByRole('button', { name: 'Dark mode', exact: true })).toBeVisible()
     await page.waitForTimeout(300)
     expect(await audit(page, 'narrow', 24)).toEqual([])
     expect(await axe(page)).toEqual([])
@@ -463,6 +465,7 @@ for (const layout of LAYOUTS) {
         expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe(dark ? 'dark' : null)
         await page.getByRole('button', { name: 'Menu', exact: true }).click()
         await expect(page.locator('#menu-panel')).toBeVisible()
+        await expect(page.locator('#menu-panel').getByRole('button', { name: 'Dark mode', exact: true })).toHaveAttribute('aria-pressed', String(dark))
         await page.waitForTimeout(300)
         expect(await axe(page)).toEqual([])
         if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])
@@ -486,6 +489,8 @@ for (const layout of LAYOUTS) {
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       await expect(page.locator('#menu-panel')).toBeVisible()
       await expect(page.locator('#menu-panel [aria-current="page"]')).toHaveText('Timeline')
+      // From Task 67, the row "Dark mode" is in the view. docs/TASKS.md Task 67 step 7.
+      await expect(page.locator('#menu-panel').getByRole('button', { name: 'Dark mode', exact: true })).toHaveAttribute('aria-pressed', String(dark))
       await page.waitForTimeout(300)
       expect(await axe(page)).toEqual([])
       if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])

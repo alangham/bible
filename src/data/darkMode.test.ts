@@ -285,7 +285,7 @@ describe('dark mode switch', () => {
     const storage = memoryStorage()
     const { d, doc } = await load(storage, fakeDevice(true))
     expect(d.getDarkMode()).toBe(true)
-    // The switch calls setDarkMode with the reverse of the mode that shows, as src/reading/ReadingPage.tsx does.
+    // The switch calls setDarkMode with the reverse of the mode that shows, as DarkModeRow in src/TopBarMenu.tsx does.
     d.setDarkMode(!d.getDarkMode())
     expect(storage.data.get('bible-dark-mode')).toBe('off')
     expect(d.getDarkMode()).toBe(false)

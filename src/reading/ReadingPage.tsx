@@ -24,12 +24,11 @@ import { canMoveBookName, moveBookName } from '../bookMove.ts'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
 import type { Intro } from '../data/intros.ts'
 import { setRedLetters, useRedLetters } from '../data/redLetters.ts'
-import { setDarkMode, useDarkMode } from '../data/darkMode.ts'
 import { setStudyNotes, useStudyNotes } from '../data/studySwitch.ts'
 import { setTextSize, TEXT_SIZES, useTextSize, type TextSize } from '../data/textSize.ts'
 import { getTranslation, setTranslation, TRANSLATIONS, useTranslation, type Translation } from '../data/translation.ts'
 import { usePageTitle } from '../pageTitle.ts'
-import { Check, MenuButton, MenuPanel } from '../TopBarMenu.tsx'
+import { Check, DarkModeRow, MenuButton, MenuPanel } from '../TopBarMenu.tsx'
 import { usePanelKeys } from '../usePanelKeys.ts'
 import { usePopupLeft } from '../usePopupLeft.ts'
 import type { ChapterRef, LinkEnd } from '../data/links.ts'
@@ -394,7 +393,6 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
   const reducedMotion = useReducedMotion()
   const echoOn = useEchoLinks()
   const redOn = useRedLetters()
-  const darkOn = useDarkMode()
   const studyOn = useStudyNotes()
   const translation = useTranslation()
   const textSize = useTextSize()
@@ -601,13 +599,9 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </span>
         </button>
         {/* The dark mode switch, the row below "Red letters", with no line between. A tap changes each color at once,
-            and the panel stays open. docs/DESIGN.md section 18.3. */}
-        <button type="button" className="menu-row" aria-pressed={darkOn} onClick={() => setDarkMode(!darkOn)}>
-          Dark mode
-          <span className="menu-state" aria-hidden="true">
-            {darkOn ? 'On' : 'Off'}
-          </span>
-        </button>
+            and the panel stays open. docs/DESIGN.md section 18.3. The wall and the pages of the Reference section
+            have the same row: docs/DESIGN.md section 29. */}
+        <DarkModeRow />
         {/* The switch "Study notes", the row below "Dark mode". A tap changes the state, and the panel stays open.
             docs/DESIGN.md section 20.7. */}
         <button type="button" className="menu-row" aria-pressed={studyOn} onClick={changeStudyNotes}>

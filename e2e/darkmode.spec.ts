@@ -366,3 +366,162 @@ test.describe('the dark mode switch, its place in the menu panel', () => {
     })
   }
 })
+
+// From Task 67, the wall and the pages of the Reference section have the dark mode switch in the menu panel also: the
+// row "Dark mode", a thin line, then the three links. docs/DESIGN.md sections 29.3 and 29.7.
+const MENU_PAGES = [
+  { name: 'the wall', hash: '#/', part: 'main.wall[data-ready="true"]', check: false },
+  { name: 'the page "Timeline"', hash: '#/timeline', part: '.ref-page', check: true },
+] as const
+
+/** The items of the menu panel, in their order: "line" for the thin line, and the words of each row. */
+const panelItems = (page: Page) =>
+  menuPanel(page).evaluate((el) =>
+    [...el.querySelectorAll(':scope > .menu-row, :scope > .menu-rule, :scope > nav > .menu-row')].map((c) =>
+      c.classList.contains('menu-rule') ? 'line' : [...c.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim() !== '')?.textContent?.trim(),
+    ),
+  )
+
+async function openMenuPage(page: Page, size: { width: number; height: number }, hash: string, part: string) {
+  await page.setViewportSize(size)
+  await page.goto(`./${hash}`)
+  await expect(page.locator(part).first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+}
+
+for (const vp of VIEWPORTS) {
+  test.describe(`the dark mode switch on the wall and on the page "Timeline", ${vp.name}`, () => {
+    for (const p of MENU_PAGES) {
+      test(`${p.name}: "Menu" shows the row "Dark mode", a thin line, and the three links, in that order`, async ({ page }) => {
+        await openMenuPage(page, vp.size, p.hash, p.part)
+        await openSwitch(page)
+        expect(await panelItems(page)).toEqual(['Dark mode', 'line', 'Timeline', 'Connections', 'Sources'])
+        // The look of the row of the reading page: the state at the right, the thin line of the reading page.
+        await expect(darkRow(page)).toHaveText(/^Dark mode\s*Off$/)
+        await expect(darkRow(page).locator('.menu-state')).toHaveText('Off')
+        await expect(darkRow(page).locator('.menu-state')).toHaveAttribute('aria-hidden', 'true')
+        const row = (await darkRow(page).boundingBox())!
+        const state = (await darkRow(page).locator('.menu-state').boundingBox())!
+        const padding = isWide(page) ? 12 : 0
+        expect(Math.abs(row.x + row.width - padding - (state.x + state.width))).toBeLessThanOrEqual(0.5)
+        expect(row.height).toBe(isWide(page) ? 44 : 48)
+        await expect(menuPanel(page).locator(':scope > .menu-rule')).toHaveCount(1)
+        // The words "Dark mode" start at the same place as the page names on a page of the Reference section, and at
+        // the left side of the row on the wall. docs/DESIGN.md section 29.3 rule 6.
+        const starts = await menuPanel(page).evaluate((el) =>
+          [...el.querySelectorAll('.menu-row')].map((r) => {
+            const text = [...r.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim() !== '')!
+            const range = document.createRange()
+            range.selectNodeContents(text)
+            return range.getBoundingClientRect().left - r.getBoundingClientRect().left
+          }),
+        )
+        for (const left of starts) expect(Math.abs(left - starts[0])).toBeLessThanOrEqual(0.5)
+        if (p.check) {
+          expect(starts[0]).toBeGreaterThan(padding + 14)
+          await expect(darkRow(page).locator('svg.tr-check')).toHaveCount(1)
+          await expect(darkRow(page).locator('svg.tr-check path')).toHaveCount(0)
+        } else {
+          expect(Math.abs(starts[0] - padding)).toBeLessThanOrEqual(0.5)
+          await expect(darkRow(page).locator('svg')).toHaveCount(0)
+        }
+      })
+
+      test(`${p.name}: a click makes the page dark at once, the state shows "On", and the menu panel stays open`, async ({ page }) => {
+        await openMenuPage(page, vp.size, p.hash, p.part)
+        await openSwitch(page)
+        await darkRow(page).click()
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'true')
+        await expect(darkRow(page).locator('.menu-state')).toHaveText('On')
+        await expect(menuPanel(page)).toBeVisible()
+        expect(await modeAttribute(page)).toBe('dark')
+        expect(await rootColors(page)).toEqual({ background: DARK_PAGE, color: DARK_INK })
+        expect(await themeColor(page)).toBe('#1C1C1E')
+        if (p.check) await expect(page.locator('.ref-page')).toHaveCSS('background-color', DARK_PAGE)
+        else await expect(page.getByRole('link', { name: 'Genesis', exact: true })).toHaveCSS('color', DARK_LAW)
+        expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe('on')
+        // A second click makes it light again, and the panel stays open.
+        await darkRow(page).click()
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'false')
+        await expect(darkRow(page).locator('.menu-state')).toHaveText('Off')
+        await expect(menuPanel(page)).toBeVisible()
+        expect(await modeAttribute(page)).toBeNull()
+        expect(await rootColors(page)).toEqual({ background: LIGHT_PAGE, color: LIGHT_INK })
+        expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe('off')
+      })
+
+      test(`${p.name}: the selection stays after a new load, and a reading page shows the same mode`, async ({ page }) => {
+        await openMenuPage(page, vp.size, p.hash, p.part)
+        await openSwitch(page)
+        await darkRow(page).click()
+        await page.reload()
+        await expect(page.locator(p.part).first()).toBeVisible()
+        expect(await modeAttribute(page)).toBe('dark')
+        await openSwitch(page)
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'true')
+        await openChapter(page, vp.size, 'john', 3)
+        expect(await modeAttribute(page)).toBe('dark')
+        await expect(page.locator('.reading')).toHaveCSS('background-color', DARK_PAGE)
+        await openSwitch(page)
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'true')
+        // A change on the reading page applies on the page also.
+        await darkRow(page).click()
+        await openMenuPage(page, vp.size, p.hash, p.part)
+        expect(await modeAttribute(page)).toBeNull()
+        await openSwitch(page)
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'false')
+      })
+
+      test(`${p.name}: the row works with the keyboard, and its state is in aria-pressed`, async ({ page }) => {
+        await openMenuPage(page, vp.size, p.hash, p.part)
+        const menu = page.getByRole('button', { name: 'Menu', exact: true })
+        await menu.focus()
+        await page.keyboard.press('Enter')
+        await expect(menuPanel(page)).toBeVisible()
+        const row = darkRow(page)
+        // The focus goes to the first row of the panel, as on the reading page.
+        await expect(row).toBeFocused()
+        const box = (await row.boundingBox())!
+        expect(box.width).toBeGreaterThanOrEqual(24)
+        expect(box.height).toBeGreaterThanOrEqual(24)
+        expect(await row.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+        await expect(row).toHaveAttribute('aria-pressed', 'false')
+        await page.keyboard.press('Enter')
+        await expect(row).toHaveAttribute('aria-pressed', 'true')
+        expect(await modeAttribute(page)).toBe('dark')
+        await page.keyboard.press('Space')
+        await expect(row).toHaveAttribute('aria-pressed', 'false')
+        expect(await modeAttribute(page)).toBeNull()
+        await expect(menuPanel(page)).toBeVisible()
+        // Tab goes from the row to the first link. Escape closes the panel, and the focus goes back to "Menu".
+        await page.keyboard.press('Tab')
+        await expect(menuPanel(page).getByRole('link', { name: 'Timeline' })).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(menuPanel(page)).toBeHidden()
+        await expect(menu).toBeFocused()
+      })
+    }
+
+    for (const p of [
+      { name: 'Connections', hash: '#/connections' },
+      { name: 'Sources', hash: '#/sources' },
+    ]) {
+      test(`the page "${p.name}": the menu panel has the row "Dark mode", a thin line, and the three links`, async ({ page }) => {
+        await openMenuPage(page, vp.size, p.hash, '.ref-page')
+        await openSwitch(page)
+        expect(await panelItems(page)).toEqual(['Dark mode', 'line', 'Timeline', 'Connections', 'Sources'])
+        await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'false')
+      })
+    }
+  })
+}
+
+test('the map page has no "Menu" and no dark mode switch', async ({ page }) => {
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize(vp.size)
+    await page.goto('./#/book/joshua/map')
+    await expect(page.locator('header.map-bar')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveCount(0)
+  }
+})

@@ -1,6 +1,7 @@
-// The dark mode switch. docs/DESIGN.md section 18.3, docs/TASKS.md Task 45 steps 5 to 8 and Task 46.
+// The dark mode switch. docs/DESIGN.md sections 18.3 and 29, docs/TASKS.md Task 45 steps 5 to 8, Task 46, and Task 67.
 // The browser keeps the selection in its storage, in the form of the red letters switch in src/data/redLetters.ts.
-// One selection applies to each page of the site.
+// One selection applies to each page of the site. The row "Dark mode" is DarkModeRow in src/TopBarMenu.tsx: it is in the
+// menu panel of the wall, of the reading page, and of the pages of the Reference section.
 //
 // The rule of Task 46, with the key bible-dark-mode:
 // - No value: the mode of the device, the media feature prefers-color-scheme. A change of the device changes the page.

@@ -3299,3 +3299,55 @@ The costs that Arthur accepted: on the wide reading page, the echo links switch 
 - The accessibility check with axe-core gets a view with the menu panel open, in the wide layout and in the narrow layout, in the light mode and in the dark mode, for the wall, the reading page, and one page of the Reference section.
 - Each test of a setting that used the text control, the text list, or the echo links switch in the bar now opens "Menu". No check of a setting is removed. The tests of the look of the text control and of the text list are removed, because the reader does not see these parts.
 - New checks: "Menu" is in the bar at 1440 by 900 px on each of the pages of section 28.2 item 1. The pop-up is 340 px wide, 56 px from the top, and completely in the window. The rows are those of sections 28.4, 28.5, and 28.6. The Escape key, a click outside, and a second click on "Menu" close the pop-up. A switch row keeps the pop-up open. A change of the layout closes it.
+
+## 29. The dark mode switch in each menu panel, of 2026-12-11
+
+Arthur decided this section on 2026-12-11, after Tasks 65 and 66. Task 67 in `docs/TASKS.md` builds it. Where this section and an older section differ, this section is correct.
+
+### 29.1 Reason
+
+- The dark mode is for the complete site. Before this section, the reader changes it from a reading page only.
+- From section 28, the wall and the pages "Timeline", "Connections", and "Sources" have "Menu". The menu panel is a place for the dark mode switch.
+
+### 29.2 Decided by Arthur on 2026-12-11
+
+1. The reader can change the dark mode from the wall and from the pages "Timeline", "Connections", and "Sources".
+
+### 29.3 The rules
+
+1. On the wall and on each of the three pages of the Reference section, the menu panel has these items, in this order, in the two layouts: the row "Dark mode", a thin line, then the three links "Timeline", "Connections", "Sources".
+2. The row "Dark mode" is the dark mode switch. It has the words "Dark mode" at the left and the state "On" or "Off" at the right. Its words, its name and its state for a screen reader, and its look are those of the row "Dark mode" of the menu panel of the reading page.
+3. A click on the row changes each color of the page at once, and the menu panel stays open. This is rule 8 of section 28.3.
+4. The storage key `bible-dark-mode`, the rule for the setting of the device, and each other rule of section 18.3 do not change. A change on one page applies on each page.
+5. The thin line is the thin line of the menu panel of the reading page.
+6. On a page of the Reference section, each link row has a place for a check mark at the left. The row "Dark mode" has the same empty place, so that the words "Dark mode" start below the same position as the page names.
+7. The menu panel of the reading page does not change. The map page does not change: it has no "Menu".
+8. This section adds no color.
+
+### 29.4 What this section replaces
+
+| Section | The part that this section replaces |
+|---|---|
+| 18.3 | "The wall has no text list. In the wide layout, the reader changes the mode from a reading page." |
+| 28.2 | Item 11: "The menu panel of the wall and of the pages of the Reference section gets no row 'Dark mode'." |
+| 28.4 and 28.6 | "The menu panel has three rows." It has the row "Dark mode", a thin line, and the three rows. |
+
+Item 9 of `docs/BACKLOG.md` is this idea. Task 67 removes the item.
+
+### 29.5 Selected by the chat, without a decision by Arthur
+
+- The place of the row: above the three links, with a thin line between, as on the reading page.
+- Rule 6, the empty place for a check mark.
+- No row "Dark mode" on the map page.
+
+### 29.6 Not verified
+
+- The chat read the code. It did not open a page and it made no render.
+- The chat did not measure the height of the pop-up with the new row. In the wide layout, the wall with the pop-up open must stay completely in a window of 1440 by 900 px. Task 67 checks it.
+
+### 29.7 The tests
+
+- The tests are browser tests in `e2e/`, as in section 28.11. A test operates the page as a reader does.
+- New checks, at 1440 by 900 px and at 390 by 844 px, on the wall and on the page "Timeline": "Menu" shows the row "Dark mode" above a thin line and the three links. A click makes the page dark at once, the state shows "On", and the menu panel stays open. The selection stays after a new load, and it applies on a reading page. The row works with the keyboard, and its state is in `aria-pressed`.
+- One check on each of the pages "Connections" and "Sources": the menu panel has the row "Dark mode".
+- The views of the accessibility check with the menu panel open, on the wall and on the page "Timeline", now have the row.

@@ -191,8 +191,9 @@ export function WallPage({ books, layout }: { books: Book[]; layout: ScreenLayou
 
 /**
  * The top bar of the wall. The left part and the center are empty. The right part is "Menu", in the two layouts.
- * The menu panel has the three links to the pages of the Reference section: a pop-up in the wide layout, and a
- * panel with the shade in the narrow layout. The wall has no translation control. docs/DESIGN.md sections 9.3 and 28.4.
+ * The menu panel has the row "Dark mode", a thin line, and the three links to the pages of the Reference section:
+ * a pop-up in the wide layout, and a panel with the shade in the narrow layout. The wall has no translation control.
+ * docs/DESIGN.md sections 9.3, 28.4, and 29.3.
  */
 function WallBar({ layout }: { layout: ScreenLayout }) {
   return <BarWithMenu className="wall-bar" layout={layout} />

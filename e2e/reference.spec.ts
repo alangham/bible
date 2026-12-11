@@ -32,7 +32,7 @@ function rows(items: Pair[], key: 'from' | 'to') {
 }
 
 test.describe('Reference section', () => {
-  test('the three links in the top bar of the wall open the three pages', async ({ page }) => {
+  test('the three links in the menu panel of the wall open the three pages', async ({ page }) => {
     await page.setViewportSize(WIDE)
     for (const [name, hash, heading] of [
       ['Timeline', '#/timeline', /timeline/i],
@@ -40,6 +40,8 @@ test.describe('Reference section', () => {
       ['Sources', '#/sources', /sources/i],
     ] as const) {
       await page.goto('./')
+      // From Task 65, the links are in the menu panel. docs/DESIGN.md section 28.4.
+      await page.getByRole('button', { name: 'Menu', exact: true }).click()
       const links = page.getByRole('navigation', { name: 'Reference' }).getByRole('link')
       await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
       await links.filter({ hasText: name }).click()

@@ -47,7 +47,7 @@
   --panel-group: #fff;
   /* A light gray surface: the detail of "Scholars differ", and a row of the timeline list for a break. */
   --surface-gray: #f5f5f7;
-  /* A row or a cell under the pointer: the chapter grid and the translation list. */
+  /* A row or a cell under the pointer: the chapter grid, the translation list, and the menu panel of the wide layout. */
   --hover: rgba(0, 0, 0, 0.05);
   /* A zoom button of the map under the pointer. */
   --button-hover: #f5f5f7;
@@ -347,7 +347,7 @@ html:has(.wall) {
   margin-top: 0;
 }
 
-/* ---- The top bar of the wall, "Menu", and the menu panel. docs/DESIGN.md sections 9.2, 9.3, and 9.6. ---- */
+/* ---- The top bar of the wall, "Menu", and the menu panel. docs/DESIGN.md sections 9.2, 9.3, 9.6, and 28. ---- */
 /* The look of the top bar of the reading page, .rd-bar. The values of the menu panel are those of the renders in docs/screenshots/bar-design/. */
 
 .wall-bar {
@@ -377,37 +377,7 @@ html:has(.wall) {
   padding: 0 16px;
 }
 
-/* The links of the wide layout: the look of the links in the top bar of the Reference pages, .ref-tabs. */
-.bar-links {
-  display: flex;
-  gap: 22px;
-  height: 100%;
-}
-
-.bar-links a {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 100%;
-  border-top: 2px solid transparent;
-  border-bottom: 2px solid transparent;
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .bar-links a:hover {
-    color: var(--ink);
-  }
-}
-
-.bar-links a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-  border-radius: 4px;
-}
-
-/* "Menu", at the right of the bar in the narrow layout. */
+/* "Menu", at the right of the bar, in the two layouts. docs/DESIGN.md section 28.3 rule 1. */
 .bar-menu {
   box-sizing: border-box;
   min-width: 24px;
@@ -423,7 +393,7 @@ html:has(.wall) {
   cursor: pointer;
 }
 
-/* The menu panel: below the bar, with the full width, with the look of the panel of the chapter grid. */
+/* The menu panel. Narrow layout: below the bar, with the full width, with the look of the panel of the chapter grid. */
 .menu-panel {
   position: fixed;
   top: 52px;
@@ -521,6 +491,49 @@ html:has(.wall) {
 
 .menu-size-sizes button[aria-pressed='true'] span {
   border-bottom-color: currentColor;
+}
+
+/*
+  The menu panel of the wide layout: a pop-up below "Menu", with the look of the translation list of the wide
+  layout: 340 px wide, 4 px below the bar, round corners of 12 px, the shadow, rows of 44 px with the hover
+  background, and no shade. The script sets its left side. docs/DESIGN.md section 28.3 rule 4, docs/TASKS.md Task 65.
+*/
+.menu-panel[data-layout='wide'] {
+  top: 56px;
+  right: auto;
+  width: 340px;
+  max-height: calc(100svh - 68px);
+  padding: 6px;
+  border-bottom: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-list);
+}
+
+.menu-panel[data-layout='wide'] .menu-row {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.menu-panel[data-layout='wide'] .menu-rule {
+  margin: 6px 8px;
+}
+
+.menu-panel[data-layout='wide'] .menu-size {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.menu-panel[data-layout='wide'] .menu-size-sizes button {
+  font-size: 15px;
+}
+
+@media (hover: hover) {
+  .menu-panel[data-layout='wide'] .menu-row:hover {
+    background: var(--hover);
+  }
 }
 
 /* The focus, as on the other controls of the wall and of the reading page. */
@@ -680,31 +693,6 @@ html:has(.reading) {
   margin-left: 7px;
 }
 
-/*
-  The text control, at the left of the echo links switch, wide layout only. The look of the echo
-  links switch. docs/DESIGN.md section 10.4, docs/TASKS.md Task 24 step 5.
-*/
-.rd-size {
-  display: flex;
-  align-items: baseline;
-  margin-right: 22px;
-  padding: 12px 0;
-  border: 0;
-  background: none;
-  color: var(--ink-secondary);
-  font: 500 15px Inrond, system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.rd-size .rd-caret {
-  margin-left: 7px;
-}
-
-.rd-size[aria-expanded='true'] .rd-caret {
-  transform: rotate(180deg);
-}
-
 /* The chapter grid. */
 .rd-grid-panel {
   position: fixed;
@@ -795,28 +783,6 @@ html:has(.reading) {
   box-shadow: var(--shadow-list);
 }
 
-/* The text list: the look of the wide translation list, 220 px wide. docs/TASKS.md Task 24 step 6. */
-.tr-list.ts-list[data-layout='wide'] {
-  width: 220px;
-}
-
-/* The thin line of the text list, with the look of the line in the menu panel. docs/TASKS.md Task 27 step 4. */
-.ts-list .ts-rule {
-  margin: 6px 8px;
-}
-
-/* The rows "Red letters", "Dark mode", and "Study notes" (Task 49) of the text list: the weight of a row that is not selected, and "On" or
-   "Off" at the right. docs/DESIGN.md section 18.3. */
-.ts-list .tr-row.ts-red,
-.ts-list .tr-row.ts-dark,
-.ts-list .tr-row.ts-study {
-  font-weight: 500;
-}
-
-.ts-state {
-  color: var(--ink-secondary);
-}
-
 .tr-list[data-layout='narrow'] {
   top: 52px;
   left: 0;
@@ -880,7 +846,7 @@ html:has(.reading) {
 /*
   The rows of the translation list: the name, and the line of the translation below it. A row is as high as
   its content, and 44 px or more, 48 px or more in the narrow layout. The check mark, the name, and the short
-  name are at the top of the row. The rows of the text list do not have the class tr-line-row, and do not change.
+  name are at the top of the row.
   docs/DESIGN.md section 14.3, docs/TASKS.md Task 33 step 4.
 */
 .tr-row.tr-line-row {
@@ -1605,19 +1571,6 @@ html:has(.reading) {
 /* ---- Links on the reading page: docs/DESIGN.md section 7.7, docs/TASKS.md Task 14. ---- */
 /* The values are those of docs/prototype/index.html. --d is the color of the group that a link goes to. */
 
-/* The echo links switch, at the right of the top bar. */
-.rd-echo {
-  min-width: 84px;
-  padding: 12px 0;
-  border: 0;
-  background: none;
-  color: var(--ink-secondary);
-  font: 500 15px Inrond, system-ui, sans-serif;
-  text-align: right;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
 /* The line below the heading: "About this book" and the read-with list. */
 .rd-meta {
   margin: -12px 0 30px;
@@ -1946,8 +1899,13 @@ html:has(.reading) {
   max-height: calc(100svh - 92px);
 }
 
-.reading[data-trail='true'] .tr-list[data-layout='wide'] {
+.reading[data-trail='true'] .tr-list[data-layout='wide'],
+.reading[data-trail='true'] .menu-panel[data-layout='wide'] {
   top: 96px;
+}
+
+.reading[data-trail='true'] .menu-panel[data-layout='wide'] {
+  max-height: calc(100svh - 108px);
 }
 
 .reading[data-trail='true'] .rd-shade {

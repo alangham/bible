@@ -193,9 +193,10 @@ test.describe('timeline page', () => {
     })
   }
 
-  // The reading page gets no Timeline control: docs/DESIGN.md section 7.5.
+  // From Task 65, the link "Timeline" is in the menu panel of the wall and of the reading page: docs/DESIGN.md section 28.
   test('the wall has a Timeline control', async ({ page }) => {
     await page.goto('./')
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await page.getByRole('link', { name: 'Timeline' }).click()
     await expect(page).toHaveURL(/#\/timeline$/)
   })

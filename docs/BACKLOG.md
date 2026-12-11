@@ -87,3 +87,16 @@ Other sources that the designer found on 2026-11-23. They are not decided:
 
 - `https://github.com/BibleAquifer/BiblicaStudyNotesKeyTerms`: the Biblica notes have links to this list of key terms. The designer did not read it.
 - `https://github.com/BibleAquifer/AquiferOpenBibleDictionary`: an adaptation of the Tyndale Open Bible Dictionary, with the license CC BY-SA 4.0. It has an entry "Flesh".
+
+---
+
+## 9. The row "Dark mode" in the menu panel of the wall and of the pages of the Reference section
+
+Added: 2026-12-11, by Arthur, from section 28.2 item 11 of `docs/DESIGN.md`.
+
+Idea: the reader changes the dark mode from a reading page only. The menu panel of the wall and of the pages "Timeline", "Connections", and "Sources" can get the row "Dark mode" also, in the two layouts.
+
+Open questions:
+
+1. Does the row go above the three links, with a thin line between, as on the reading page?
+2. Section 18.3 of `docs/DESIGN.md` says that the reader changes the mode from a reading page. This idea changes that sentence.

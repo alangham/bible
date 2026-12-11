@@ -196,9 +196,10 @@ test.describe('links on the reading page', () => {
 
   test('with the echo links off, no echo link control is visible, and the setting stays after a reload', async ({ page }) => {
     for (const viewport of [NARROW, WIDE]) {
-      // In the narrow layout, the echo links switch is in the menu panel. docs/DESIGN.md section 9.6.
+      // The echo links switch is in the menu panel: in the narrow layout from Task 22, and in the wide layout from
+      // Task 65. docs/DESIGN.md sections 9.6 and 28.5.
       const openMenu = async () => {
-        if (viewport === NARROW) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+        await page.getByRole('button', { name: 'Menu', exact: true }).click()
       }
       await openChapter(page, viewport, 'hebrews/9')
       await openMenu()
@@ -239,8 +240,10 @@ test.describe('links on the reading page', () => {
     await expect(popup.locator('.pop-first')).toHaveCount(0)
     await expect(popup.locator('.pop-kind')).toHaveText(/^Echo link from Hebrews 9:\d+(-\d+)?$/)
     await expect(popup.getByRole('link', { name: 'Go there' })).toHaveAttribute('href', '#/book/exodus/40/1')
-    // With the echo links off, the line stays, and its references are plain text.
+    // With the echo links off, the line stays, and its references are plain text. From Task 65, the echo links switch
+    // is in the menu panel in the wide layout also.
     await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await page.getByRole('button', { name: 'Echo links' }).click()
     await expect(line).toHaveText('(Exodus 40:1–33; Acts 7:44–47)')
     await expect(line.getByRole('button')).toHaveCount(0)
@@ -403,13 +406,9 @@ for (const [name, viewport] of [
 
     test('the Timeline page does not change the trail', async ({ page }) => {
       await twoStops(page, viewport)
-      if (viewport === NARROW) {
-        await page.getByRole('button', { name: 'Menu', exact: true }).click()
-        await page.locator('#menu-panel').getByRole('link', { name: 'Timeline' }).click()
-      } else {
-        // The wide reading page has no link to the Reference section. docs/DESIGN.md section 9.6.
-        await page.evaluate(() => (window.location.hash = '#/timeline'))
-      }
+      // From Task 65, the menu panel has the link in the two layouts. docs/DESIGN.md section 28.5.
+      await page.getByRole('button', { name: 'Menu', exact: true }).click()
+      await page.locator('#menu-panel').getByRole('link', { name: 'Timeline' }).click()
       await expect(page.locator('header.ref-bar')).toBeVisible()
       expect(JSON.parse((await storedTrail(page))!).stops).toHaveLength(2)
       await page.goBack()

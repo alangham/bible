@@ -418,19 +418,6 @@ for (const layout of LAYOUTS) {
   })
 }
 
-// The text list, wide layout only, with "Largest". docs/TASKS.md Task 24 step 11. Its name was "text size list" until Task 27.
-test('accessibility: John 3 with the text size "Largest" and the text list open, wide layout', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.addInitScript(() => localStorage.setItem('bible-text-size', 'largest'))
-  await page.goto('./#/book/john/3')
-  await settled(page)
-  await page.getByRole('button', { name: 'Text settings', exact: true }).click()
-  await expect(page.locator('#text-list')).toBeVisible()
-  await page.waitForTimeout(300)
-  expect(await audit(page, 'wide', 24)).toEqual([])
-  expect(await axe(page)).toEqual([])
-})
-
 // The menu panel with the row "Text size", narrow layout only, with "Largest". docs/TASKS.md Task 24 step 11.
 test('accessibility: John 3 with the text size "Largest" and the menu panel open, narrow layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -444,7 +431,7 @@ test('accessibility: John 3 with the text size "Largest" and the menu panel open
   expect(await axe(page)).toEqual([])
 })
 
-// The menu panel, in the narrow layout only. docs/TASKS.md Task 22 step 14.
+// The menu panel in the narrow layout, light mode. docs/TASKS.md Task 22 step 14.
 for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/john/3']] as const) {
   test(`accessibility: ${name} with the menu panel open, narrow layout`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -456,4 +443,30 @@ for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/j
     expect(await audit(page, 'narrow', 24)).toEqual([])
     expect(await axe(page)).toEqual([])
   })
+}
+
+// The menu panel in the wide layout, in the light mode and in the dark mode, and in the narrow layout in the dark mode.
+// The views of the narrow layout in the light mode are above. docs/DESIGN.md section 28.11, docs/TASKS.md Task 65 step 10.
+// From Task 65, the text list is removed, and its view with it. The checks of the page run in light mode only: their
+// contrast check takes a white page. axe runs in both.
+for (const layout of LAYOUTS) {
+  for (const dark of [false, true]) {
+    if (layout.name === 'narrow' && !dark) continue
+    for (const [name, path] of [['the wall', './'], ['John 3 with the text size "Largest"', './#/book/john/3']] as const) {
+      test(`accessibility: ${name} with the menu panel open, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
+        if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
+        await page.addInitScript(() => localStorage.setItem('bible-text-size', 'largest'))
+        await page.setViewportSize(layout.viewport)
+        await page.goto(path)
+        await settled(page)
+        if (path !== './') await expect(page.locator('.reading')).toHaveAttribute('data-text-size', 'largest')
+        expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe(dark ? 'dark' : null)
+        await page.getByRole('button', { name: 'Menu', exact: true }).click()
+        await expect(page.locator('#menu-panel')).toBeVisible()
+        await page.waitForTimeout(300)
+        expect(await axe(page)).toEqual([])
+        if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])
+      })
+    }
+  }
 }

@@ -23,12 +23,10 @@ const LIGHT_PAGE = 'rgb(255, 255, 255)'
 
 type Device = 'light' | 'dark'
 
-const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
-const textList = (page: Page) => page.locator('#text-list')
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The dark mode switch: the row in the text list in the wide layout, the row in the menu panel in the narrow layout. */
-const darkRow = (page: Page) => (isWide(page) ? textList(page) : menuPanel(page)).getByRole('button', { name: 'Dark mode', exact: true })
+/** The dark mode switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 const modeAttribute = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-mode'))
 const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content')
 const rootBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
@@ -46,15 +44,10 @@ async function openChapter(page: Page, book: string, n: number) {
   await expect(chapter(page, book, n)).toHaveAttribute('data-loaded', 'true')
 }
 
-/** Opens the text list or the menu panel, so that the dark mode switch is visible. */
+/** Opens the menu panel, so that the dark mode switch is visible. */
 async function openSwitch(page: Page) {
-  if (isWide(page)) {
-    await page.getByRole('button', { name: 'Text settings', exact: true }).click()
-    await expect(textList(page)).toBeVisible()
-  } else {
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await expect(menuPanel(page)).toBeVisible()
-  }
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(menuPanel(page)).toBeVisible()
 }
 
 /** The mode on the page: the background, the attribute, the line theme-color, and the switch. */

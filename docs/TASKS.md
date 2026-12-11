@@ -4275,3 +4275,92 @@ Done when:
 - The report has the tables of step 5.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. Write the report in `docs/reviews/task-64-openbible-update.md`.
+
+---
+
+## Task 65. "Menu" in the wide layout: the wall and the reading page
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: On the wall and on the reading page, the right part of the top bar is the one control "Menu", in the wide layout and in the narrow layout. The menu panel has the same rows in the two layouts. The text control, the text list, and the echo links switch are not in the top bar.
+
+Arthur decided this on 2026-12-11, and he set this task to `ready-for-agent` on that date. Read section 28 of `docs/DESIGN.md` first: it has each rule of this task. Then read sections 9.5, 9.6, and 9.7 for the look of the translation list and of the menu panel as built.
+
+WARNING: Do not change the top bar of the pages "Timeline", "Connections", and "Sources". Task 66 does that. Do not change the map page.
+
+WARNING: Do not change the look or the rows of the menu panel in the narrow layout. Do not change the words of a row, the name or the state of a control for a screen reader, a storage key, or the first state of a switch.
+
+WARNING: Do not add a color. Do not put a color value in a component or in a CSS rule. The pop-up uses the color names that the translation list and the menu panel use. The test `src/colors.test.ts` checks this.
+
+WARNING: Do not make a test weaker to make it pass. A test of a setting keeps each of its checks. Only the way to the control changes: the test opens "Menu".
+
+Steps:
+
+1. Take the baseline before any change. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. Record the number of tests that pass. If a test fails before your change, stop and tell Arthur.
+2. Make "Menu" and the menu panel work in the two layouts. In the wide layout, the menu panel is the pop-up of section 28.3 rule 4: 340 px wide, 4 px below the bar or below the trail, its center below the center of "Menu", 12 px or more from each side of the window, with the background, the corners, the shadow, and the row hover of the translation list, with rows of 44 px, and with no shade. In the narrow layout, the menu panel does not change.
+3. Apply rules 2, 5, 6, 7, and 8 of section 28.3 in the two layouts: a second click on "Menu", a click outside the pop-up, and the Escape key close the menu panel. Only one panel is open at a time. A change of the layout closes the menu panel. A switch row and a text size keep the menu panel open.
+4. The wall, section 28.4: remove the three links from the bar of the wide layout. Show "Menu" in the two layouts. The menu panel has the three links.
+5. The reading page, section 28.5: remove the text control, the text list, and the echo links switch from the bar. Show "Menu" in the two layouts. The menu panel has the seven items of section 28.5 in that order, in the two layouts. Use one piece of code for the rows of the two layouts.
+6. Check the row "Text size" in the pop-up at 1440 by 900 px, with each of the three text sizes selected, in the light mode and in the dark mode. The words "Text size" and the names "Standard", "Large", and "Largest" must be complete on one line, with no overlap, and each size name must be a control of 36 px high or more and 24 px wide or more. If one of these is not true, stop and tell Arthur with a screenshot. Do not change the width of the pop-up, the words, or the font size to make it fit.
+7. Remove the code and the CSS rules that no page uses after steps 4 and 5: the text control, the text list, the echo links switch of the bar, and the links of the bar of the wall. Before you remove a CSS rule, search `src/` for each use of its class. Write the list of the removed parts in the report.
+8. Change the browser tests in `e2e/` by section 28.11. Search `e2e/` for the name "Text settings", for the echo links switch of the bar, and for the links of the bar of the wall. On 2026-12-11, the name "Text settings" was in 7 files: the tests of the accessibility, of the translations, of the dark mode (2 files), of the red letters, of the study notes, and of the text size. In each test of a setting, open "Menu" in the wide layout as the test does in the narrow layout. Remove the tests of the look of the text control and of the text list. Say in the report which test changed, which test is removed, and why.
+9. Add the new checks of section 28.11 for the wall and for the reading page, at 1440 by 900 px. Add one check at 900 by 800 px: the top bar of 2 Thessalonians 3 is one line, and no two items overlap. Change the test that says "the bar has the echo links switch and no 'Menu'": the center of the bar is in the center of the window, and the right part has "Menu" only.
+10. Change the accessibility check: remove the view with the text list open. Add the views with the menu panel open in the wide layout, in the light mode and in the dark mode, for the wall and for John 3 with the text size "Largest".
+11. Take screenshots at 1440 by 900 px and at 390 by 844 px, in the light mode and in the dark mode: the wall with the menu panel open, and John 3 with the menu panel open. Put them in `docs/screenshots/task-65/`.
+12. Change each comment in `src/` that names the text control, the text list, or "narrow layout only" for the menu panel, so that it is correct.
+13. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- At 1440 by 900 px, the wall and the reading page show "Menu" at the right of the top bar, and no text control, no echo links switch, and no link to the Reference section in the bar.
+- The menu panel of the reading page has the same seven items in the same order at 1440 px and at 390 px.
+- Each of the five settings works from the menu panel in the two layouts, and keeps its state after a reload.
+- The check of step 6 is true, or Arthur has the question.
+- At 390 by 844 px, the screenshots of the wall and of John 3 with the menu panel open show no change from before the task.
+- The top bar of the pages "Timeline", "Connections", and "Sources", and the map page, show no change.
+- All tests pass, and the accessibility check has 0 failures.
+
+Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, `CLAUDE.md`, and `docs/BACKLOG.md` with this task. In the report, give the result of step 6 with its measurements, the lists of steps 7 and 8, and the number of tests before and after.
+
+---
+
+## Task 66. "Menu" on the pages of the Reference section
+
+Status: ready-for-agent
+
+Accuracy review: no
+
+Goal: On the pages "Timeline", "Connections", and "Sources", the right part of the top bar is the one control "Menu", in the wide layout and in the narrow layout. The menu panel has the three links, and the row of the current page has a check mark.
+
+Arthur decided this on 2026-12-11, and he set this task to `ready-for-agent` on that date. Do this task after Task 65. If Task 65 does not have the status `DONE`, stop and tell Arthur. Read section 28 of `docs/DESIGN.md` first: sections 28.3 and 28.6 have each rule of this task.
+
+WARNING: Do not change the map page. Its top bar has one link back to the book, and it uses a part of the same CSS rules as the bar of the pages of the Reference section. Check the map page after your change.
+
+WARNING: Do not change the wall, the reading page, or the content of the pages "Timeline", "Connections", and "Sources" below the top bar.
+
+WARNING: Do not add a color. Do not put a color value in a component or in a CSS rule.
+
+Steps:
+
+1. Take the baseline before any change. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. Record the number of tests that pass. If a test fails before your change, stop and tell Arthur.
+2. In the top bar of the three pages, keep "Books" at the left. Remove the three links from the bar. Show "Menu" at the right, in the two layouts. Use "Menu" and the menu panel of Task 65: do not write a second menu.
+3. The menu panel has the three rows "Timeline", "Connections", "Sources". Each row has a place for a check mark at the left, as a row of the translation list has. The row of the current page has the check mark, the weight 600, and the attribute `aria-current="page"`. A click on that row closes the menu panel, and the page does not change.
+4. Wide layout: the menu panel is the pop-up of section 28.3 rule 4. Narrow layout: the menu panel is the panel of section 28.3 rule 3, with the shade.
+5. Apply rules 2, 6, and 7 of section 28.3: a second click on "Menu", a click outside the pop-up, a tap on the shade, and the Escape key close the menu panel, and the focus goes back to "Menu" after the Escape key. A change of the layout closes the menu panel.
+6. Remove the CSS rules that no page uses after step 2. Before you remove a rule, search `src/` for each use of its class: the map page uses some of them.
+7. Change the browser tests in `e2e/` that use the three links of the bar of these pages: each test opens "Menu" first. Do not make a test weaker. Add the checks of section 28.11 for one page of the Reference section at 1440 by 900 px and at 390 by 844 px: "Menu" is in the bar, the menu panel has the three rows, the row of the current page has the check mark and `aria-current="page"`, each of the other two rows opens its page, and the Escape key closes the menu panel.
+8. Change the accessibility check: add the views of the page "Timeline" with the menu panel open, in the wide layout and in the narrow layout, in the light mode and in the dark mode.
+9. Take screenshots at 1440 by 900 px and at 390 by 844 px, in the light mode and in the dark mode: the page "Timeline" with the menu panel open. Take one screenshot of the map page of Joshua at each size, to show that it has no change. Put them in `docs/screenshots/task-66/`.
+10. Change each comment in `src/` that names the three links of the bar of these pages, so that it is correct.
+11. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- On each of the three pages, at 1440 by 900 px and at 390 by 844 px, the top bar has "Books" at the left and "Menu" at the right, and no other link.
+- The menu panel shows the check mark on the row of the current page, on each of the three pages.
+- The map page shows no change.
+- All tests pass, and the accessibility check has 0 failures.
+
+Stop and report. In the report, give the list of step 6, the tests that changed in step 7, and the number of tests before and after.

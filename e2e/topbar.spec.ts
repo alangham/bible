@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 // The top bar of the wall and of the reading page, the translation list, and "Menu".
-// docs/DESIGN.md section 9, docs/TASKS.md Task 22 step 14. The selection of the translation and the
-// verse at the top of the page are in translation.spec.ts. The axe-core checks are in a11y.spec.ts.
+// docs/DESIGN.md section 9, docs/TASKS.md Task 22 step 14. From Task 65, "Menu" is at the right of the bar of the
+// wall and of the reading page in the two layouts: docs/DESIGN.md section 28. The selection of the translation and
+// the verse at the top of the page are in translation.spec.ts. The axe-core checks are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -57,6 +58,32 @@ async function wallSpaces(page: Page) {
   }, BAR_PX)
 }
 
+/**
+ * The pop-up of the wide layout: 340 px wide, 4 px below the bar, its center below the center of "Menu", 12 px or
+ * more from each side of the window, and completely in the window. docs/DESIGN.md section 28.3 rule 4.
+ */
+async function expectPopup(page: Page) {
+  const panel = await rect(menuPanel(page))
+  const control = await rect(menu(page))
+  const width = await page.evaluate(() => document.documentElement.clientWidth)
+  expect(panel.width).toBe(340)
+  expect(panel.top).toBe(BAR_PX + 4)
+  const centered = Math.min(control.left + control.width / 2 - 170, width - 12 - 340)
+  expect(Math.abs(panel.left - Math.max(12, centered))).toBeLessThanOrEqual(1)
+  expect(panel.left).toBeGreaterThanOrEqual(12)
+  expect(panel.right).toBeLessThanOrEqual(width - 12)
+  expect(panel.bottom).toBeLessThanOrEqual(WIDE.height)
+  // The look of the translation list: the round corners of 12 px and the shadow, rows of 44 px with the weight 500.
+  await expect(menuPanel(page)).toHaveCSS('border-top-left-radius', '12px')
+  await expect(menuPanel(page)).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.14\) 0px 14px 34px 0px/)
+  for (const row of await menuPanel(page).locator('.menu-row').all()) {
+    expect((await rect(row)).height).toBe(44)
+    await expect(row).toHaveCSS('font-weight', '500')
+  }
+  // No shade.
+  await expect(page.locator('.bar-shade, .rd-shade')).toHaveCount(0)
+}
+
 /** Each control is 24 by 24 px or more. */
 async function bigEnough(controls: Locator[]) {
   for (const c of controls) {
@@ -78,11 +105,17 @@ test.describe('the top bar of the wall', () => {
     })
   }
 
-  test('at 1440 by 900 px, the bar has the three links, and the bar and the 66 book names are in the window with no scroll', async ({ page }) => {
+  test('at 1440 by 900 px, the bar has "Menu" and no link, and the bar and the 66 book names are in the window with no scroll', async ({ page }) => {
     await openWall(page, WIDE)
-    const links = page.locator('header.wall-bar').getByRole('navigation', { name: 'Reference' }).getByRole('link')
+    // docs/DESIGN.md section 28.4: the right part of the bar has "Menu" only. The three links are in the menu panel.
+    await expect(page.locator('header.wall-bar').getByRole('link')).toHaveCount(0)
+    await expect(page.locator('header.wall-bar').getByRole('button')).toHaveText(['Menu'])
+    await expect(menu(page)).toBeInViewport({ ratio: 1 })
+    await menu(page).click()
+    const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
     await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
     for (const link of await links.all()) await expect(link).not.toHaveAttribute('aria-current')
+    await page.keyboard.press('Escape')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(WIDE.height)
     const bar = await rect(page.locator('header.wall-bar'))
     expect(bar.top).toBe(0)
@@ -95,10 +128,11 @@ test.describe('the top bar of the wall', () => {
     expect(Math.abs(s.above - s.below)).toBeLessThanOrEqual(2)
   })
 
-  test('at 1440 by 900 px, each link of the bar opens its page', async ({ page }) => {
+  test('at 1440 by 900 px, each link of the menu panel opens its page', async ({ page }) => {
     for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
       await openWall(page, WIDE)
-      await page.locator('header.wall-bar').getByRole('link', { name }).click()
+      await menu(page).click()
+      await menuPanel(page).getByRole('link', { name }).click()
       await expect(page).toHaveURL(address)
       await expect(page.locator('header.ref-bar')).toBeVisible()
     }
@@ -135,6 +169,37 @@ test.describe('the top bar of the wall', () => {
     // A tap on the shade closes the panel.
     await menu(page).click()
     await page.mouse.click(200, 700)
+    await expect(menuPanel(page)).toBeHidden()
+  })
+
+  test('at 1440 by 900 px, "Menu" opens the pop-up with the three links; Escape, a click outside, and a second click on "Menu" close it', async ({ page }) => {
+    await openWall(page, WIDE)
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+    await menu(page).click()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
+    await expect(menuPanel(page)).toBeVisible()
+    const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
+    await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
+    await expect(links.first()).toBeFocused()
+    await expectPopup(page)
+    // The rows have the hover background of a row of the translation list.
+    await links.nth(1).hover()
+    await expect(links.nth(1)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.05)')
+    await page.keyboard.press('Escape')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toBeFocused()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+    // A click outside the pop-up closes it: a click on the empty left part of the bar.
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.mouse.click(200, BAR_PX / 2)
+    await expect(menuPanel(page)).toBeHidden()
+    // The click opened no page.
+    await expect(page.locator('main.wall')).toBeVisible()
+    // A second click on "Menu" closes it.
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await menu(page).click()
     await expect(menuPanel(page)).toBeHidden()
   })
 
@@ -200,15 +265,22 @@ test.describe('the top bar of the wall', () => {
     await expect(page).toHaveURL(/#\/connections$/)
   })
 
-  test('at 1440 by 900 px, the links of the bar are 24 by 24 px or more, and work with the keyboard', async ({ page }) => {
+  test('at 1440 by 900 px, "Menu" and the rows of the menu panel are 24 by 24 px or more, and work with the keyboard', async ({ page }) => {
     await openWall(page, WIDE)
-    const links = await page.locator('header.wall-bar').getByRole('link').all()
+    await bigEnough([menu(page)])
+    // The bar is first on the page: the first Tab goes to "Menu".
+    await page.keyboard.press('Tab')
+    await expect(menu(page)).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(menuPanel(page)).toBeVisible()
+    const links = await menuPanel(page).getByRole('link').all()
     await bigEnough(links)
-    // The bar is first on the page: Tab goes to its three links in order.
-    for (const link of links) {
-      await page.keyboard.press('Tab')
+    for (const [i, link] of links.entries()) {
+      if (i > 0) await page.keyboard.press('Tab')
       await expect(link).toBeFocused()
     }
+    // The focus shows on a row.
+    expect(await links[2].evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/#\/sources$/)
   })
@@ -350,12 +422,19 @@ test.describe('the top bar of the reading page', () => {
     await expect(translationList(page)).toBeHidden()
   })
 
-  test('at 1440 by 900 px, the center of the bar is in the center of the window, and the bar has the echo links switch and no "Menu"', async ({ page }) => {
+  test('at 1440 by 900 px, the center of the bar is in the center of the window, and the right part has "Menu" only', async ({ page }) => {
     await openChapter(page, WIDE, 'john', 3)
     const center = await rect(page.locator('.rd-center'))
     expect(Math.abs(center.left + center.width / 2 - WIDE.width / 2)).toBeLessThanOrEqual(1)
-    await expect(page.locator('header.rd-bar').getByRole('button', { name: 'Echo links' })).toBeVisible()
-    await expect(menu(page)).toHaveCount(0)
+    // docs/DESIGN.md section 28.5: no text control, no echo links switch, and no link to the Reference section in the bar.
+    await expect(page.locator('header.rd-bar .rd-right').getByRole('button')).toHaveText(['Menu'])
+    await expect(page.locator('header.rd-bar .rd-right').getByRole('link')).toHaveCount(0)
+    await expect(page.locator('header.rd-bar').getByRole('button', { name: 'Echo links' })).toHaveCount(0)
+    await expect(page.locator('header.rd-bar').getByRole('button', { name: /^Text/ })).toHaveCount(0)
+    await expect(page.locator('header.rd-bar').getByRole('link', { name: /^(Timeline|Connections|Sources)$/ })).toHaveCount(0)
+    await expect(menu(page)).toBeInViewport({ ratio: 1 })
+    const right = await rect(menu(page))
+    expect(right.right).toBeLessThanOrEqual(WIDE.width - 12)
     await expect(where(page)).toHaveText(/^John\s*Chapter 3$/)
     const rule = await rect(page.locator('.rd-bar-rule'))
     expect([rule.width, rule.height]).toEqual([1, 18])
@@ -480,46 +559,151 @@ test.describe('the top bar of the reading page', () => {
     await expect(page.locator('header.rd-bar').getByRole('button', { name: 'Echo links' })).toHaveCount(0)
   })
 
-  test('at 390 px wide, "Menu" opens the menu panel: the echo links switch, a line, and the three links', async ({ page }) => {
-    await openChapter(page, NARROW, 'hebrews', 9)
-    // From the translation control, Tab goes to "Menu".
-    await translationControl(page).focus()
-    await page.keyboard.press('Tab')
-    await expect(menu(page)).toBeFocused()
-    await page.keyboard.press('Enter')
-    const panel = menuPanel(page)
-    await expect(panel).toBeVisible()
-    const echo = panel.getByRole('button', { name: 'Echo links' })
-    await expect(echo).toBeFocused()
-    await expect(echo).toHaveAttribute('aria-pressed', 'true')
-    await expect(echo.locator('.menu-state')).toHaveText('On')
-    await expect(panel.locator('.menu-rule')).toBeVisible()
-    await expect(panel.getByRole('navigation', { name: 'Reference' }).getByRole('link')).toHaveText(['Timeline', 'Connections', 'Sources'])
-    await expect(page.locator('[data-kind="echo"]:visible').first()).toBeAttached()
-    await echo.click()
-    await expect(echo).toHaveAttribute('aria-pressed', 'false')
-    await expect(echo.locator('.menu-state')).toHaveText('Off')
-    await expect(panel).toBeVisible()
-    await expect(page.locator('[data-kind="echo"]:visible')).toHaveCount(0)
-    // The keyboard: Space on the row changes the setting back.
-    await echo.focus()
-    await page.keyboard.press('Space')
-    await expect(echo).toHaveAttribute('aria-pressed', 'true')
-    await expect(panel).toBeVisible()
-    await bigEnough([menu(page), echo, ...(await panel.getByRole('link').all())])
-    await page.keyboard.press('Escape')
-    await expect(panel).toBeHidden()
-    await expect(menu(page)).toBeFocused()
+  for (const vp of VIEWPORTS) {
+    test(`"Menu" opens the menu panel with the seven items of docs/DESIGN.md section 28.5, and the echo links switch works, at ${vp.name}`, async ({ page }) => {
+      await openChapter(page, vp.size, 'hebrews', 9)
+      // From the translation control, Tab goes to "Menu".
+      await translationControl(page).focus()
+      await page.keyboard.press('Tab')
+      await expect(menu(page)).toBeFocused()
+      await page.keyboard.press('Enter')
+      const panel = menuPanel(page)
+      await expect(panel).toBeVisible()
+      // The seven items, in this order: the four switch rows and the row "Text size", a thin line, the three links.
+      const items = await panel.evaluate((el) =>
+        [...el.children].flatMap((c) =>
+          c.classList.contains('menu-rule') ? ['line'] : c.tagName === 'NAV' ? [...c.children].map((a) => a.textContent) : [(c.firstChild?.textContent ?? '').trim()],
+        ),
+      )
+      expect(items).toEqual(['Echo links', 'Text size', 'Red letters', 'Dark mode', 'Study notes', 'line', 'Timeline', 'Connections', 'Sources'])
+      const echo = panel.getByRole('button', { name: 'Echo links' })
+      await expect(echo).toBeFocused()
+      await expect(echo).toHaveAttribute('aria-pressed', 'true')
+      await expect(echo.locator('.menu-state')).toHaveText('On')
+      await expect(panel.locator('.menu-rule')).toBeVisible()
+      await expect(panel.getByRole('navigation', { name: 'Reference' }).getByRole('link')).toHaveText(['Timeline', 'Connections', 'Sources'])
+      await expect(page.locator('[data-kind="echo"]:visible').first()).toBeAttached()
+      await echo.click()
+      await expect(echo).toHaveAttribute('aria-pressed', 'false')
+      await expect(echo.locator('.menu-state')).toHaveText('Off')
+      await expect(panel).toBeVisible()
+      await expect(page.locator('[data-kind="echo"]:visible')).toHaveCount(0)
+      // The keyboard: Space on the row changes the setting back.
+      await echo.focus()
+      await page.keyboard.press('Space')
+      await expect(echo).toHaveAttribute('aria-pressed', 'true')
+      await expect(panel).toBeVisible()
+      await bigEnough([menu(page), echo, ...(await panel.getByRole('link').all())])
+      await page.keyboard.press('Escape')
+      await expect(panel).toBeHidden()
+      await expect(menu(page)).toBeFocused()
+    })
+
+    test(`each link of the menu panel on the reading page opens its page, at ${vp.name}`, async ({ page }) => {
+      for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
+        await openChapter(page, vp.size, 'ruth', 1)
+        await menu(page).click()
+        await menuPanel(page).getByRole('link', { name }).click()
+        await expect(page).toHaveURL(address)
+        await expect(page.locator('header.ref-bar')).toBeVisible()
+      }
+    })
+
+    test(`after travel with "Go there", the menu panel starts below the trail, at ${vp.name}`, async ({ page }) => {
+      await openChapter(page, vp.size, 'hebrews', 9)
+      const name = vp.size.width >= 1180 ? 'Verse 20 has a quotation link to Exodus 24:8' : 'Quotation link to Exodus 24:8'
+      await page.getByRole('button', { name, exact: true }).click()
+      await page.getByRole('dialog', { name: 'Exodus 24:8' }).getByRole('link', { name: 'Go there' }).click()
+      await expect(page.getByRole('navigation', { name: 'Trail' })).toBeVisible()
+      await expect(chapter(page, 'exodus', 24)).toHaveAttribute('data-loaded', 'true')
+      await menu(page).click()
+      await expect(menuPanel(page)).toBeVisible()
+      const trailBottom = (await rect(page.locator('.rd-trail'))).bottom
+      const top = (await rect(menuPanel(page))).top
+      expect(top).toBeGreaterThanOrEqual(trailBottom - 0.5)
+      // Wide layout: 4 px below the trail, as the translation list.
+      if (vp.size === WIDE) expect(top).toBe(trailBottom + 4)
+      await expect(menuPanel(page).getByRole('button', { name: 'Echo links' })).toBeInViewport({ ratio: 1 })
+      await expect(menuPanel(page).getByRole('link', { name: 'Sources' })).toBeInViewport({ ratio: 1 })
+    })
+  }
+
+  test('the menu panel has the same items in the same order at 1440 px and at 390 px', async ({ page }) => {
+    const itemsAt = async (size: { width: number; height: number }) => {
+      await openChapter(page, size, 'john', 3)
+      await menu(page).click()
+      await expect(menuPanel(page)).toBeVisible()
+      // Each control and each line, with its name for a screen reader.
+      return menuPanel(page).evaluate((el) =>
+        [...el.querySelectorAll('button, a, .menu-rule, [role="group"]')].map((e) => (e.classList.contains('menu-rule') ? 'line' : `${e.tagName} ${e.getAttribute('aria-label') ?? e.textContent}`)),
+      )
+    }
+    const wide = await itemsAt(WIDE)
+    const narrow = await itemsAt(NARROW)
+    expect(wide).toEqual(narrow)
+    // Five rows with eight controls, the group of the sizes, the line, and the three links.
+    expect(wide).toHaveLength(12)
   })
 
-  test('at 390 px wide, each link of the menu panel on the reading page opens its page', async ({ page }) => {
-    for (const [name, address] of [['Timeline', /#\/timeline$/], ['Connections', /#\/connections$/], ['Sources', /#\/sources$/]] as const) {
-      await openChapter(page, NARROW, 'ruth', 1)
-      await menu(page).click()
-      await menuPanel(page).getByRole('link', { name }).click()
-      await expect(page).toHaveURL(address)
-      await expect(page.locator('header.ref-bar')).toBeVisible()
+  test('at 1440 by 900 px, "Menu" opens the pop-up; a switch row and a size keep it open; Escape, a click outside, and a second click close it', async ({ page }) => {
+    await openChapter(page, WIDE, 'john', 3)
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+    await menu(page).click()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
+    await expect(menuPanel(page)).toBeVisible()
+    await expectPopup(page)
+    // The rows have the hover background of a row of the translation list.
+    const red = menuPanel(page).getByRole('button', { name: 'Red letters' })
+    await red.hover()
+    await expect(red).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.05)')
+    // A switch row and a size change the state, and the pop-up stays open. docs/DESIGN.md section 28.3 rule 8.
+    for (const row of ['Echo links', 'Red letters', 'Dark mode', 'Study notes']) {
+      const button = menuPanel(page).getByRole('button', { name: row, exact: true })
+      const before = await button.getAttribute('aria-pressed')
+      await button.click()
+      await expect(button).not.toHaveAttribute('aria-pressed', before!)
+      await expect(menuPanel(page)).toBeVisible()
+      await button.click()
+      await expect(button).toHaveAttribute('aria-pressed', before!)
     }
+    await menuPanel(page).getByRole('button', { name: 'Large', exact: true }).click()
+    await expect(menuPanel(page).getByRole('button', { name: 'Large', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(menuPanel(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toBeFocused()
+    // A click outside the pop-up closes it.
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.mouse.click(200, 600)
+    await expect(menuPanel(page)).toBeHidden()
+    // A second click on "Menu" closes it.
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('at 1440 by 900 px, only one panel is open: "Menu", the translation control, and the control of the chapter grid close the open panel', async ({ page }) => {
+    await openChapter(page, WIDE, 'ruth', 1)
+    await translationControl(page).click()
+    await expect(translationList(page)).toBeVisible()
+    await menu(page).click()
+    await expect(translationList(page)).toBeHidden()
+    await expect(menuPanel(page)).toBeVisible()
+    await translationControl(page).click()
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(translationList(page)).toBeVisible()
+    await where(page).click()
+    await expect(translationList(page)).toBeHidden()
+    await expect(page.locator('.rd-grid-panel')).toBeVisible()
+    await menu(page).click()
+    await expect(page.locator('.rd-grid-panel')).toBeHidden()
+    await expect(menuPanel(page)).toBeVisible()
+    await where(page).click()
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page.locator('.rd-grid-panel')).toBeVisible()
   })
 
   test('at 390 px wide, when the chapter grid is open, "Menu" closes it and opens the menu panel', async ({ page }) => {
@@ -537,23 +721,10 @@ test.describe('the top bar of the reading page', () => {
     await page.mouse.click(200, 700)
     await expect(translationList(page)).toBeHidden()
   })
-
-  test('at 390 px wide, after travel with "Go there", the menu panel starts below the trail', async ({ page }) => {
-    await openChapter(page, NARROW, 'hebrews', 9)
-    await page.getByRole('button', { name: 'Quotation link to Exodus 24:8' }).click()
-    await page.getByRole('dialog', { name: 'Exodus 24:8' }).getByRole('link', { name: 'Go there' }).click()
-    await expect(page.getByRole('navigation', { name: 'Trail' })).toBeVisible()
-    await expect(chapter(page, 'exodus', 24)).toHaveAttribute('data-loaded', 'true')
-    await menu(page).click()
-    await expect(menuPanel(page)).toBeVisible()
-    const trailBottom = (await rect(page.locator('.rd-trail'))).bottom
-    expect((await rect(menuPanel(page))).top).toBeGreaterThanOrEqual(trailBottom - 0.5)
-    await expect(menuPanel(page).getByRole('button', { name: 'Echo links' })).toBeInViewport({ ratio: 1 })
-  })
 })
 
 test.describe('a change of the layout', () => {
-  test('closes the menu panel, so that it does not open again by itself, on the wall and on the reading page', async ({ page }) => {
+  test('from narrow to wide, closes the menu panel, so that it does not open again by itself, on the wall and on the reading page', async ({ page }) => {
     await openWall(page, NARROW)
     await menu(page).click()
     await expect(menuPanel(page)).toBeVisible()
@@ -568,8 +739,36 @@ test.describe('a change of the layout', () => {
     await menu(page).click()
     await expect(menuPanel(page)).toBeVisible()
     await page.setViewportSize(WIDE)
-    await expect(menu(page)).toHaveCount(0)
+    await expect(page.locator('.app')).toHaveAttribute('data-layout', 'wide')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
     await page.setViewportSize(NARROW)
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+    await expect(menuPanel(page)).toBeHidden()
+  })
+
+  // From Task 65, the menu panel is also in the wide layout: docs/DESIGN.md section 28.3 rule 7.
+  test('from wide to narrow, closes the menu panel, so that it does not open again by itself, on the wall and on the reading page', async ({ page }) => {
+    await openWall(page, WIDE)
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.setViewportSize(NARROW)
+    await expect(page.locator('main.wall')).toHaveAttribute('data-layout', 'narrow')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page.locator('.bar-shade')).toHaveCount(0)
+    await page.setViewportSize(WIDE)
+    await expect(page.locator('main.wall')).toHaveAttribute('data-layout', 'wide')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+
+    await openChapter(page, WIDE, 'john', 3)
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.setViewportSize(NARROW)
+    await expect(page.locator('.app')).toHaveAttribute('data-layout', 'narrow')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page.locator('.rd-shade')).toHaveCount(0)
+    await page.setViewportSize(WIDE)
     await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
     await expect(menuPanel(page)).toBeHidden()
   })

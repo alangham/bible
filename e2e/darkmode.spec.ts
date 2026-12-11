@@ -26,10 +26,9 @@ const DARK_COAST = 'rgb(85, 81, 74)'
 
 const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
-const textList = (page: Page) => page.locator('#text-list')
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The dark mode switch: the row in the text list in the wide layout, the row in the menu panel in the narrow layout. */
-const darkRow = (page: Page) => (isWide(page) ? textList(page) : menuPanel(page)).getByRole('button', { name: 'Dark mode', exact: true })
+/** The dark mode switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 
 /** The attribute of the mode on the root element: "dark", or null in the light mode. */
 const modeAttribute = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-mode'))
@@ -48,15 +47,10 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
   await page.evaluate(() => document.fonts.ready)
 }
 
-/** Opens the text list or the menu panel, so that the dark mode switch is visible. */
+/** Opens the menu panel, so that the dark mode switch is visible. */
 async function openSwitch(page: Page) {
-  if (isWide(page)) {
-    await page.getByRole('button', { name: 'Text settings', exact: true }).click()
-    await expect(textList(page)).toBeVisible()
-  } else {
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await expect(menuPanel(page)).toBeVisible()
-  }
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(menuPanel(page)).toBeVisible()
 }
 
 /** The 13 views of step 1 of Task 44: each opens its view, with the mode that the storage has. */
@@ -109,7 +103,7 @@ const VIEWS: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
-    name: 'John 3, the text list or the menu panel open',
+    name: 'John 3, the menu panel open',
     open: async (p) => {
       await p.goto('./#/book/john/3')
       await expect(chapter(p, 'john', 3)).toHaveAttribute('data-loaded', 'true')
@@ -159,8 +153,8 @@ for (const vp of VIEWPORTS) {
       await darkRow(page).click()
       await expect(darkRow(page)).toHaveAttribute('aria-pressed', 'true')
       await expect(darkRow(page)).toContainText('On')
-      // The list or the panel stays open.
-      await expect(isWide(page) ? textList(page) : menuPanel(page)).toBeVisible()
+      // The panel stays open.
+      await expect(menuPanel(page)).toBeVisible()
       expect(await modeAttribute(page)).toBe('dark')
       expect(await rootColors(page)).toEqual({ background: DARK_PAGE, color: DARK_INK })
       await expect(reading).toHaveCSS('background-color', DARK_PAGE)
@@ -298,7 +292,7 @@ for (const vp of VIEWPORTS) {
       await page.keyboard.press('Space')
       await expect(row).toHaveAttribute('aria-pressed', 'false')
       expect(await modeAttribute(page)).toBeNull()
-      await expect(isWide(page) ? textList(page) : menuPanel(page)).toBeVisible()
+      await expect(menuPanel(page)).toBeVisible()
     })
 
     test('the switch changes no other setting: text size, red letters, echo links, translation, and the switch of the map', async ({ page }) => {
@@ -359,20 +353,16 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-test.describe('the dark mode switch, its place in the two lists', () => {
-  test('the text list: "Red letters", a thin line, and "Dark mode", with "Study notes" below it from Task 49', async ({ page }) => {
-    await openChapter(page, WIDE, 'john', 3)
-    await openSwitch(page)
-    // The first child is the group of the three sizes: the first name in it is "Standard".
-    const order = await textList(page).evaluate((el) => [...el.children].map((c) => (c.classList.contains('ts-rule') ? 'line' : c.querySelector('.tr-name')?.textContent)))
-    expect(order).toEqual(['Standard', 'line', 'Red letters', 'line', 'Dark mode', 'Study notes'])
-  })
-
-  test('the menu panel: "Dark mode" is the row below "Red letters", with no line between', async ({ page }) => {
-    await openChapter(page, NARROW, 'john', 3)
-    await openSwitch(page)
-    // From Task 49, the row "Study notes" is below "Dark mode".
-    const order = await menuPanel(page).evaluate((el) => [...el.children].slice(0, 6).map((c) => (c.classList.contains('menu-rule') ? 'line' : c.textContent?.slice(0, 11))))
-    expect(order).toEqual(['Echo linksO', 'Text sizeSt', 'Red letters', 'Dark modeOf', 'Study notes', 'line'])
-  })
+// From Task 65, the dark mode switch is a row of the menu panel in the two layouts, and the text list is removed with
+// its test. docs/DESIGN.md section 28.5.
+test.describe('the dark mode switch, its place in the menu panel', () => {
+  for (const size of [WIDE, NARROW]) {
+    test(`the menu panel: "Dark mode" is the row below "Red letters", with no line between, at ${size.width} px`, async ({ page }) => {
+      await openChapter(page, size, 'john', 3)
+      await openSwitch(page)
+      // From Task 49, the row "Study notes" is below "Dark mode".
+      const order = await menuPanel(page).evaluate((el) => [...el.children].slice(0, 6).map((c) => (c.classList.contains('menu-rule') ? 'line' : c.textContent?.slice(0, 11))))
+      expect(order).toEqual(['Echo linksO', 'Text sizeSt', 'Red letters', 'Dark modeOf', 'Study notes', 'line'])
+    })
+  }
 })

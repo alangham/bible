@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 // The text size. docs/DESIGN.md section 10, docs/TASKS.md Task 24 step 11.
+// From Task 65, the row "Text size" of the menu panel is the one place of the text size, in the two layouts. The
+// tests of the text control and of the text list are removed: docs/DESIGN.md section 28.11.
 // The axe-core checks with "Largest" are in a11y.spec.ts, with the other axe-core checks.
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -31,21 +33,18 @@ const BEFORE = {
 
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
 const paragraph = (page: Page) => chapter(page, 'john', 3).locator('.chapter-body p.tb-p').first()
-// The text control and the text list. From Task 27, the control shows "Text", and its name is "Text settings".
-const sizeControl = (page: Page) => page.getByRole('button', { name: 'Text settings', exact: true })
-const sizeList = (page: Page) => page.locator('#text-list')
-/** The size button of the text list that has aria-pressed "true". The name of the control does not name the size from Task 27. */
-const listedSize = async (page: Page) => {
-  await sizeControl(page).click()
-  const pressed = sizeList(page).getByRole('group', { name: 'Text size' }).locator('button[aria-pressed="true"]')
-  const name = await pressed.textContent()
-  await page.keyboard.press('Escape')
-  await expect(sizeList(page)).toBeHidden()
-  return name
-}
 const menu = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const menuPanel = (page: Page) => page.locator('#menu-panel')
 const menuSizes = (page: Page) => menuPanel(page).getByRole('group', { name: 'Text size' })
+/** The size button of the menu panel that has aria-pressed "true". */
+const listedSize = async (page: Page) => {
+  await menu(page).click()
+  const pressed = menuSizes(page).locator('button[aria-pressed="true"]')
+  const name = await pressed.textContent()
+  await page.keyboard.press('Escape')
+  await expect(menuPanel(page)).toBeHidden()
+  return name
+}
 const layoutOf = (size: { width: number }) => (size.width >= 900 ? 'wide' : 'narrow')
 
 async function openChapter(page: Page, size: { width: number; height: number }, book: string, n: number) {
@@ -57,30 +56,15 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
 
 const px = (locator: Locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
 
-/** Selects a text size: in the text list in the wide layout, in the menu panel in the narrow layout. */
+/** Selects a text size in the menu panel, in the two layouts. docs/DESIGN.md section 28.5. */
 async function selectSize(page: Page, name: SizeName) {
-  if ((page.viewportSize()?.width ?? 0) >= 900) {
-    await sizeControl(page).click()
-    await expect(sizeList(page)).toBeVisible()
-    await sizeList(page).getByRole('button', { name, exact: true }).click()
-    await expect(sizeList(page)).toBeHidden()
-  } else {
-    if (!(await menuPanel(page).isVisible())) await menu(page).click()
-    await menuSizes(page).getByRole('button', { name, exact: true }).click()
-    await expect(menuSizes(page).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
-    // The panel stays open after a size. The Escape key closes it, so that its shade does not cover the page.
-    await expect(menuPanel(page)).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(menuPanel(page)).toBeHidden()
-  }
-}
-
-async function bigEnough(controls: Locator[]) {
-  for (const c of controls) {
-    const box = (await c.boundingBox())!
-    expect(box.width, (await c.textContent()) ?? '').toBeGreaterThanOrEqual(24)
-    expect(box.height, (await c.textContent()) ?? '').toBeGreaterThanOrEqual(24)
-  }
+  if (!(await menuPanel(page).isVisible())) await menu(page).click()
+  await menuSizes(page).getByRole('button', { name, exact: true }).click()
+  await expect(menuSizes(page).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+  // The panel stays open after a size. The Escape key closes it, so that it does not cover the page.
+  await expect(menuPanel(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menuPanel(page)).toBeHidden()
 }
 
 for (const vp of VIEWPORTS) {
@@ -130,7 +114,8 @@ for (const vp of VIEWPORTS) {
         john3.locator('.rd-about-control:not(.rd-chapter-control)'),
         john3.locator('.rd-chapter-control'),
         john3.getByRole('navigation', { name: 'Read with' }).getByRole('link').first(),
-        ...(layout === 'wide' ? [page.locator('header.rd-bar .rd-echo'), page.locator('header.rd-bar .rd-size'), john3.locator('.rd-label').first()] : []),
+        page.locator('header.rd-bar .bar-menu'),
+        ...(layout === 'wide' ? [john3.locator('.rd-label').first()] : []),
       ]
       const sizes = async () => Promise.all(parts.map((p) => px(p)))
       const standard = await sizes()
@@ -149,11 +134,8 @@ for (const vp of VIEWPORTS) {
       await expect(chapter(page, 'john', 3)).toHaveAttribute('data-loaded', 'true')
       expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Large)
       expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('large')
-      if (layout === 'wide') expect(await listedSize(page)).toBe('Large')
-      else {
-        await menu(page).click()
-        await expect(menuSizes(page).getByRole('button', { name: 'Large', exact: true })).toHaveAttribute('aria-pressed', 'true')
-      }
+      await menu(page).click()
+      await expect(menuSizes(page).getByRole('button', { name: 'Large', exact: true })).toHaveAttribute('aria-pressed', 'true')
     })
 
     test('a wrong value in the storage gives "Standard"', async ({ page }) => {
@@ -192,100 +174,7 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-test.describe('the text control and the text list, wide layout', () => {
-  test('the control opens the list with three rows; a row closes the list and changes the size', async ({ page }) => {
-    await openChapter(page, WIDE, 'john', 3)
-    const control = sizeControl(page)
-    await expect(control).toHaveText('Text')
-    await expect(control).toHaveAccessibleName('Text settings')
-    await expect(control).toHaveAttribute('aria-expanded', 'false')
-    await control.click()
-    await expect(control).toHaveAttribute('aria-expanded', 'true')
-    const group = sizeList(page).getByRole('group', { name: 'Text size' })
-    await expect(group.getByRole('button')).toHaveText(['Standard', 'Large', 'Largest'])
-    await expect(group.getByRole('button', { name: 'Standard' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(group.getByRole('button', { name: 'Standard' })).toBeFocused()
-    await group.getByRole('button', { name: 'Large', exact: true }).click()
-    await expect(sizeList(page)).toBeHidden()
-    await expect(control).toBeFocused()
-    await expect(control).toHaveAccessibleName('Text settings')
-    expect(await px(paragraph(page))).toBe(24)
-    await selectSize(page, 'Largest')
-    expect(await px(paragraph(page))).toBe(27)
-    // The same size again: the list closes, and nothing changes.
-    await control.click()
-    await sizeList(page).getByRole('button', { name: 'Largest' }).click()
-    await expect(sizeList(page)).toBeHidden()
-    expect(await px(paragraph(page))).toBe(27)
-  })
-
-  test('the look: 220 px wide, 56 px from the top, centered below the control; the control is 22 px from the echo links switch', async ({ page }) => {
-    await openChapter(page, WIDE, 'john', 3)
-    await sizeControl(page).click()
-    const list = (await sizeList(page).boundingBox())!
-    const control = (await sizeControl(page).boundingBox())!
-    const echo = (await page.locator('header.rd-bar .rd-echo').boundingBox())!
-    expect(list.width).toBe(220)
-    expect(list.y).toBe(56)
-    expect(Math.abs(list.x + list.width / 2 - (control.x + control.width / 2))).toBeLessThanOrEqual(1)
-    expect(list.x + list.width).toBeLessThanOrEqual(1440 - 12)
-    expect(Math.round(echo.x - (control.x + control.width))).toBe(22)
-    const rows = sizeList(page).getByRole('button')
-    for (const row of await rows.all()) expect((await row.boundingBox())!.height).toBe(44)
-    await expect(rows.nth(0)).toHaveCSS('font-weight', '600')
-    await expect(rows.nth(1)).toHaveCSS('font-weight', '500')
-    await expect(rows.nth(0).locator('.tr-check path')).toHaveCount(1)
-    await expect(rows.nth(1).locator('.tr-check path')).toHaveCount(0)
-    await expect(page.locator('.rd-shade')).toHaveCount(0)
-    // A click outside the list closes it.
-    await page.mouse.click(200, 600)
-    await expect(sizeList(page)).toBeHidden()
-  })
-
-  test('the text list and the translation list are not open at the same time, and Escape closes the list', async ({ page }) => {
-    await openChapter(page, WIDE, 'john', 3)
-    await sizeControl(page).click()
-    await expect(sizeList(page)).toBeVisible()
-    await page.getByRole('button', { name: /^Translation: / }).click()
-    await expect(page.locator('#translation-list')).toBeVisible()
-    await expect(sizeList(page)).toBeHidden()
-    await sizeControl(page).click()
-    await expect(sizeList(page)).toBeVisible()
-    await expect(page.locator('#translation-list')).toBeHidden()
-    await page.keyboard.press('Escape')
-    await expect(sizeList(page)).toBeHidden()
-    await expect(sizeControl(page)).toBeFocused()
-  })
-
-  test('after travel with "Go there", the text list starts below the trail', async ({ page }) => {
-    await openChapter(page, WIDE, 'hebrews', 9)
-    await page.getByRole('button', { name: 'Verse 20 has a quotation link to Exodus 24:8', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Exodus 24:8' }).getByRole('link', { name: 'Go there' }).click()
-    await expect(chapter(page, 'exodus', 24)).toHaveAttribute('data-loaded', 'true')
-    const trail = (await page.locator('.rd-trail').boundingBox())!
-    await sizeControl(page).click()
-    expect((await sizeList(page).boundingBox())!.y).toBeGreaterThanOrEqual(trail.y + trail.height - 0.5)
-  })
-
-  test('the control and the rows are 24 by 24 px or more, and work with the keyboard', async ({ page }) => {
-    await openChapter(page, WIDE, 'john', 3)
-    await page.locator('header.rd-bar .rd-tr').focus()
-    await page.keyboard.press('Tab')
-    await expect(sizeControl(page)).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(sizeList(page)).toBeVisible()
-    await bigEnough([sizeControl(page), ...(await sizeList(page).getByRole('button').all())])
-    await expect(sizeList(page).getByRole('button', { name: 'Standard' })).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(sizeList(page).getByRole('button', { name: 'Large', exact: true })).toBeFocused()
-    await page.keyboard.press('Space')
-    await expect(sizeList(page)).toBeHidden()
-    await expect(sizeControl(page)).toBeFocused()
-    expect(await px(paragraph(page))).toBe(24)
-    // The focus shows on the control, as on the other controls of the bar.
-    expect(await sizeControl(page).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
-  })
-
+test.describe('the text size, wide layout', () => {
   test('with "Largest", each label in the margin of John 3 is on the line of its verse number', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'largest'), KEY)
     await openChapter(page, WIDE, 'john', 3)
@@ -324,7 +213,7 @@ test.describe('the text control and the text list, wide layout', () => {
         const b = document.querySelector(s)!.getBoundingClientRect()
         return { s, left: b.left, right: b.right, top: b.top, bottom: b.bottom }
       }
-      return { bar: document.querySelector('.rd-bar')!.getBoundingClientRect().height, items: ['.rd-books', '.rd-where', '.rd-bar-rule', '.rd-tr', '.rd-size', '.rd-echo'].map(box) }
+      return { bar: document.querySelector('.rd-bar')!.getBoundingClientRect().height, items: ['.rd-books', '.rd-where', '.rd-bar-rule', '.rd-tr', '.bar-menu'].map(box) }
     })
     expect(r.bar).toBe(BAR_PX)
     for (const [i, a] of r.items.entries()) {
@@ -337,62 +226,141 @@ test.describe('the text control and the text list, wide layout', () => {
   })
 })
 
-test.describe('the row "Text size" of the menu panel, narrow layout', () => {
-  test('"Menu" has the row "Text size"; a size changes the text, and the panel stays open', async ({ page }) => {
-    await openChapter(page, NARROW, 'john', 3)
-    await menu(page).click()
-    const panel = menuPanel(page)
-    await expect(panel.locator('.menu-size')).toContainText('Text size')
-    // The order: "Echo links", "Text size", "Red letters" from Task 27, "Dark mode" from Task 45, "Study notes" from
-    // Task 49, the line, the links.
-    const order = await panel.evaluate((el) => [...el.children].map((c) => c.className))
-    expect(order.slice(0, 6)).toEqual(['menu-row', 'menu-size', 'menu-row', 'menu-row', 'menu-row', 'menu-rule'])
-    const sizes = menuSizes(page).getByRole('button')
-    await expect(sizes).toHaveText(['Standard', 'Large', 'Largest'])
-    await expect(sizes.nth(0)).toHaveAttribute('aria-pressed', 'true')
-    await sizes.nth(1).click()
-    expect(await px(paragraph(page))).toBe(21)
-    await expect(panel).toBeVisible()
-    await expect(sizes.nth(1)).toHaveAttribute('aria-pressed', 'true')
-    await expect(sizes.nth(0)).toHaveAttribute('aria-pressed', 'false')
-    await sizes.nth(2).click()
-    expect(await px(paragraph(page))).toBe(24)
-    await expect(panel).toBeVisible()
-    // The look: the selected size has the ink color, the weight 600, and a line of 2 px below its name.
-    await expect(sizes.nth(2)).toHaveCSS('color', 'rgb(29, 29, 31)')
-    await expect(sizes.nth(2)).toHaveCSS('font-weight', '600')
-    await expect(sizes.nth(2).locator('span')).toHaveCSS('border-bottom-width', '2px')
-    await expect(sizes.nth(2).locator('span')).toHaveCSS('border-bottom-color', 'rgb(29, 29, 31)')
-    await expect(sizes.nth(0)).toHaveCSS('color', 'rgb(110, 110, 115)')
-    await expect(sizes.nth(0)).toHaveCSS('font-weight', '500')
-    // The words "Text size" are not a control.
-    await expect(panel.locator('.menu-size').getByRole('button', { name: 'Text size' })).toHaveCount(0)
-  })
+// From Task 65, the menu panel has the row "Text size" in the two layouts: docs/DESIGN.md section 28.5.
+for (const vp of VIEWPORTS) {
+  const layout = layoutOf(vp.size)
+  test.describe(`the row "Text size" of the menu panel, at ${vp.name}`, () => {
+    test('"Menu" has the row "Text size"; a size changes the text, and the panel stays open', async ({ page }) => {
+      await openChapter(page, vp.size, 'john', 3)
+      await menu(page).click()
+      const panel = menuPanel(page)
+      await expect(panel.locator('.menu-size')).toContainText('Text size')
+      // The order: "Echo links", "Text size", "Red letters" from Task 27, "Dark mode" from Task 45, "Study notes" from
+      // Task 49, the line, the links.
+      const order = await panel.evaluate((el) => [...el.children].map((c) => c.className))
+      expect(order.slice(0, 6)).toEqual(['menu-row', 'menu-size', 'menu-row', 'menu-row', 'menu-row', 'menu-rule'])
+      const sizes = menuSizes(page).getByRole('button')
+      await expect(sizes).toHaveText(['Standard', 'Large', 'Largest'])
+      await expect(sizes.nth(0)).toHaveAttribute('aria-pressed', 'true')
+      await sizes.nth(1).click()
+      expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Large)
+      await expect(panel).toBeVisible()
+      await expect(sizes.nth(1)).toHaveAttribute('aria-pressed', 'true')
+      await expect(sizes.nth(0)).toHaveAttribute('aria-pressed', 'false')
+      await sizes.nth(2).click()
+      expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Largest)
+      await expect(panel).toBeVisible()
+      // The look: the selected size has the ink color, the weight 600, and a line of 2 px below its name.
+      await expect(sizes.nth(2)).toHaveCSS('color', 'rgb(29, 29, 31)')
+      await expect(sizes.nth(2)).toHaveCSS('font-weight', '600')
+      await expect(sizes.nth(2).locator('span')).toHaveCSS('border-bottom-width', '2px')
+      await expect(sizes.nth(2).locator('span')).toHaveCSS('border-bottom-color', 'rgb(29, 29, 31)')
+      await expect(sizes.nth(0)).toHaveCSS('color', 'rgb(110, 110, 115)')
+      await expect(sizes.nth(0)).toHaveCSS('font-weight', '500')
+      // The words "Text size" are not a control.
+      await expect(panel.locator('.menu-size').getByRole('button', { name: 'Text size' })).toHaveCount(0)
+      // The same size again: nothing changes, and the panel stays open.
+      await sizes.nth(2).click()
+      expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Largest)
+      await expect(sizes.nth(2)).toHaveAttribute('aria-pressed', 'true')
+      await expect(panel).toBeVisible()
+    })
 
-  test('the sizes are 36 px high or more, and work with the keyboard', async ({ page }) => {
-    await openChapter(page, NARROW, 'john', 3)
-    await menu(page).click()
-    await expect(menuPanel(page).getByRole('button', { name: 'Echo links' })).toBeFocused()
-    const sizes = menuSizes(page).getByRole('button')
-    for (const b of await sizes.all()) {
-      const box = (await b.boundingBox())!
-      expect(box.height).toBeGreaterThanOrEqual(36)
-      expect(box.width).toBeGreaterThanOrEqual(24)
-      await expect(b).toHaveCSS('font-size', '16px')
+    test('the sizes are 36 px high or more, and work with the keyboard', async ({ page }) => {
+      await openChapter(page, vp.size, 'john', 3)
+      await menu(page).click()
+      await expect(menuPanel(page).getByRole('button', { name: 'Echo links' })).toBeFocused()
+      const sizes = menuSizes(page).getByRole('button')
+      for (const b of await sizes.all()) {
+        const box = (await b.boundingBox())!
+        expect(box.height).toBeGreaterThanOrEqual(36)
+        expect(box.width).toBeGreaterThanOrEqual(24)
+        // The size of the words of a row: 16 px in the panel of the narrow layout, 15 px in the pop-up of the wide layout.
+        await expect(b).toHaveCSS('font-size', layout === 'wide' ? '15px' : '16px')
+      }
+      await page.keyboard.press('Tab')
+      await expect(sizes.nth(0)).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(sizes.nth(1)).toBeFocused()
+      await page.keyboard.press('Enter')
+      expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Large)
+      await expect(menuPanel(page)).toBeVisible()
+      await page.keyboard.press('Tab')
+      await expect(sizes.nth(2)).toBeFocused()
+      await page.keyboard.press('Space')
+      expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Largest)
+      // The focus shows on a size, as on the other controls of the menu panel.
+      expect(await sizes.nth(2).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+    })
+  })
+}
+
+/**
+ * The row "Text size" in the pop-up of the wide layout, 340 px wide. docs/TASKS.md Task 65 step 6, docs/DESIGN.md
+ * section 28.10 item 1: the words "Text size" and the three size names are complete on one line, with no overlap,
+ * and each size name is a control of 36 px high or more and 24 px wide or more.
+ */
+for (const mode of ['light', 'dark'] as const) {
+  test(`at 1440 by 900 px in the ${mode} mode, the row "Text size" of the pop-up is one line with each of the three sizes selected`, async ({ page }) => {
+    await page.addInitScript((m) => localStorage.setItem('bible-dark-mode', m === 'dark' ? 'on' : 'off'), mode)
+    await openChapter(page, WIDE, 'john', 3)
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe(mode === 'dark' ? 'dark' : null)
+    for (const name of ['Standard', 'Large', 'Largest'] as const) {
+      await selectSize(page, name)
+      await menu(page).click()
+      await expect(menuPanel(page)).toBeVisible()
+      const r = await menuPanel(page).evaluate((panel) => {
+        const box = (e: Element) => {
+          const b = e.getBoundingClientRect()
+          return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }
+        }
+        // The number of lines of the words of an element with only text: the distinct tops of the boxes of its text.
+        const lines = (e: Element) => {
+          const range = document.createRange()
+          range.selectNodeContents(e)
+          return new Set([...range.getClientRects()].map((c) => Math.round(c.top))).size
+        }
+        const row = panel.querySelector('.menu-size')!
+        const words = row.querySelector(':scope > span')!
+        return {
+          panel: box(panel),
+          row: box(row),
+          words: { text: words.textContent, lines: lines(words), cut: words.scrollWidth > words.clientWidth + 0.5, ...box(words) },
+          // The text of a size name is in the span of its button.
+          sizes: [...row.querySelectorAll('button')].map((b) => ({ text: b.textContent, lines: lines(b.querySelector('span')!), ...box(b) })),
+        }
+      })
+      const label = `${name} selected, ${mode} mode`
+      console.log(`Task 65 step 6, ${label}: ${JSON.stringify(r)}`)
+      expect(r.panel.width, label).toBe(340)
+      expect(r.row.height, label).toBe(44)
+      expect(r.words.text, label).toBe('Text size')
+      expect(r.words.lines, label).toBe(1)
+      expect(r.words.cut, label).toBe(false)
+      expect(r.sizes.map((s) => s.text), label).toEqual(['Standard', 'Large', 'Largest'])
+      // One line: the words and the three size names are in the row, and the size names have the same top.
+      for (const part of [r.words, ...r.sizes]) {
+        expect(part.lines, `${label}: ${part.text}`).toBe(1)
+        expect(part.top, `${label}: ${part.text}`).toBeGreaterThanOrEqual(r.row.top - 0.5)
+        expect(part.bottom, `${label}: ${part.text}`).toBeLessThanOrEqual(r.row.bottom + 0.5)
+        expect(part.left, `${label}: ${part.text}`).toBeGreaterThanOrEqual(r.panel.left)
+        expect(part.right, `${label}: ${part.text}`).toBeLessThanOrEqual(r.panel.right)
+      }
+      for (const s of r.sizes) {
+        expect(Math.abs(s.top - r.sizes[0].top), `${label}: ${s.text}`).toBeLessThanOrEqual(0.5)
+        expect(s.height, `${label}: ${s.text}`).toBeGreaterThanOrEqual(36)
+        expect(s.width, `${label}: ${s.text}`).toBeGreaterThanOrEqual(24)
+      }
+      // No overlap: from left to right, the words, "Standard", "Large", "Largest".
+      const parts = [r.words, ...r.sizes]
+      for (let i = 1; i < parts.length; i++) expect(parts[i].left, `${label}: ${parts[i].text} after ${parts[i - 1].text}`).toBeGreaterThanOrEqual(parts[i - 1].right - 0.5)
+      await page.keyboard.press('Escape')
+      await expect(menuPanel(page)).toBeHidden()
     }
-    await page.keyboard.press('Tab')
-    await expect(sizes.nth(0)).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(sizes.nth(1)).toBeFocused()
-    await page.keyboard.press('Enter')
-    expect(await px(paragraph(page))).toBe(21)
-    await expect(menuPanel(page)).toBeVisible()
-    await page.keyboard.press('Tab')
-    await expect(sizes.nth(2)).toBeFocused()
-    await page.keyboard.press('Space')
-    expect(await px(paragraph(page))).toBe(24)
   })
+}
 
+test.describe('the row "Text size" of the menu panel, narrow layout', () => {
   test('with "Largest" at 390 px and at 320 px wide, Psalm 23, Psalm 119, John 3, and Genesis 1 do not scroll sideways', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'largest'), KEY)
     for (const width of [390, 320]) {
@@ -441,11 +409,10 @@ test.describe('the wall', () => {
       await page.goto('./')
       await expect(page.locator('main.wall')).toHaveAttribute('data-ready', 'true')
       await expect(page.getByText('Text size')).toHaveCount(0)
-      if (vp.size === NARROW) {
-        await menu(page).click()
-        await expect(page.locator('#menu-panel')).toBeVisible()
-        await expect(page.getByText('Text size')).toHaveCount(0)
-      }
+      // From Task 65, the wall has "Menu" in the two layouts.
+      await menu(page).click()
+      await expect(page.locator('#menu-panel')).toBeVisible()
+      await expect(page.getByText('Text size')).toHaveCount(0)
     })
   }
 })

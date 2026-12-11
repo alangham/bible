@@ -49,17 +49,13 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
   await page.evaluate(() => document.fonts.ready)
 }
 
-/** The row "Study notes": in the text list in the wide layout, and in the menu panel in the narrow layout. */
-async function studyRow(page: Page, layout: 'wide' | 'narrow') {
-  if (layout === 'wide') {
-    if (await page.locator('#text-list').isHidden()) await page.getByRole('button', { name: 'Text settings', exact: true }).click()
-    return page.locator('#text-list').getByRole('button', { name: 'Study notes', exact: true })
-  }
+/** The row "Study notes": in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+async function studyRow(page: Page) {
   if (await page.locator('#menu-panel').isHidden()) await page.getByRole('button', { name: 'Menu', exact: true }).click()
   return page.locator('#menu-panel').getByRole('button', { name: 'Study notes', exact: true })
 }
 
-const stateOf = (row: Awaited<ReturnType<typeof studyRow>>) => row.locator('.ts-state, .menu-state')
+const stateOf = (row: Awaited<ReturnType<typeof studyRow>>) => row.locator('.menu-state')
 
 for (const vp of VIEWPORTS) {
   test.describe(`the study notes, ${vp.name}`, () => {
@@ -71,7 +67,7 @@ for (const vp of VIEWPORTS) {
       await openChapter(page, vp.size, 'romans', 8)
       await expect(controls(page, 'romans', 8)).toHaveCount(0)
       await expect(page.locator('.rd-study')).toHaveCount(0)
-      const row = await studyRow(page, vp.layout)
+      const row = await studyRow(page)
       await expect(row).toHaveAttribute('aria-pressed', 'false')
       await expect(stateOf(row)).toHaveText('Off')
       await page.waitForLoadState('networkidle')
@@ -81,7 +77,7 @@ for (const vp of VIEWPORTS) {
 
     test('the reader sets the switch on: Romans 8 gets ten controls, each after the last block of its group of blocks, and the setting stays after a new load', async ({ page }) => {
       await openChapter(page, vp.size, 'romans', 8)
-      const row = await studyRow(page, vp.layout)
+      const row = await studyRow(page)
       await row.click()
       await expect(row).toHaveAttribute('aria-pressed', 'true')
       await expect(stateOf(row)).toHaveText('On')
@@ -99,7 +95,7 @@ for (const vp of VIEWPORTS) {
       await page.reload()
       await expect(chapter(page, 'romans', 8)).toHaveAttribute('data-loaded', 'true')
       await expect(controls(page, 'romans', 8)).toHaveCount(10)
-      const again = await studyRow(page, vp.layout)
+      const again = await studyRow(page)
       await expect(again).toHaveAttribute('aria-pressed', 'true')
       await expect(stateOf(again)).toHaveText('On')
     })
@@ -230,7 +226,7 @@ for (const vp of VIEWPORTS) {
       const top = () => v20.evaluate((el) => el.getBoundingClientRect().top)
       const before = await top()
       expect(before).toBeGreaterThan(BAR_PX)
-      const row = await studyRow(page, vp.layout)
+      const row = await studyRow(page)
       await row.click()
       await expect(controls(page, 'romans', 8)).toHaveCount(10)
       // The control "Notes on verses 1 to 4" and four more are above verse 20.

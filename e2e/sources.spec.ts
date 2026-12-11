@@ -7,6 +7,8 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22
 test.describe('sources page', () => {
   test('opens from the wall and credits OpenBible.info with a link to CC BY 4.0', async ({ page }) => {
     await page.goto('./')
+    // From Task 65, the link is in the menu panel. docs/DESIGN.md section 28.4.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await page.getByRole('navigation', { name: 'Reference' }).getByRole('link', { name: 'Sources' }).click()
     await expect(page).toHaveURL(/#\/sources$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sources')

@@ -3182,3 +3182,120 @@ Arthur chose to update the site to the new file. This is the same source, so it 
 
 - The chat did not compute the counts after the update. Task 64 gives them.
 - The chat could not open the page of OpenBible.info. The statement of the licence on the page is as in section 3 of `docs/DATA-SOURCES.md`, from a search result. Task 64 reads the whole section "About This Page" in a browser.
+
+## 28. "Menu" in the two layouts, of 2026-12-11
+
+Arthur decided this section on 2026-12-11 in a chat, with no renders. Tasks 65 and 66 in `docs/TASKS.md` build it. Where this section and an older section differ, this section is correct. Section 28.7 names the parts that it replaces.
+
+### 28.1 Reason
+
+- In the wide layout, the top bar is different on each kind of page: the wall has three links, the reading page has the text control and the echo links switch, and the pages of the Reference section have "Books" and three links.
+- In the narrow layout, the wall and the reading page have one control, "Menu", for the same items.
+- The wide reading page has no link to the Reference section. This is item 4 of section 9.9.
+- Arthur wants one control at the right of the top bar, with the same rows in the two layouts.
+
+### 28.2 Decided by Arthur on 2026-12-11
+
+1. "Menu" is at the right of the top bar on the wall, on the reading page, and on the pages "Timeline", "Connections", and "Sources". It is in the wide layout and in the narrow layout.
+2. The map page does not change. Its top bar has one link back to the book.
+3. The control shows the word "Menu" only. It has no caret and no icon.
+4. Wide layout: the menu panel is a pop-up below "Menu", 340 px wide, with no shade, with the look of the translation list of the wide layout.
+5. Narrow layout: the menu panel of the wall and of the reading page does not change.
+6. On the wide reading page, the text control, the text list, and the echo links switch leave the top bar. The right part of the bar has only "Menu".
+7. The menu panel of the reading page has the same rows in the same order in the two layouts. The order is that of the narrow layout before this section.
+8. The row "Text size" has one form in the two layouts: the words "Text size" and the three size names in one row.
+9. The text control and the text list are removed from the code, with their tests. They are not hidden.
+10. On a page of the Reference section, the row of the current page has a check mark and the weight 600.
+11. The menu panel of the wall and of the pages of the Reference section gets no row "Dark mode". The idea is item 9 of `docs/BACKLOG.md`.
+12. Two tasks: Task 65 for the wall and the reading page, then Task 66 for the pages of the Reference section. Between the two tasks, the public site has "Menu" on some pages and links in the bar on the others. Arthur accepted this.
+
+The costs that Arthur accepted: on the wide reading page, the echo links switch and the text sizes are two clicks away. Arthur accepted the same cost for the narrow layout on 2026-11-15, in section 9.6.
+
+### 28.3 "Menu" and the menu panel
+
+1. "Menu" is the last item of the right part of the top bar. It has the look of "Menu" of the narrow layout as built.
+2. "Menu" opens and closes the menu panel. A second click on "Menu" closes the panel.
+3. Narrow layout: the menu panel is a panel below the bar, with the full width, with the shade of the panel of the chapter grid. A row is 48 px high and has the weight 500. This is section 9.6, as built.
+4. Wide layout: the menu panel is a pop-up. It starts 4 px below the bar, 56 px from the top of the window. It is 340 px wide. Its center is below the center of "Menu", but it stays 12 px or more from each side of the window. It has the background, the round corners of 12 px, and the shadow of the translation list. A row is 44 px high and has the weight 500. A row has the hover background of a row of the translation list. The page has no shade. A click outside the pop-up closes it.
+5. When the trail shows below the top bar, the menu panel starts below the trail, in the two layouts.
+6. The rules of section 9.7 apply in the two layouts. Only one panel is open at a time. The Escape key closes the menu panel, and the focus goes back to "Menu". Each control and each row is 24 by 24 px or more, shows the focus, and operates with the keyboard.
+7. When the layout changes between wide and narrow, the open menu panel closes. It does not open again without an action of the reader.
+8. A click on a switch row or on a text size changes the state, and the menu panel stays open. A click on a link row opens the page of the link.
+9. The menu panel uses only the color names that the translation list and the menu panel of the narrow layout use. This section adds no color.
+
+### 28.4 The wall
+
+- The right part of the bar has "Menu", in the two layouts. The left part and the center are empty.
+- The three links "Timeline", "Connections", and "Sources" leave the bar of the wide layout.
+- The menu panel has three rows: "Timeline", "Connections", "Sources". Each row is a link to its page.
+- The place and the size of the wall of section 9.3 do not change.
+
+### 28.5 The reading page
+
+- Left part and center of the bar: no change. The center of the bar stays in the center of the window in the wide layout.
+- Right part: "Menu", in the two layouts.
+- The menu panel has these rows, in this order, in the two layouts:
+  1. "Echo links", with "On" or "Off" at the right. It is the echo links switch.
+  2. "Text size", with the three size names "Standard", "Large", "Largest" in the row. The selected size has the ink color, the weight 600, and a line below its name. Each size name is a control of 36 px high or more.
+  3. "Red letters", with "On" or "Off" at the right.
+  4. "Dark mode", with "On" or "Off" at the right.
+  5. "Study notes", with "On" or "Off" at the right.
+  6. A thin line.
+  7. The three links "Timeline", "Connections", "Sources".
+- The words of each row, and the name and the state of each control for a screen reader, are those of the menu panel of the narrow layout as built.
+- The rule of section 10.5 for the verse at the top of the page, after a change of the text size, applies in the two layouts.
+- The wide reading page now has links to the Reference section. This closes item 4 of section 9.9.
+
+### 28.6 The pages of the Reference section
+
+- The pages are "Timeline", "Connections", and "Sources".
+- Left part of the bar: "Books", as built. Right part: "Menu", in the two layouts. The three links leave the bar.
+- The menu panel has three rows: "Timeline", "Connections", "Sources". Each row has a place for a check mark at the left, as a row of the translation list has.
+- The row of the current page has the check mark, the weight 600, and the attribute `aria-current="page"`. The selection does not show by color only. A click on that row closes the menu panel, and the page does not change.
+- Wide layout: the pop-up of section 28.3 rule 4. Narrow layout: the panel of section 28.3 rule 3.
+- The underline of the link of the current page, of section 7.8, is removed with the links.
+
+### 28.7 What this section replaces
+
+| Section | The part that this section replaces |
+|---|---|
+| 9.2 | "In the wide layout, the right part shows its items." The right part is "Menu" in the two layouts. |
+| 9.3 | The three links in the right part of the bar of the wall, wide layout. |
+| 9.4 | "Right part, wide layout: the echo links switch." |
+| 9.6 | "'Menu' is in the narrow layout only", and "The wide reading page has no such links." |
+| 9.7 | The three panels are the same three: the panel of the chapter grid, the translation list, and the menu panel. The menu panel is now in the two layouts. |
+| 10.4 | The text size control and the text size list of the wide layout. |
+| 11.5 | The row "Red letters" in the text list of the wide layout, and the word "Text" on the control. |
+| 18.3 | "The text list in the wide layout" as a place of the dark mode switch. The sentence "The wall has no text list" stays true in its result: the reader changes the mode from a reading page. |
+| 20.7 | "The text list in the wide layout" as a place of the switch "Study notes". |
+| 7.8 and the top bar of Task 15 | The three links in the bar of the pages of the Reference section, and the underline of the current page. |
+
+### 28.8 What does not change
+
+- The translation control, the translation list, and the control of the chapter grid.
+- The map page.
+- The words of each row, the storage keys, and the first state of each switch.
+- The Bible text, the links, the notes, and each color.
+- The limit of 900 px between the two layouts, in `src/screenLayout.ts`.
+
+### 28.9 Selected by the chat, without a decision by Arthur
+
+- Rules 5, 7, and 8 of section 28.3.
+- The height of 44 px for a row of the pop-up, from the translation list of the wide layout.
+- The place of the pop-up: the rule of the translation list, so the pop-up is 12 px from the right side of the window when "Menu" is near that side.
+- The place for a check mark in each row of the menu panel of a page of the Reference section, and the attribute `aria-current="page"`.
+- On a page of the Reference section in the narrow layout, the menu panel has the full width and the shade, as on the wall.
+
+### 28.10 Not verified, and weak points
+
+1. The row "Text size" is made for a panel of 320 px to 899 px wide. The pop-up is 340 px wide. The chat did not measure the row in the pop-up. Task 65 has the check, and it stops if the three size names do not fit.
+2. The chat read the code and the design sections. It did not open a page and it made no render.
+3. The word "Menu" with no caret is the one control of the reading page that opens a panel and has no caret. Arthur decided this.
+4. On the wall in the wide layout, the reader now needs two clicks to open "Timeline", "Connections", or "Sources".
+
+### 28.11 The tests
+
+- A test of this section operates the page as a reader does, in a browser, and checks what the reader sees. It does not check a class name or the structure of the code. The browser tests in `e2e/` are the place: the tests of the top bar, and the test of each setting.
+- The accessibility check with axe-core gets a view with the menu panel open, in the wide layout and in the narrow layout, in the light mode and in the dark mode, for the wall, the reading page, and one page of the Reference section.
+- Each test of a setting that used the text control, the text list, or the echo links switch in the bar now opens "Menu". No check of a setting is removed. The tests of the look of the text control and of the text list are removed, because the reader does not see these parts.
+- New checks: "Menu" is in the bar at 1440 by 900 px on each of the pages of section 28.2 item 1. The pop-up is 340 px wide, 56 px from the top, and completely in the window. The rows are those of sections 28.4, 28.5, and 28.6. The Escape key, a click outside, and a second click on "Menu" close the pop-up. A switch row keeps the pop-up open. A change of the layout closes it.

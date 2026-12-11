@@ -11,8 +11,9 @@
 // - The translation control in the top bar opens the translation list. A change of the translation
 //   keeps the verse at the top of the page at its place. docs/DESIGN.md sections 8.5 and 9.5, Task 21
 //   step 6, Task 22 step 10.
-// - The top bar has three panels: the chapter grid, the translation list, and, in the narrow layout,
-//   the menu panel. docs/DESIGN.md sections 9.4 to 9.7, Task 22 steps 7 to 12.
+// - The top bar has three panels: the chapter grid, the translation list, and the menu panel. "Menu" is
+//   at the right of the bar in the two layouts. docs/DESIGN.md sections 9.4 to 9.7 and 28.5, Task 22
+//   steps 7 to 12, Task 65.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { BookNotFound } from '../book/BookNotFound.tsx'
@@ -30,6 +31,7 @@ import { getTranslation, setTranslation, TRANSLATIONS, useTranslation, type Tran
 import { usePageTitle } from '../pageTitle.ts'
 import { MenuButton, MenuPanel } from '../TopBarMenu.tsx'
 import { usePanelKeys } from '../usePanelKeys.ts'
+import { usePopupLeft } from '../usePopupLeft.ts'
 import type { ChapterRef, LinkEnd } from '../data/links.ts'
 import type { LineReference } from '../data/xrefs.ts'
 import { bookHref, chapterHref, sourcesHref } from '../router.ts'
@@ -367,23 +369,16 @@ interface TopBarProps {
 }
 
 /**
- * The panels of the top bar: the chapter grid, the translation list, the menu panel, and the text list
- * ('size'). Only one is open at a time. docs/DESIGN.md sections 9.7, 10.5, and 11.5.
+ * The panels of the top bar: the chapter grid, the translation list, and the menu panel. Only one is open
+ * at a time. docs/DESIGN.md sections 9.7 and 28.3.
  */
-type Panel = 'grid' | 'list' | 'menu' | 'size'
-
-/** The widths of the translation list and of the text list in the wide layout, in px. */
-const LIST_PX = 340
-const SIZE_LIST_PX = 220
-/** The smallest distance of a wide list from each side of the window, in px. */
-const LIST_SIDE_PX = 12
+type Panel = 'grid' | 'list' | 'menu'
 
 /** The element in each panel that gets the focus when the panel opens. */
 const PANEL_FOCUS: Record<Panel, string> = {
   grid: '[aria-current="page"]',
   list: '[aria-pressed="true"]',
   menu: 'button, a[href]',
-  size: '[aria-pressed="true"]',
 }
 
 function Caret() {
@@ -405,7 +400,6 @@ function Check({ on }: { on: boolean }) {
 
 function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStudyNotes }: TopBarProps) {
   const [panel, setPanel] = useState<Panel | null>(null)
-  const [listLeft, setListLeft] = useState<number | null>(null)
   const reducedMotion = useReducedMotion()
   const echoOn = useEchoLinks()
   const redOn = useRedLetters()
@@ -416,61 +410,42 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
   const whereRef = useRef<HTMLButtonElement>(null)
   const translationRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLButtonElement>(null)
-  const sizeRef = useRef<HTMLButtonElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
-  const sizeListRef = useRef<HTMLDivElement>(null)
   const { book, n } = place
   const selected = TRANSLATIONS.find((t) => t.id === translation) ?? TRANSLATIONS[0]
 
-  // A change of the layout closes the open panel. The menu panel is in the narrow layout only. The text
-  // size list is in the wide layout only.
+  // A change of the layout closes the open panel. docs/DESIGN.md sections 9.7 and 28.3 rule 7.
   const [panelLayout, setPanelLayout] = useState(layout)
   if (panelLayout !== layout) {
     setPanelLayout(layout)
     setPanel(null)
   }
-  const open = (panel === 'menu' && layout !== 'narrow') || (panel === 'size' && layout !== 'wide') ? null : panel
+  const open = panel
   const toggle = (p: Panel) => setPanel((o) => (o === p ? null : p))
 
   // When a panel opens, the focus goes into it. Escape closes it, and the focus goes back to its control.
-  const controlRef = open === 'list' ? translationRef : open === 'menu' ? menuRef : open === 'size' ? sizeRef : whereRef
-  const panelRef = open === 'list' ? listRef : open === 'menu' ? menuPanelRef : open === 'size' ? sizeListRef : gridRef
+  const controlRef = open === 'list' ? translationRef : open === 'menu' ? menuRef : whereRef
+  const panelRef = open === 'list' ? listRef : open === 'menu' ? menuPanelRef : gridRef
   const closeToControl = useCallback(() => {
     setPanel(null)
     controlRef.current?.focus()
   }, [controlRef])
   usePanelKeys(open !== null, panelRef, open ? PANEL_FOCUS[open] : '', closeToControl)
 
-  // Wide layout: the translation list and the text list are below their controls, with the center
+  // Wide layout: the translation list and the menu panel are pop-ups below their controls, with the center
   // below the center of the control, and 12 px or more from each side of the window. A click outside closes them.
-  const wideList = layout === 'wide' && (open === 'list' || open === 'size') ? open : null
-  useLayoutEffect(() => {
-    if (!wideList) return
-    const control = wideList === 'list' ? translationRef : sizeRef
-    const listPx = wideList === 'list' ? LIST_PX : SIZE_LIST_PX
-    const placeList = () => {
-      const r = control.current?.getBoundingClientRect()
-      if (!r) return
-      const width = document.documentElement.clientWidth
-      setListLeft(Math.max(LIST_SIDE_PX, Math.min(r.left + r.width / 2 - listPx / 2, width - LIST_SIDE_PX - listPx)))
-    }
-    placeList()
-    window.addEventListener('resize', placeList)
-    return () => window.removeEventListener('resize', placeList)
-  }, [wideList, book.id, n])
-  useEffect(() => {
-    if (!wideList) return
-    const list = wideList === 'list' ? listRef : sizeListRef
-    const control = wideList === 'list' ? translationRef : sizeRef
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node
-      if (!list.current?.contains(t) && !control.current?.contains(t)) setPanel(null)
-    }
-    window.addEventListener('pointerdown', onDown)
-    return () => window.removeEventListener('pointerdown', onDown)
-  }, [wideList])
+  // docs/DESIGN.md sections 9.5 and 28.3 rule 4.
+  const widePopup = layout === 'wide' && (open === 'list' || open === 'menu') ? open : null
+  const closeOutside = useCallback(() => setPanel(null), [])
+  const popupLeft = usePopupLeft(
+    widePopup !== null,
+    widePopup === 'menu' ? menuRef : translationRef,
+    widePopup === 'menu' ? menuPanelRef : listRef,
+    closeOutside,
+    `${widePopup}:${book.id}:${n}`,
+  )
 
   // A row of the translation list: the list closes, the focus goes back to the translation control,
   // and the page shows the words of that translation. The place of the top verse is taken first.
@@ -482,19 +457,12 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
     setTranslation(t)
   }
 
-  // A size in the text list: the list closes, the focus goes back to the text control, and the text has
-  // the new size. The place of the top verse is taken first. The row "Red letters" does not close the list.
-  const selectTextSize = (size: TextSize) => {
-    setPanel(null)
-    sizeRef.current?.focus()
-    changeTextSize(size)
-  }
-  // The switch "Study notes": the place of the top verse is taken first. The list or the panel stays open.
+  // The switch "Study notes": the place of the top verse is taken first. The menu panel stays open.
   const changeStudyNotes = () => {
     onStudyNotes()
     setStudyNotes(!studyOn)
   }
-  // A size in the menu panel: the text has the new size, and the panel stays open.
+  // A size in the menu panel: the text has the new size, and the menu panel stays open. The place of the top verse is taken first.
   const changeTextSize = (size: TextSize) => {
     if (size === textSize) return
     onTextSize()
@@ -517,12 +485,11 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
 
   const gridId = 'chapter-grid'
   const listId = 'translation-list'
-  const sizeListId = 'text-list'
-  // The wide lists have no shade. The other panels have the shade of the chapter grid.
-  const shade = open !== null && !wideList
-  // The layout effect above places the wide list before the browser paints. The list is not hidden
-  // before that, so that the focus can go to its row.
-  const listStyle: CSSProperties = layout === 'wide' && listLeft !== null ? { left: listLeft } : {}
+  // The pop-ups of the wide layout have no shade. The other panels have the shade of the chapter grid.
+  const shade = open !== null && !widePopup
+  // usePopupLeft places the pop-up of the wide layout, the translation list or the menu panel, before the browser
+  // paints. The pop-up is not hidden before that, so that the focus can go to its row.
+  const listStyle: CSSProperties = layout === 'wide' && popupLeft !== null ? { left: popupLeft } : {}
   return (
     <>
       <header className="rd-bar">
@@ -558,30 +525,7 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </button>
         </div>
         <div className="rd-right">
-          {layout === 'wide' ? (
-            <>
-              {/* The text control. It shows "Text", and its name is "Text settings". It opens the text list.
-                  docs/DESIGN.md section 11.5, docs/TASKS.md Task 27 step 4. */}
-              <button
-                type="button"
-                ref={sizeRef}
-                className="rd-size"
-                aria-label="Text settings"
-                aria-expanded={open === 'size'}
-                aria-controls={sizeListId}
-                onClick={() => toggle('size')}
-              >
-                Text
-                <Caret />
-              </button>
-              {/* The echo links switch. Its name is "Echo links"; the state is aria-pressed. */}
-              <button type="button" className="rd-echo" aria-pressed={echoOn} onClick={() => setEchoLinks(!echoOn)}>
-                Echo links <span aria-hidden="true">{echoOn ? 'on' : 'off'}</span>
-              </button>
-            </>
-          ) : (
-            <MenuButton open={open === 'menu'} onToggle={() => toggle('menu')} buttonRef={menuRef} />
-          )}
+          <MenuButton open={open === 'menu'} onToggle={() => toggle('menu')} buttonRef={menuRef} />
         </div>
       </header>
       {shade && <div className="rd-shade" onClick={() => setPanel(null)} />}
@@ -636,96 +580,53 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </span>
         </a>
       </div>
-      {/* The text list, wide layout only: the look of the wide translation list. A group with one button for each
-          size, a thin line, and the red letters switch. docs/DESIGN.md section 11.5. */}
-      {layout === 'wide' && (
-        <div className="tr-list ts-list" id={sizeListId} ref={sizeListRef} data-layout="wide" hidden={open !== 'size'} style={listStyle}>
-          <div role="group" aria-label="Text size">
+      {/* The menu panel: the same rows in the same order in the two layouts. docs/DESIGN.md section 28.5. */}
+      <MenuPanel open={open === 'menu'} layout={layout} panelRef={menuPanelRef} left={popupLeft}>
+        {/* The echo links switch. Its name is "Echo links"; the state is aria-pressed. A tap changes the state, and
+            the panel stays open. */}
+        <button type="button" className="menu-row" aria-pressed={echoOn} onClick={() => setEchoLinks(!echoOn)}>
+          Echo links
+          <span className="menu-state" aria-hidden="true">
+            {echoOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        {/* The row "Text size": the words are not a control. A tap on a size changes it, and the panel stays open. */}
+        <div className="menu-size">
+          <span>Text size</span>
+          <div className="menu-size-sizes" role="group" aria-label="Text size">
             {TEXT_SIZES.map((s) => (
-              <button key={s.id} type="button" className="tr-row" aria-pressed={s.id === textSize} onClick={() => selectTextSize(s.id)}>
-                <Check on={s.id === textSize} />
-                <span className="tr-name">{s.name}</span>
+              <button key={s.id} type="button" aria-pressed={s.id === textSize} onClick={() => changeTextSize(s.id)}>
+                <span>{s.name}</span>
               </button>
             ))}
           </div>
-          <div className="menu-rule ts-rule" aria-hidden="true" />
-          {/* The red letters switch. Its name is "Red letters"; the state is aria-pressed. The word "On" or "Off" is not
-              a second name. A click changes the state, and the list stays open. */}
-          <button type="button" className="tr-row ts-red" aria-pressed={redOn} onClick={() => setRedLetters(!redOn)}>
-            <Check on={false} />
-            <span className="tr-name">Red letters</span>
-            <span className="ts-state" aria-hidden="true">
-              {redOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          {/* The dark mode switch, below a thin line, in the form of the red letters switch. Its name is "Dark mode"; the
-              state is aria-pressed. A click changes each color at once, and the list stays open. docs/DESIGN.md section 18.3. */}
-          <div className="menu-rule ts-rule" aria-hidden="true" />
-          <button type="button" className="tr-row ts-dark" aria-pressed={darkOn} onClick={() => setDarkMode(!darkOn)}>
-            <Check on={false} />
-            <span className="tr-name">Dark mode</span>
-            <span className="ts-state" aria-hidden="true">
-              {darkOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          {/* The switch "Study notes", the row below "Dark mode", in the form of the dark mode switch. A click changes
-              the state, and the list stays open. docs/DESIGN.md section 20.7. */}
-          <button type="button" className="tr-row ts-study" aria-pressed={studyOn} onClick={changeStudyNotes}>
-            <Check on={false} />
-            <span className="tr-name">Study notes</span>
-            <span className="ts-state" aria-hidden="true">
-              {studyOn ? 'On' : 'Off'}
-            </span>
-          </button>
         </div>
-      )}
-      {layout === 'narrow' && (
-        <MenuPanel open={open === 'menu'} panelRef={menuPanelRef}>
-          {/* The echo links switch. A tap changes the state, and the panel stays open. */}
-          <button type="button" className="menu-row" aria-pressed={echoOn} onClick={() => setEchoLinks(!echoOn)}>
-            Echo links
-            <span className="menu-state" aria-hidden="true">
-              {echoOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          {/* The row "Text size": the words are not a control. A tap on a size changes it, and the panel stays open. */}
-          <div className="menu-size">
-            <span>Text size</span>
-            <div className="menu-size-sizes" role="group" aria-label="Text size">
-              {TEXT_SIZES.map((s) => (
-                <button key={s.id} type="button" aria-pressed={s.id === textSize} onClick={() => changeTextSize(s.id)}>
-                  <span>{s.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          {/* The red letters switch, with the form of the row "Echo links". A tap changes the state, and the panel
-              stays open. docs/DESIGN.md section 11.5. */}
-          <button type="button" className="menu-row" aria-pressed={redOn} onClick={() => setRedLetters(!redOn)}>
-            Red letters
-            <span className="menu-state" aria-hidden="true">
-              {redOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          {/* The dark mode switch, the row below "Red letters", with no line between. A tap changes each color at once,
-              and the panel stays open. docs/DESIGN.md section 18.3. */}
-          <button type="button" className="menu-row" aria-pressed={darkOn} onClick={() => setDarkMode(!darkOn)}>
-            Dark mode
-            <span className="menu-state" aria-hidden="true">
-              {darkOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          {/* The switch "Study notes", the row below "Dark mode". A tap changes the state, and the panel stays open.
-              docs/DESIGN.md section 20.7. */}
-          <button type="button" className="menu-row" aria-pressed={studyOn} onClick={changeStudyNotes}>
-            Study notes
-            <span className="menu-state" aria-hidden="true">
-              {studyOn ? 'On' : 'Off'}
-            </span>
-          </button>
-          <div className="menu-rule" aria-hidden="true" />
-        </MenuPanel>
-      )}
+        {/* The red letters switch, with the form of the row "Echo links". A tap changes the state, and the panel
+            stays open. docs/DESIGN.md section 11.5. */}
+        <button type="button" className="menu-row" aria-pressed={redOn} onClick={() => setRedLetters(!redOn)}>
+          Red letters
+          <span className="menu-state" aria-hidden="true">
+            {redOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        {/* The dark mode switch, the row below "Red letters", with no line between. A tap changes each color at once,
+            and the panel stays open. docs/DESIGN.md section 18.3. */}
+        <button type="button" className="menu-row" aria-pressed={darkOn} onClick={() => setDarkMode(!darkOn)}>
+          Dark mode
+          <span className="menu-state" aria-hidden="true">
+            {darkOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        {/* The switch "Study notes", the row below "Dark mode". A tap changes the state, and the panel stays open.
+            docs/DESIGN.md section 20.7. */}
+        <button type="button" className="menu-row" aria-pressed={studyOn} onClick={changeStudyNotes}>
+          Study notes
+          <span className="menu-state" aria-hidden="true">
+            {studyOn ? 'On' : 'Off'}
+          </span>
+        </button>
+        <div className="menu-rule" aria-hidden="true" />
+      </MenuPanel>
     </>
   )
 }

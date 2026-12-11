@@ -148,29 +148,12 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// The rows of the text list and of the "Menu" panel have the same size as before Task 33. The values were measured
-// before the change, on the built site of Task 32. docs/TASKS.md Task 33 step 4.
-// Task 45 added the row "Dark mode" below "Red letters": in the text list after a thin line, in the "Menu" panel with
-// no line. The rows above it keep their boxes. The new row has the size of the row "Red letters", and the rows below
-// it in the "Menu" panel move down by the 48 px of the new row. docs/TASKS.md Task 45 step 7.
-// Task 49 added the row "Study notes" below "Dark mode", with no line, by the same rule. docs/DESIGN.md section 20.7.
-test('at 1440 by 900 px, the rows of the text list have the size of before Task 33, and the row "Dark mode" the size of "Red letters"', async ({ page }) => {
-  await openChapter(page, WIDE, 'john', 3)
-  await page.getByRole('button', { name: 'Text settings' }).click()
-  await expect(page.locator('#text-list')).toBeVisible()
-  expect(await boxes(page.locator('#text-list, #text-list .tr-row, #text-list .ts-rule'))).toEqual([
-    ['tr-list ts-list', 0, 0, 220, 302],
-    ['tr-row', 6, 6, 208, 44],
-    ['tr-row', 6, 50, 208, 44],
-    ['tr-row', 6, 94, 208, 44],
-    ['menu-rule ts-rule', 14, 144, 192, 1],
-    ['tr-row ts-red', 6, 151, 208, 44],
-    ['menu-rule ts-rule', 14, 201, 192, 1],
-    ['tr-row ts-dark', 6, 208, 208, 44],
-    ['tr-row ts-study', 6, 252, 208, 44],
-  ])
-})
-
+// The rows of the "Menu" panel have the same size as before Task 33. The values were measured before the change, on
+// the built site of Task 32. docs/TASKS.md Task 33 step 4.
+// Task 45 added the row "Dark mode" below "Red letters", with no line. The rows above it keep their boxes. The new row
+// has the size of the row "Red letters", and the rows below it move down by the 48 px of the new row. docs/TASKS.md
+// Task 45 step 7. Task 49 added the row "Study notes" below "Dark mode", with no line, by the same rule. docs/DESIGN.md
+// section 20.7. Task 65 removed the text list, and its test with it: docs/DESIGN.md section 28.11.
 test('at 390 by 844 px, the rows of the "Menu" panel have the size of before Task 33, with the row "Dark mode" below "Red letters"', async ({ page }) => {
   await openChapter(page, NARROW, 'john', 3)
   await page.getByRole('button', { name: 'Menu', exact: true }).click()

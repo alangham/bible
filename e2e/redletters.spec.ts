@@ -36,12 +36,10 @@ const BREAKS = JSON.parse(readFileSync(new URL('./redletters-breaks.json', impor
 
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
 const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
-const textControl = (page: Page) => page.getByRole('button', { name: 'Text settings', exact: true })
-const textList = (page: Page) => page.locator('#text-list')
 const menu = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The red letters switch: the row in the text list in the wide layout, the row in the menu panel in the narrow layout. */
-const redRow = (page: Page) => (isWide(page) ? textList(page) : menuPanel(page)).getByRole('button', { name: 'Red letters', exact: true })
+/** The red letters switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+const redRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Red letters', exact: true })
 
 /** Opens a chapter in a translation, with a stored value of the red letters switch, or with no stored value. */
 async function openChapter(page: Page, size: { width: number; height: number }, book: string, n: number, opts: { translation?: Translation; red?: 'on' | 'off' } = {}) {
@@ -63,23 +61,18 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
   await page.evaluate(() => document.fonts.ready)
 }
 
-/** Opens the text list or the menu panel, so that the red letters switch is visible. */
+/** Opens the menu panel, so that the red letters switch is visible. */
 async function openSwitch(page: Page) {
-  if (isWide(page)) {
-    await textControl(page).click()
-    await expect(textList(page)).toBeVisible()
-  } else {
-    await menu(page).click()
-    await expect(menuPanel(page)).toBeVisible()
-  }
+  await menu(page).click()
+  await expect(menuPanel(page)).toBeVisible()
 }
 
-/** Opens the text list or the menu panel, selects the red letters switch, and closes the list or the panel. */
+/** Opens the menu panel, selects the red letters switch, and closes the panel. */
 async function toggleRed(page: Page) {
   await openSwitch(page)
   await redRow(page).click()
   await page.keyboard.press('Escape')
-  await expect(isWide(page) ? textList(page) : menuPanel(page)).toBeHidden()
+  await expect(menuPanel(page)).toBeHidden()
 }
 
 /**
@@ -380,33 +373,40 @@ for (const vp of VIEWPORTS) {
       await page.keyboard.press('Space')
       await expect(row).toHaveAttribute('aria-pressed', 'true')
       expect((await wordsStyle(chapter(page, 'matthew', 4), 4, 'It is written:')).color).toBe(RED)
-      await expect(isWide(page) ? textList(page) : menuPanel(page)).toBeVisible()
+      await expect(menuPanel(page)).toBeVisible()
     })
   })
 }
 
-test.describe('the red letters switch, narrow layout', () => {
-  test('the row "Red letters" of the menu panel: On, then Off with no red, and the panel stays open; a second tap gives red again', async ({ page }) => {
-    await openChapter(page, NARROW, 'matthew', 4)
-    await menu(page).click()
-    const panel = menuPanel(page)
-    const row = redRow(page)
-    // The order: "Echo links", "Text size", "Red letters", the line.
-    const order = await panel.evaluate((el) => [...el.children].slice(0, 4).map((c) => c.textContent?.slice(0, 11)))
-    expect(order[2]).toBe('Red letters')
-    await expect(row).toHaveAttribute('aria-pressed', 'true')
-    await expect(row.locator('.menu-state')).toHaveText('On')
-    await expect(row.locator('.menu-state')).toHaveAttribute('aria-hidden', 'true')
-    await row.click()
-    await expect(row).toHaveAttribute('aria-pressed', 'false')
-    await expect(row.locator('.menu-state')).toHaveText('Off')
-    await expect(panel).toBeVisible()
-    expect(await redElements(chapter(page, 'matthew', 4))).toEqual([])
-    await row.click()
-    await expect(row).toHaveAttribute('aria-pressed', 'true')
-    expect((await wordsStyle(chapter(page, 'matthew', 4), 4, 'It is written:')).color).toBe(RED)
+// From Task 65, the row "Red letters" of the menu panel is the one red letters switch, in the two layouts. The test of
+// the text control and of the text list is removed. docs/DESIGN.md sections 28.5 and 28.11.
+for (const size of [WIDE, NARROW]) {
+  test.describe(`the red letters switch in the menu panel, at ${size.width} px`, () => {
+    test('the row "Red letters" of the menu panel: On, then Off with no red, and the panel stays open; a second tap gives red again', async ({ page }) => {
+      await openChapter(page, size, 'matthew', 4)
+      await menu(page).click()
+      const panel = menuPanel(page)
+      const row = redRow(page)
+      // The order: "Echo links", "Text size", "Red letters", the line.
+      const order = await panel.evaluate((el) => [...el.children].slice(0, 4).map((c) => c.textContent?.slice(0, 11)))
+      expect(order[2]).toBe('Red letters')
+      await expect(row).toHaveAttribute('aria-pressed', 'true')
+      await expect(row.locator('.menu-state')).toHaveText('On')
+      await expect(row.locator('.menu-state')).toHaveAttribute('aria-hidden', 'true')
+      await expect(row.locator('.menu-state')).toHaveCSS('color', 'rgb(110, 110, 115)')
+      await row.click()
+      await expect(row).toHaveAttribute('aria-pressed', 'false')
+      await expect(row.locator('.menu-state')).toHaveText('Off')
+      await expect(panel).toBeVisible()
+      expect(await redElements(chapter(page, 'matthew', 4))).toEqual([])
+      await row.click()
+      await expect(row).toHaveAttribute('aria-pressed', 'true')
+      expect((await wordsStyle(chapter(page, 'matthew', 4), 4, 'It is written:')).color).toBe(RED)
+    })
   })
+}
 
+test.describe('the red letters switch, a change of the layout', () => {
   test('red letters off at 390 px, then a window of 1440 by 900 px: Matthew 4 has no red', async ({ page }) => {
     await openChapter(page, NARROW, 'matthew', 4)
     await toggleRed(page)
@@ -416,36 +416,8 @@ test.describe('the red letters switch, narrow layout', () => {
     await openSwitch(page)
     await expect(redRow(page)).toHaveAttribute('aria-pressed', 'false')
   })
-})
 
-test.describe('the text control and the text list, wide layout', () => {
-  test('the control shows "Text" with the name "Text settings"; the row "Red letters" changes the state, and the list stays open', async ({ page }) => {
-    await openChapter(page, WIDE, 'matthew', 4)
-    const control = textControl(page)
-    await expect(control).toHaveText('Text')
-    await expect(control).toHaveAccessibleName('Text settings')
-    await control.click()
-    const list = textList(page)
-    await expect(list).toBeVisible()
-    // The three sizes, a thin line, and the row "Red letters". From Task 45, a second thin line and the row "Dark mode".
-    // From Task 49, the row "Study notes".
-    const order = await list.evaluate((el) => [...el.children].map((c) => c.className))
-    expect(order).toEqual(['', 'menu-rule ts-rule', 'tr-row ts-red', 'menu-rule ts-rule', 'tr-row ts-dark', 'tr-row ts-study'])
-    await expect(list.getByRole('group', { name: 'Text size' }).getByRole('button')).toHaveText(['Standard', 'Large', 'Largest'])
-    const row = redRow(page)
-    await expect(row).toHaveAttribute('aria-pressed', 'true')
-    await expect(row.locator('.ts-state')).toHaveText('On')
-    await expect(row.locator('.ts-state')).toHaveAttribute('aria-hidden', 'true')
-    await expect(row.locator('.ts-state')).toHaveCSS('color', 'rgb(110, 110, 115)')
-    await expect(row.locator('.tr-check path')).toHaveCount(0)
-    await row.click()
-    await expect(row).toHaveAttribute('aria-pressed', 'false')
-    await expect(row.locator('.ts-state')).toHaveText('Off')
-    await expect(list).toBeVisible()
-    expect(await redElements(chapter(page, 'matthew', 4))).toEqual([])
-  })
-
-  test('axe-core: Matthew 4 with the text list open', async ({ page }) => {
+  test('axe-core: Matthew 4 with the menu panel open, wide layout', async ({ page }) => {
     await openChapter(page, WIDE, 'matthew', 4)
     await openSwitch(page)
     await page.waitForLoadState('networkidle')

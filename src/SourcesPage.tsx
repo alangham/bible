@@ -16,16 +16,17 @@ import { TRANSLATIONS } from './data/translation.ts'
 import { SUMMARY_VIDEOS, videoHref } from './data/videos.ts'
 import { VideoCredit } from './reading/AboutBook.tsx'
 import { RefBar } from './reference/RefBar.tsx'
+import type { ScreenLayout } from './screenLayout.ts'
 
 const LICENSES = `${import.meta.env.BASE_URL}licenses/`
 
-export function SourcesPage() {
+export function SourcesPage({ layout }: { layout: ScreenLayout }) {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
   return (
     <div className="ref-page" data-page="sources">
-      <RefBar current="sources" />
+      <RefBar current="sources" layout={layout} />
       <main className="ref-main sources-page">
         <h1>Sources</h1>
 

@@ -38,7 +38,7 @@ export function TimelinePage({ books, layout }: { books: Book[]; layout: ScreenL
 
   return (
     <div className="ref-page" data-page="timeline">
-      <RefBar current="timeline" />
+      <RefBar current="timeline" layout={layout} />
       <main className="ref-main">
         <h1>Timeline</h1>
         <p className="ref-lead">When each book was written, by the traditional view.</p>

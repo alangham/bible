@@ -437,6 +437,19 @@ html:has(.wall) {
   color: var(--ink-secondary);
 }
 
+/*
+  The rows of the links on a page of the Reference section: the place for a check mark at the left, as a row of the
+  translation list has. The row of the current page has the check mark and the weight 600. docs/DESIGN.md section 28.6.
+*/
+.menu-links[data-check] .menu-row {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.menu-links[data-check] .menu-row[aria-current='page'] {
+  font-weight: 600;
+}
+
 .menu-rule {
   height: 1px;
   margin: 6px 0;
@@ -516,6 +529,10 @@ html:has(.wall) {
   font-size: 15px;
 }
 
+.menu-panel[data-layout='wide'] .menu-links[data-check] .menu-row {
+  gap: 8px;
+}
+
 .menu-panel[data-layout='wide'] .menu-rule {
   margin: 6px 8px;
 }
@@ -538,6 +555,7 @@ html:has(.wall) {
 
 /* The focus, as on the other controls of the wall and of the reading page. */
 .wall-bar .bar-menu:focus-visible,
+.ref-bar .bar-menu:focus-visible,
 .menu-panel :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -2176,7 +2194,11 @@ html:has(.reading) {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The top bar: "Books", then the three pages. The link of the current page has an underline. */
+/*
+  The top bar: "Books" at the left, and "Menu" at the right, in the two layouts. The menu panel has the three pages.
+  The map page uses the same rules, with its link back to the book and no "Menu". docs/DESIGN.md section 28.6,
+  docs/TASKS.md Task 66.
+*/
 .ref-bar {
   position: sticky;
   top: 0;
@@ -2208,26 +2230,8 @@ html:has(.reading) {
   box-sizing: border-box;
 }
 
-.ref-tabs {
-  display: flex;
-  gap: 22px;
-  height: 100%;
+.ref-bar .bar-menu {
   margin-left: auto;
-}
-
-.ref-tabs a {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 100%;
-  border-top: 2px solid transparent;
-  border-bottom: 2px solid transparent;
-}
-
-.ref-tabs a[aria-current='page'] {
-  color: var(--ink);
-  font-weight: 600;
-  border-bottom-color: var(--ink);
 }
 
 @media (hover: hover) {
@@ -2782,11 +2786,6 @@ html:has(.reading) {
 .app[data-layout='narrow'] .ref-bar {
   gap: 10px;
   padding: 0 16px;
-}
-
-.app[data-layout='narrow'] .ref-tabs {
-  gap: 14px;
-  font-size: 14px;
 }
 
 .app[data-layout='narrow'] .ref-main {

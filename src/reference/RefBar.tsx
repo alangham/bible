@@ -1,30 +1,17 @@
-// The top bar of the Reference pages. docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 step 3.
-// "Books" goes back to the wall. The links "Timeline", "Connections", and "Sources" open the three
-// pages. The link of the current page has an underline.
+// The top bar of the pages of the Reference section: "Timeline", "Connections", and "Sources".
+// docs/DESIGN.md sections 7.8 and 28.6, docs/TASKS.md Task 15 step 3 and Task 66.
+// "Books" at the left goes back to the wall. "Menu" at the right opens the menu panel with the three pages.
+// The row of the current page has the check mark. The map page has its own bar, with the same CSS rules.
 
-import { connectionsHref, sourcesHref, timelineHref } from '../router.ts'
+import type { ScreenLayout } from '../screenLayout.ts'
+import { BarWithMenu, type ReferencePage } from '../TopBarMenu.tsx'
 
-export type ReferencePage = 'timeline' | 'quotations' | 'sources'
-
-const PAGES: { page: ReferencePage; name: string; href: string }[] = [
-  { page: 'timeline', name: 'Timeline', href: timelineHref() },
-  { page: 'quotations', name: 'Connections', href: connectionsHref() },
-  { page: 'sources', name: 'Sources', href: sourcesHref() },
-]
-
-export function RefBar({ current }: { current: ReferencePage }) {
+export function RefBar({ current, layout }: { current: ReferencePage; layout: ScreenLayout }) {
   return (
-    <header className="ref-bar">
+    <BarWithMenu className="ref-bar" layout={layout} current={current}>
       <a className="ref-books" href="#/">
         <span aria-hidden="true">‹ </span>Books
       </a>
-      <nav className="ref-tabs" aria-label="Reference">
-        {PAGES.map((p) => (
-          <a key={p.page} href={p.href} aria-current={p.page === current ? 'page' : undefined}>
-            {p.name}
-          </a>
-        ))}
-      </nav>
-    </header>
+    </BarWithMenu>
   )
 }

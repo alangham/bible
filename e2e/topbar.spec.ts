@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 // The top bar of the wall and of the reading page, the translation list, and "Menu".
 // docs/DESIGN.md section 9, docs/TASKS.md Task 22 step 14. From Task 65, "Menu" is at the right of the bar of the
-// wall and of the reading page in the two layouts: docs/DESIGN.md section 28. The selection of the translation and
+// wall and of the reading page in the two layouts: docs/DESIGN.md section 28. From Task 66, it is also on the pages of
+// the Reference section: docs/DESIGN.md section 28.6. The selection of the translation and
 // the verse at the top of the page are in translation.spec.ts. The axe-core checks are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -74,11 +75,12 @@ async function expectPopup(page: Page) {
   expect(panel.right).toBeLessThanOrEqual(width - 12)
   expect(panel.bottom).toBeLessThanOrEqual(WIDE.height)
   // The look of the translation list: the round corners of 12 px and the shadow, rows of 44 px with the weight 500.
+  // On a page of the Reference section, the row of the current page has the weight 600: docs/DESIGN.md section 28.6.
   await expect(menuPanel(page)).toHaveCSS('border-top-left-radius', '12px')
   await expect(menuPanel(page)).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.14\) 0px 14px 34px 0px/)
   for (const row of await menuPanel(page).locator('.menu-row').all()) {
     expect((await rect(row)).height).toBe(44)
-    await expect(row).toHaveCSS('font-weight', '500')
+    if ((await row.getAttribute('aria-current')) !== 'page') await expect(row).toHaveCSS('font-weight', '500')
   }
   // No shade.
   await expect(page.locator('.bar-shade, .rd-shade')).toHaveCount(0)
@@ -771,5 +773,200 @@ test.describe('a change of the layout', () => {
     await page.setViewportSize(WIDE)
     await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
     await expect(menuPanel(page)).toBeHidden()
+  })
+})
+
+// The pages of the Reference section. docs/DESIGN.md sections 28.3 and 28.6, docs/TASKS.md Task 66.
+const REFERENCE = [
+  { name: 'Timeline', hash: '#/timeline', address: /#\/timeline$/ },
+  { name: 'Connections', hash: '#/connections', address: /#\/connections$/ },
+  { name: 'Sources', hash: '#/sources', address: /#\/sources$/ },
+] as const
+
+async function openReference(page: Page, size: { width: number; height: number }, hash: string) {
+  await page.setViewportSize(size)
+  await page.goto(`./${hash}`)
+  await expect(page.locator('header.ref-bar')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+}
+
+const referenceRows = (page: Page) => menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
+
+test.describe('the top bar of the pages of the Reference section', () => {
+  for (const vp of VIEWPORTS) {
+    test(`on each of the three pages, the bar has "Books" and "Menu" only, and the row of the current page has the check mark, at ${vp.name}`, async ({ page }) => {
+      for (const current of REFERENCE) {
+        await openReference(page, vp.size, current.hash)
+        const bar = page.locator('header.ref-bar')
+        await expect(bar.getByRole('link')).toHaveText(['‹ Books'])
+        await expect(bar.getByRole('button')).toHaveText(['Menu'])
+        await expect(bar.locator('a, button, input, select')).toHaveCount(2)
+        // "Books" at the left, "Menu" at the right: 20 px from the side in the wide layout, 16 px in the narrow layout.
+        const control = await rect(menu(page))
+        const width = await page.evaluate(() => document.documentElement.clientWidth)
+        expect(Math.abs(width - control.right - (vp.size === WIDE ? 20 : 16))).toBeLessThanOrEqual(0.5)
+        expect((await rect(bar.getByRole('link', { name: 'Books' }))).left).toBeLessThan(control.left)
+        await menu(page).click()
+        await expect(menuPanel(page)).toBeVisible()
+        await expect(referenceRows(page)).toHaveText(['Timeline', 'Connections', 'Sources'])
+        for (const row of await referenceRows(page).all()) {
+          const here = (await row.textContent()) === current.name
+          // Each row has the place for the check mark at the left. Only the row of the current page has the mark.
+          const check = row.locator('svg.tr-check')
+          await expect(check).toHaveCount(1)
+          await expect(check).toHaveAttribute('aria-hidden', 'true')
+          expect((await rect(check)).width).toBe(14)
+          await expect(check.locator('path')).toHaveCount(here ? 1 : 0)
+          // The selection does not show by color only: the check mark and the weight 600.
+          if (here) {
+            await expect(row).toHaveAttribute('aria-current', 'page')
+            await expect(row).toHaveCSS('font-weight', '600')
+          } else {
+            await expect(row).not.toHaveAttribute('aria-current')
+            await expect(row).toHaveCSS('font-weight', '500')
+          }
+        }
+        // The names start at the same place in each row: the place of the check mark is the same in each row.
+        const starts = await referenceRows(page).evaluateAll((rows) =>
+          rows.map((r) => {
+            const range = document.createRange()
+            range.selectNodeContents(r.lastChild!)
+            return range.getBoundingClientRect().left
+          }),
+        )
+        for (const left of starts) expect(Math.abs(left - starts[0])).toBeLessThanOrEqual(0.5)
+        // The page has no scroll to the side.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      }
+    })
+
+    test(`on the page "Timeline", each of the other two rows opens its page, and the row of the current page closes the menu panel, at ${vp.name}`, async ({ page }) => {
+      for (const target of REFERENCE.slice(1)) {
+        await openReference(page, vp.size, '#/timeline')
+        await menu(page).click()
+        await referenceRows(page).filter({ hasText: target.name }).click()
+        await expect(page).toHaveURL(target.address)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(target.name)
+        // The new page opens with the menu panel closed.
+        await expect(menuPanel(page)).toBeHidden()
+        await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+      }
+      await openReference(page, vp.size, '#/timeline')
+      await page.evaluate(() => window.scrollTo(0, 300))
+      const scroll = await page.evaluate(() => window.scrollY)
+      const history = await page.evaluate(() => window.history.length)
+      await menu(page).click()
+      await referenceRows(page).filter({ hasText: 'Timeline' }).click()
+      await expect(menuPanel(page)).toBeHidden()
+      await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+      // The page does not change: the address, the history, and the place on the page stay.
+      await expect(page).toHaveURL(/#\/timeline$/)
+      expect(await page.evaluate(() => window.history.length)).toBe(history)
+      expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timeline')
+      // The same with the keyboard: Enter on the row of the current page.
+      await menu(page).click()
+      await expect(referenceRows(page).first()).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(menuPanel(page)).toBeHidden()
+      await expect(menu(page)).toBeFocused()
+      await expect(page).toHaveURL(/#\/timeline$/)
+    })
+
+    test(`on the page "Timeline", "Menu" and the rows are 24 by 24 px or more and work with the keyboard; Escape and a second click close the menu panel, at ${vp.name}`, async ({ page }) => {
+      await openReference(page, vp.size, '#/timeline')
+      await bigEnough([page.locator('header.ref-bar').getByRole('link', { name: 'Books' }), menu(page)])
+      // The bar is first on the page: Tab goes to "Books", then to "Menu".
+      await page.keyboard.press('Tab')
+      await expect(page.locator('header.ref-bar').getByRole('link', { name: 'Books' })).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(menu(page)).toBeFocused()
+      expect(await menu(page).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+      await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+      await page.keyboard.press('Enter')
+      await expect(menuPanel(page)).toBeVisible()
+      await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
+      const rows = await referenceRows(page).all()
+      await bigEnough(rows)
+      for (const [i, row] of rows.entries()) {
+        if (i > 0) await page.keyboard.press('Tab')
+        await expect(row).toBeFocused()
+      }
+      expect(await rows[2].evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+      // Escape closes the menu panel, and the focus goes back to "Menu".
+      await page.keyboard.press('Escape')
+      await expect(menuPanel(page)).toBeHidden()
+      await expect(menu(page)).toBeFocused()
+      await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+      // A second click on "Menu" closes it.
+      await menu(page).click()
+      await expect(menuPanel(page)).toBeVisible()
+      await menu(page).click()
+      await expect(menuPanel(page)).toBeHidden()
+      // Enter on a different row opens its page.
+      await menu(page).click()
+      await page.keyboard.press('Tab')
+      await expect(rows[1]).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/#\/connections$/)
+    })
+  }
+
+  test('at 1440 by 900 px, on the page "Timeline", "Menu" opens the pop-up with no shade, and a click outside closes it', async ({ page }) => {
+    await openReference(page, WIDE, '#/timeline')
+    await menu(page).click()
+    await expectPopup(page)
+    // The rows have the hover background of a row of the translation list.
+    await referenceRows(page).nth(1).hover()
+    await expect(referenceRows(page).nth(1)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.05)')
+    // A click outside the pop-up closes it: a click on the empty center of the bar.
+    await page.mouse.click(700, BAR_PX / 2)
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page).toHaveURL(/#\/timeline$/)
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('at 390 by 844 px, on the page "Timeline", "Menu" opens the panel with the full width and the shade, and a tap on the shade closes it', async ({ page }) => {
+    await openReference(page, NARROW, '#/timeline')
+    await menu(page).click()
+    const panel = await rect(menuPanel(page))
+    expect(panel.top).toBe(BAR_PX)
+    expect(panel.left).toBe(0)
+    expect(panel.width).toBe(NARROW.width)
+    await expect(page.locator('.bar-shade')).toBeVisible()
+    for (const row of await referenceRows(page).all()) expect((await rect(row)).height).toBe(48)
+    await page.mouse.click(200, 700)
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page.locator('.bar-shade')).toHaveCount(0)
+    await expect(page).toHaveURL(/#\/timeline$/)
+  })
+
+  test('a change of the layout closes the menu panel of the page "Timeline", in the two directions', async ({ page }) => {
+    await openReference(page, NARROW, '#/timeline')
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.setViewportSize(WIDE)
+    await expect(page.locator('.app')).toHaveAttribute('data-layout', 'wide')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+    await menu(page).click()
+    await expect(menuPanel(page)).toBeVisible()
+    await page.setViewportSize(NARROW)
+    await expect(page.locator('.app')).toHaveAttribute('data-layout', 'narrow')
+    await expect(menuPanel(page)).toBeHidden()
+    await expect(page.locator('.bar-shade')).toHaveCount(0)
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('the map page has no "Menu": its bar has one link back to the book', async ({ page }) => {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize(vp.size)
+      await page.goto('./#/book/joshua/map')
+      const bar = page.locator('header.map-bar')
+      await expect(bar.getByRole('link')).toHaveText(['‹ Joshua'])
+      await expect(bar.locator('a, button')).toHaveCount(1)
+      await expect(menu(page)).toHaveCount(0)
+      await expect(menuPanel(page)).toHaveCount(0)
+    }
   })
 })

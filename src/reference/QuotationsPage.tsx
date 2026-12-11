@@ -94,7 +94,7 @@ export function QuotationsPage({ books, layout }: { books: Book[]; layout: Scree
 
   return (
     <div className="ref-page" data-page="quotations">
-      <RefBar current="quotations" />
+      <RefBar current="quotations" layout={layout} />
       <main className="ref-main">
         <h1>Connections</h1>
         <p className="ref-lead">

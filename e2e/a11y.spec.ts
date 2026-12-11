@@ -470,3 +470,25 @@ for (const layout of LAYOUTS) {
     }
   }
 }
+
+// The page "Timeline" with the menu panel open, in the two layouts, in the light mode and in the dark mode.
+// docs/DESIGN.md section 28.6, docs/TASKS.md Task 66 step 8. The checks of the page run in light mode only: their
+// contrast check takes a white page. axe runs in both.
+for (const layout of LAYOUTS) {
+  for (const dark of [false, true]) {
+    test(`accessibility: the page "Timeline" with the menu panel open, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
+      if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
+      await page.setViewportSize(layout.viewport)
+      await page.goto('./#/timeline')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await settled(page)
+      expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe(dark ? 'dark' : null)
+      await page.getByRole('button', { name: 'Menu', exact: true }).click()
+      await expect(page.locator('#menu-panel')).toBeVisible()
+      await expect(page.locator('#menu-panel [aria-current="page"]')).toHaveText('Timeline')
+      await page.waitForTimeout(300)
+      expect(await axe(page)).toEqual([])
+      if (!dark) expect(await audit(page, layout.name, 24)).toEqual([])
+    })
+  }
+}

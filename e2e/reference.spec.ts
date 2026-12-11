@@ -77,15 +77,21 @@ test.describe('Reference section', () => {
     expect(page.url()).toBe('about:blank')
   })
 
-  test('the top bar of a Reference page has "Books" and the three pages, and the current page has an underline', async ({ page }) => {
+  // From Task 66, the three pages are in the menu panel, and the row of the current page has the check mark: docs/DESIGN.md section 28.6.
+  test('the top bar of a Reference page has "Books" and "Menu", and the menu panel marks the current page', async ({ page }) => {
     for (const viewport of [WIDE, NARROW]) {
       await openQuotations(page, viewport)
       const bar = page.locator('.ref-bar')
-      await expect(bar.getByRole('link')).toHaveText(['‹ Books', 'Timeline', 'Connections', 'Sources'])
-      const current = bar.getByRole('link', { name: 'Connections' })
+      await expect(bar.getByRole('link')).toHaveText(['‹ Books'])
+      await bar.getByRole('button', { name: 'Menu', exact: true }).click()
+      const rows = page.locator('#menu-panel').getByRole('navigation', { name: 'Reference' }).getByRole('link')
+      await expect(rows).toHaveText(['Timeline', 'Connections', 'Sources'])
+      const current = rows.filter({ hasText: 'Connections' })
       await expect(current).toHaveAttribute('aria-current', 'page')
-      await expect(current).toHaveCSS('border-bottom-color', 'rgb(29, 29, 31)')
-      await expect(bar.getByRole('link', { name: 'Sources' })).not.toHaveAttribute('aria-current', 'page')
+      await expect(current).toHaveCSS('font-weight', '600')
+      await expect(current.locator('svg.tr-check path')).toHaveCount(1)
+      await expect(rows.filter({ hasText: 'Sources' })).not.toHaveAttribute('aria-current', 'page')
+      await page.keyboard.press('Escape')
       const widths = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, screen: window.innerWidth }))
       expect(widths.page).toBeLessThanOrEqual(widths.screen)
     }
@@ -199,7 +205,9 @@ test.describe('Reference section', () => {
     for (const viewport of [WIDE, NARROW]) {
       await page.setViewportSize(viewport)
       await page.goto('./#/sources')
-      await expect(page.locator('.ref-bar').getByRole('link', { name: 'Sources' })).toHaveAttribute('aria-current', 'page')
+      await page.locator('.ref-bar').getByRole('button', { name: 'Menu', exact: true }).click()
+      await expect(page.locator('#menu-panel').getByRole('link', { name: 'Sources' })).toHaveAttribute('aria-current', 'page')
+      await page.keyboard.press('Escape')
       await expect(page.getByRole('link', { name: 'Back to the table' })).toHaveCount(0)
       await expect(page.getByText('The introductions of the books use facts from these sources.')).toBeVisible()
       await expect(page.getByText('book covers')).toHaveCount(0)

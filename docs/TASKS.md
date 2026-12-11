@@ -4328,7 +4328,7 @@ Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS
 
 ## Task 66. "Menu" on the pages of the Reference section
 
-Status: ready-for-agent
+Status: DONE
 
 Accuracy review: no
 

@@ -29,7 +29,7 @@ import { setStudyNotes, useStudyNotes } from '../data/studySwitch.ts'
 import { setTextSize, TEXT_SIZES, useTextSize, type TextSize } from '../data/textSize.ts'
 import { getTranslation, setTranslation, TRANSLATIONS, useTranslation, type Translation } from '../data/translation.ts'
 import { usePageTitle } from '../pageTitle.ts'
-import { MenuButton, MenuPanel } from '../TopBarMenu.tsx'
+import { Check, MenuButton, MenuPanel } from '../TopBarMenu.tsx'
 import { usePanelKeys } from '../usePanelKeys.ts'
 import { usePopupLeft } from '../usePopupLeft.ts'
 import type { ChapterRef, LinkEnd } from '../data/links.ts'
@@ -385,15 +385,6 @@ function Caret() {
   return (
     <svg className="rd-caret" aria-hidden="true" viewBox="0 0 8 5" width="8" height="5">
       <path d="M0 0h8L4 5z" fill="currentColor" />
-    </svg>
-  )
-}
-
-/** The place of 14 px for the check mark in a row of a list. The selected row has the check mark. */
-function Check({ on }: { on: boolean }) {
-  return (
-    <svg className="tr-check" aria-hidden="true" viewBox="0 0 14 14" width="14" height="14">
-      {on && <path d="M2 7.5l3.2 3.2L12 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   )
 }

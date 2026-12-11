@@ -58,7 +58,7 @@ function App() {
   } else if (route.page === 'map') {
     page = <MapPage books={books} id={route.id} layout={layout} />
   } else if (route.page === 'sources') {
-    page = <SourcesPage />
+    page = <SourcesPage layout={layout} />
   } else if (route.page === 'quotations') {
     page = <QuotationsPage books={books} layout={layout} />
   } else if (route.page === 'timeline') {

@@ -3,17 +3,15 @@
 // The top bar of the wall, and the wall in the center of the space below it: docs/DESIGN.md section 9.3,
 // docs/TASKS.md Task 22 steps 3 to 6.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { plainClick } from '../book/links.ts'
 import { arriveBookName, canMoveBookName, moveBookName, movingBookId } from '../bookMove.ts'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
 import { bookHref } from '../router.ts'
 import type { ScreenLayout } from '../screenLayout.ts'
 import { SITE_NAME } from '../pageTitle.ts'
-import { MenuButton, MenuPanel } from '../TopBarMenu.tsx'
+import { BarWithMenu } from '../TopBarMenu.tsx'
 import { clearTrail } from '../travel/trail.ts'
-import { usePanelKeys } from '../usePanelKeys.ts'
-import { usePopupLeft } from '../usePopupLeft.ts'
 import { useReducedMotion } from '../useReducedMotion.ts'
 import { fitName, measureNames, NAME_FONT, type NameFit } from './fit.ts'
 import { balancedSplit, bandLabel, groupBlocks, narrowSizes, NARROW_GAP_PX, NARROW_PAD_PX, wideColumns, wideSizes } from './layout.ts'
@@ -197,29 +195,5 @@ export function WallPage({ books, layout }: { books: Book[]; layout: ScreenLayou
  * panel with the shade in the narrow layout. The wall has no translation control. docs/DESIGN.md sections 9.3 and 28.4.
  */
 function WallBar({ layout }: { layout: ScreenLayout }) {
-  const [open, setOpen] = useState(false)
-  const menuRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  // A change of the layout closes the menu panel. docs/DESIGN.md section 28.3 rule 7.
-  const [menuLayout, setMenuLayout] = useState(layout)
-  if (menuLayout !== layout) {
-    setMenuLayout(layout)
-    setOpen(false)
-  }
-  const close = useCallback(() => {
-    setOpen(false)
-    menuRef.current?.focus()
-  }, [])
-  const closeOutside = useCallback(() => setOpen(false), [])
-  usePanelKeys(open, panelRef, 'a[href]', close)
-  const left = usePopupLeft(open && layout === 'wide', menuRef, panelRef, closeOutside)
-  return (
-    <>
-      <header className="wall-bar">
-        <MenuButton open={open} onToggle={() => setOpen((m) => !m)} buttonRef={menuRef} />
-      </header>
-      {open && layout === 'narrow' && <div className="bar-shade" onClick={() => setOpen(false)} />}
-      <MenuPanel open={open} layout={layout} panelRef={panelRef} left={left} />
-    </>
-  )
+  return <BarWithMenu className="wall-bar" layout={layout} />
 }

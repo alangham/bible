@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // About the translations: the line of each translation in the translation list, the link "About the translations",
-// and the section "The three translations" of the Sources page. docs/DESIGN.md section 14, docs/TASKS.md Task 33 step 7.
+// and the section "The three translations" of the Sources page.
 // The selection of a translation and the kept verse are in translation.spec.ts. The keyboard test of the translation
 // list is in topbar.spec.ts. The axe-core checks are in a11y.spec.ts.
 
@@ -13,7 +13,7 @@ const VIEWPORTS = [
   { name: '390 by 844 px', size: NARROW },
 ]
 
-/** The three translations, with the words of docs/DESIGN.md sections 14.2 and 14.4. */
+/** The three translations, with the words of docs/DESIGN.md. */
 const TRANSLATIONS = [
   {
     name: 'Berean Standard Bible',
@@ -107,7 +107,7 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sources')
       await expect(page.locator('main h2').first()).toHaveText('The three translations')
       await expect(translationList(page)).toHaveCount(0)
-      // The Back control of the browser goes back to the chapter. docs/DESIGN.md section 14.6.
+      // The Back control of the browser goes back to the chapter.
       await page.goBack()
       await expect(chapter(page, 'john', 3)).toHaveAttribute('data-loaded', 'true')
       await expect(translationList(page)).toBeHidden()
@@ -148,13 +148,11 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// The rows of the "Menu" panel have the same size as before Task 33. The values were measured before the change, on
-// the built site of Task 32. docs/TASKS.md Task 33 step 4.
-// Task 45 added the row "Dark mode" below "Red letters", with no line. The rows above it keep their boxes. The new row
-// has the size of the row "Red letters", and the rows below it move down by the 48 px of the new row. docs/TASKS.md
-// Task 45 step 7. Task 49 added the row "Study notes" below "Dark mode", with no line, by the same rule. docs/DESIGN.md
-// section 20.7. Task 65 removed the text list, and its test with it: docs/DESIGN.md section 28.11.
-test('at 390 by 844 px, the rows of the "Menu" panel have the size of before Task 33, with the row "Dark mode" below "Red letters"', async ({ page }) => {
+// The rows of the "Menu" panel keep the sizes that were measured on an earlier build of the site. The row
+// "Dark mode" is below "Red letters", with no line, and has the size of the row "Red letters". The rows above it
+// keep their boxes, and the rows below it move down by the 48 px of the row "Dark mode". The row "Study notes" is
+// below "Dark mode", with no line, by the same rule. The text list is removed, and its test with it.
+test('at 390 by 844 px, the rows of the "Menu" panel keep their measured sizes, with the row "Dark mode" below "Red letters"', async ({ page }) => {
   await openChapter(page, NARROW, 'john', 3)
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await expect(page.locator('#menu-panel')).toBeVisible()

@@ -1,4 +1,4 @@
-// The trail: a thin line below the top bar after the first travel. docs/DESIGN.md section 7.7.
+// The trail: a thin line below the top bar after the first travel.
 // Each stop is a control in the color of its group. The last stop is the current stop, and it has an
 // underline. When the trail has two stops or more, it starts with "Back", which opens the stop before
 // the last stop. A selected stop, and "Back", remove the stops after the stop that opens.

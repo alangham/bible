@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// The wall: the first page. docs/DESIGN.md section 7.4, docs/TASKS.md Task 12 step 10.
+// The wall: the first page.
 // The axe-core check of the wall at the two sizes is in a11y.spec.ts.
 
 import { expect, test, type Page } from '@playwright/test'
@@ -52,7 +52,7 @@ test.describe('wall', () => {
     await openWall(page, WIDE)
     await expect(page.locator('main.wall')).toHaveAttribute('data-layout', 'wide')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(WIDE.height)
-    // From Task 65, the links are in the menu panel. docs/DESIGN.md section 28.4.
+    // The links are in the menu panel.
     await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport()
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await expect(page.getByRole('navigation', { name: 'Reference' }).getByRole('link', { name: 'Sources' })).toBeInViewport()

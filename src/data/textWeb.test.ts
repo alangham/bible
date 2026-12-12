@@ -1,5 +1,5 @@
 // The World English Bible data: the words of each verse are the same as in the source files, and the
-// structure is that of the Berean data. docs/TASKS.md Task 30 step 7, docs/DESIGN.md section 13.
+// structure is that of the Berean data.
 // The World English Bible has no list of changed words. The site keeps the verse numbers of the source.
 //
 // The test reads the words of the source with code of its own, not with the code of
@@ -102,7 +102,7 @@ web.forEach((book, bi) => {
 const verse = (id: string, c: number, v: number) => data.get(`${indexOf(id)} ${c}:${v}`)?.replace(/[ \t\r\n]+/g, ' ').replace(/^ | $/g, '')
 const verseNoTitle = (id: string, c: number, v: number) => noTitles.get(`${indexOf(id)} ${c}:${v}`)?.replace(/[ \t\r\n]+/g, ' ').replace(/^ | $/g, '')
 
-/** The verse numbers of the source with no words. docs/DESIGN.md section 13.3. A list of the test's own. */
+/** The verse numbers of the source with no words. A list of the test's own. */
 const EMPTY: [string, number, number][] = [
   ['luke', 17, 36],
   ['acts', 8, 37],

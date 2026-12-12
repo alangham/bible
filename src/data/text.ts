@@ -1,12 +1,11 @@
 // The bundled translation: one JSON file for each book in public/data/text/.
 // scripts/build-text.mjs makes the files. The words come from the Berean Standard Bible
 // text file and the structure from the USFM files of the same publisher.
-// docs/TASKS.md Task 5 step 3, docs/DESIGN.md sections 4.3 and 5.
 //
 // This module is the one text service of the site. A second translation can be added
-// behind the same functions without a change to the pages. docs/DESIGN.md section 5.
+// behind the same functions without a change to the pages.
 // The King James Version data is in public/data/text-kjv/, in the same form, with added-words
-// items. scripts/build-text-kjv.mjs makes it. docs/DESIGN.md section 8, Tasks 20 and 21.
+// items. scripts/build-text-kjv.mjs makes it.
 
 import type { Translation } from './translation.ts'
 
@@ -29,17 +28,17 @@ export interface OmittedVerse {
 
 /**
  * Added words: the words that the translators of the King James Version added. Only the King James
- * Version data has them (public/data/text-kjv/). docs/DESIGN.md section 8.2.
+ * Version data has them (public/data/text-kjv/).
  */
 export interface AddedWords {
   a: string
-  /** 1 when the added words are inside a mark of the words of Jesus. docs/DESIGN.md section 11. */
+  /** 1 when the added words are inside a mark of the words of Jesus. */
   j?: 1
 }
 
 /**
  * Marked words: a run of the words of Jesus, as the source files of the translation mark them. The words
- * are words of their verse, as a plain string is. docs/DESIGN.md section 11, Form A of
+ * are words of their verse, as a plain string is: Form A of
  * docs/reviews/task-25-words-of-jesus-report.md. scripts/build-text.mjs and scripts/build-text-kjv.mjs
  * write them.
  */
@@ -63,7 +62,7 @@ export interface HeadingBlock {
 /**
  * Text: a paragraph or a line.
  * p: paragraph, pmo: embedded paragraph, q1 and q2: poetry lines, qr: closing line, at the right in the source and
- * with the look of a q2 line on the site (docs/DESIGN.md section 30),
+ * with the look of a q2 line on the site,
  * pc: centered line, li1 and li2: list lines, d: title of a psalm, qd: closing note of a poem.
  */
 export interface TextBlock {
@@ -87,7 +86,7 @@ export interface NoteBlock {
 
 export type Block = HeadingBlock | TextBlock | BreakBlock | NoteBlock
 
-/** A cross-reference line of the source. Not shown in version 1. Task 7 uses them as a source of links. */
+/** A cross-reference line of the source. Not shown in version 1. They are a source of links. */
 export interface CrossRefLine {
   /** The verse after the line. */
   v: number

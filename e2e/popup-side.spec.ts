@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 // The side of the pop-up on a wide screen, and the name of a margin label of an echo link.
-// docs/DESIGN.md section 7.7, docs/TASKS.md Task 21b step 5.
 
 import { expect, test, type Page } from '@playwright/test'
 

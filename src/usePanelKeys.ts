@@ -1,5 +1,4 @@
 // The keys of an open panel of a top bar: the focus goes into the panel, and Escape closes it.
-// docs/DESIGN.md section 9.7, docs/TASKS.md Task 22 step 12.
 
 import { useEffect, type RefObject } from 'react'
 

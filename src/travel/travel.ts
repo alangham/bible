@@ -1,6 +1,6 @@
-// The echo links switch. docs/DESIGN.md sections 4.5 and 7.7: the reader can switch echo links off.
-// The selection is kept in the storage of the browser. Task 14 removed the move of travel: travel is
-// now a direct change of the address, in src/reading/ReadingPage.tsx.
+// The echo links switch: the reader can switch echo links off.
+// The selection is kept in the storage of the browser. Travel is a direct change of the address, in
+// src/reading/ReadingPage.tsx.
 
 import { useSyncExternalStore } from 'react'
 

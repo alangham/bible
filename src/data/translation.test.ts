@@ -1,5 +1,4 @@
-// The translation setting and the address of the text of each translation. docs/TASKS.md Task 21 step 10,
-// and Task 31 step 10 for the World English Bible.
+// The translation setting and the address of the text of each translation.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -33,7 +32,7 @@ describe('translation setting', () => {
 
   it('has the three translations with their full names, in the order of the translation list', async () => {
     const t = await load()
-    // The line of each translation, from Task 33, is checked in sampleVerse.test.ts.
+    // The line of each translation is checked in sampleVerse.test.ts.
     expect(t.TRANSLATIONS.map(({ id, name, short }) => ({ id, name, short }))).toEqual([
       { id: 'bsb', name: 'Berean Standard Bible', short: 'BSB' },
       { id: 'kjv', name: 'King James Version', short: 'KJV' },
@@ -93,7 +92,7 @@ describe('translation setting', () => {
 })
 
 describe('short names', () => {
-  // docs/TASKS.md Task 22 step 13. The translation control shows the short name.
+  // The translation control shows the short name.
   it('each translation has a short name, and the short names are different', async () => {
     vi.stubGlobal('localStorage', memoryStorage())
     const { TRANSLATIONS } = await load()

@@ -1,4 +1,4 @@
-// The timeline page. docs/TASKS.md Task 17, docs/DESIGN.md section 7.8.
+// The timeline page.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -90,8 +90,8 @@ test.describe('timeline page', () => {
     test(`wide layout at ${width} px: no name covers another, and no name is outside the window`, async ({ page }) => {
       await open(page, width, 900)
       // data-ready is true when the dates load. The names and the year labels draw later, when the fonts are ready,
-      // so the test waits for the 66 names before it reads the boxes. Without this wait, the test read 0 names in the
-      // full e2e run 2 of Task 45, and 1 time in 60 more runs at 900 px.
+      // so the test waits for the 66 names before it reads the boxes. Without this wait, the test read 0 names in one
+      // full e2e run, and 1 time in 60 more runs at 900 px.
       await expect(page.locator('.tl-name')).toHaveCount(66)
       const boxes = await page.locator('.tl-name').evaluateAll((els) =>
         els.map((e) => {
@@ -193,7 +193,7 @@ test.describe('timeline page', () => {
     })
   }
 
-  // From Task 65, the link "Timeline" is in the menu panel of the wall and of the reading page: docs/DESIGN.md section 28.
+  // The link "Timeline" is in the menu panel of the wall and of the reading page.
   test('the wall has a Timeline control', async ({ page }) => {
     await page.goto('./')
     await page.getByRole('button', { name: 'Menu', exact: true }).click()

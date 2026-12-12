@@ -1,11 +1,11 @@
-// The dates of the timeline. docs/DESIGN.md sections 4.6 and 7.8, docs/TASKS.md Tasks 8 and 17.
+// The dates of the timeline. docs/DESIGN.md.
 // public/data/dates.json comes from the Written fact of each book in public/data/intros.json.
 // The timeline uses the traditional view only. Years BC are negative numbers.
 // 17 books have an estimate: the rows of docs/TIMELINE-ESTIMATES.md that Arthur approved on 2026-11-14.
 
 export type DateKind = 'year' | 'range'
 
-/** A dated event in the Written fact that limits the range. docs/DESIGN.md section 4.6, Task 9b. */
+/** A dated event in the Written fact that limits the range. */
 export interface DateLimit {
   year: number
   /** The words of the Written fact that name the event and its year. */
@@ -30,7 +30,7 @@ export interface BookDate {
   estimate?: true
   /**
    * The date text, where it is not the text of the years. It keeps the limit word of the Written fact,
-   * and "about" where the fact has it. Arthur approved the eight texts: docs/DESIGN.md section 7.8.
+   * and "about" where the fact has it. Arthur approved the eight texts: docs/DESIGN.md.
    */
   label?: string
 }
@@ -43,11 +43,11 @@ export interface QuotationPair {
 }
 
 /**
- * A pair of books with cross-reference links, from public/data/crossref-pairs.json. docs/DESIGN.md section 24.3.
+ * A pair of books with cross-reference links, from public/data/crossref-pairs.json.
  * The links are the OpenBible.info links with 20 votes or more. A cross-reference line has no direction: `from` is
  * the book that is first in Bible order, and `to` is the other book. `n` is the number of links between the two.
  * The parallel lines use the same type, from public/data/parallel-pairs.json: there `n` is the number of passages of
- * the UBS Parallel Passages Database with a verse of each book. docs/DESIGN.md section 25.3.
+ * the UBS Parallel Passages Database with a verse of each book.
  */
 export interface CrossrefPair {
   from: string
@@ -84,7 +84,7 @@ export function dateLabel(d: BookDate): string {
 /**
  * The years with no books between the Old Testament and the New Testament: from the end of the last
  * range in the first list to the start of the first range in the second list. A book with one year is
- * a range of one year. Rounded down to 10 years, because the words say "or more". docs/DESIGN.md 4.6.
+ * a range of one year. Rounded down to 10 years, because the words say "or more".
  */
 export function yearsBetween(first: BookDate[], second: BookDate[]): number {
   const ends = first.map((d) => lineYear(d.to))
@@ -114,7 +114,7 @@ export async function loadCrossrefPairs(): Promise<CrossrefPair[]> {
 
 /**
  * The pairs of books for the parallel lines of the Quotations page, CC BY-SA 4.0. scripts/build-parallel-pairs.mjs
- * makes the file. docs/DESIGN.md section 25.
+ * makes the file.
  */
 export async function loadParallelPairs(): Promise<CrossrefPair[]> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/parallel-pairs.json`)

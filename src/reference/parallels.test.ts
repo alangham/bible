@@ -1,5 +1,4 @@
 // The parallel lines of the Quotations page: the source, the script, the file, and the pure functions.
-// docs/DESIGN.md section 25, docs/TASKS.md Task 62 steps 1, 3, 5, and 7.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -28,7 +27,7 @@ const quotations = JSON.parse(readFileSync(join(root, 'public/data/quotation-pai
 const order = new Map(books.map((b, i) => [b.id, i]))
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
-/** The numbers of docs/DESIGN.md section 25.6, and the size and the SHA-256 of the file of Task 62. */
+/** The numbers of the parallel lines in docs/DESIGN.md, and the size and the SHA-256 of the file. */
 const BYTES = 10362
 const SHA256 = '77b9bc39b4c7d29ba964bc6010cee7ddc832b1e44895771b103d16860d9498c4'
 const AT_LEAST: Record<number, number> = { 1: 241, 2: 136, 3: 85, 5: 37, 10: 25 }
@@ -50,7 +49,7 @@ describe('sources/ubs-parallel-passages', () => {
 })
 
 describe('scripts/build-parallel-pairs.mjs', () => {
-  it('makes the file again, with the same bytes, and reports the numbers of section 25.6', () => {
+  it('makes the file again, with the same bytes, and reports the numbers of docs/DESIGN.md', () => {
     const before = readFileSync(FILE)
     const out = execFileSync(process.execPath, [join(root, 'scripts/build-parallel-pairs.mjs')], { encoding: 'utf8' })
     expect(JSON.parse(out)).toEqual({
@@ -73,7 +72,7 @@ describe('scripts/build-parallel-pairs.mjs', () => {
 })
 
 describe('public/data/parallel-pairs.json', () => {
-  it('has the size and the SHA-256 of the build of Task 62', () => {
+  it('has the size and the SHA-256 of the build', () => {
     const { bytes } = read()
     expect(bytes.length).toBe(BYTES)
     expect(sha256(bytes)).toBe(SHA256)
@@ -126,7 +125,7 @@ describe('public/data/parallel-pairs.json', () => {
 })
 
 describe('the parallel lines at a limit', () => {
-  it('has the five limits of section 25.3 rule 8, few lines first, and the first step at 3', () => {
+  it('has the five limits of the line steps, few lines first, and the first step at 3', () => {
     expect(PARALLEL_STEP_LIMITS).toEqual([10, 5, 3, 2, 1])
     expect(FIRST_PARALLEL_STEP_LIMIT).toBe(3)
     expect(PARALLEL_STEP_LIMITS).toContain(FIRST_PARALLEL_STEP_LIMIT)

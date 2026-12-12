@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
-// The text size. docs/DESIGN.md section 10, docs/TASKS.md Task 24 step 11.
-// From Task 65, the row "Text size" of the menu panel is the one place of the text size, in the two layouts. The
-// tests of the text control and of the text list are removed: docs/DESIGN.md section 28.11.
+// The text size.
+// The row "Text size" of the menu panel is the one place of the text size, in the two layouts. The
+// tests of the text control and of the text list are removed.
 // The axe-core checks with "Largest" are in a11y.spec.ts, with the other axe-core checks.
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -15,7 +15,7 @@ const VIEWPORTS = [
 const KEY = 'bible-text-size'
 const BAR_PX = 52
 
-/** The size of the Bible text, in px, for each text size: docs/DESIGN.md section 10.2. */
+/** The size of the Bible text, in px, for each text size. */
 const TEXT_PX = {
   wide: { Standard: 21, Large: 24, Largest: 27 },
   narrow: { Standard: 18, Large: 21, Largest: 24 },
@@ -23,7 +23,7 @@ const TEXT_PX = {
 type SizeName = keyof (typeof TEXT_PX)['wide']
 
 /**
- * The sizes with "Standard", as the build of Task 23 has them, before the text size. I read them from
+ * The sizes with "Standard", as the build before the text size has them. I read them from
  * that build at 1440 by 900 px and at 390 by 844 px.
  */
 const BEFORE = {
@@ -56,7 +56,7 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
 
 const px = (locator: Locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
 
-/** Selects a text size in the menu panel, in the two layouts. docs/DESIGN.md section 28.5. */
+/** Selects a text size in the menu panel, in the two layouts. */
 async function selectSize(page: Page, name: SizeName) {
   if (!(await menuPanel(page).isVisible())) await menu(page).click()
   await menuSizes(page).getByRole('button', { name, exact: true }).click()
@@ -70,7 +70,7 @@ async function selectSize(page: Page, name: SizeName) {
 for (const vp of VIEWPORTS) {
   const layout = layoutOf(vp.size)
   test.describe(`the text size, at ${vp.name}`, () => {
-    test('the first visit shows "Standard": the paragraph and the other parts have the sizes of before Task 24', async ({ page }) => {
+    test('the first visit shows "Standard": the paragraph and the other parts have the sizes of the build before the text size', async ({ page }) => {
       await openChapter(page, vp.size, 'john', 3)
       expect(await px(paragraph(page))).toBe(TEXT_PX[layout].Standard)
       const john3 = chapter(page, 'john', 3)
@@ -110,7 +110,7 @@ for (const vp of VIEWPORTS) {
         page.locator('header.rd-bar .rd-where b'),
         page.locator('header.rd-bar .rd-tr'),
         john3.locator('.rd-heading'),
-        // "About this book", and from Task 47 "About this chapter" on its line: docs/DESIGN.md section 19.6.
+        // "About this book", and "About this chapter" on its line.
         john3.locator('.rd-about-control:not(.rd-chapter-control)'),
         john3.locator('.rd-chapter-control'),
         john3.getByRole('navigation', { name: 'Read with' }).getByRole('link').first(),
@@ -226,7 +226,7 @@ test.describe('the text size, wide layout', () => {
   })
 })
 
-// From Task 65, the menu panel has the row "Text size" in the two layouts: docs/DESIGN.md section 28.5.
+// The menu panel has the row "Text size" in the two layouts.
 for (const vp of VIEWPORTS) {
   const layout = layoutOf(vp.size)
   test.describe(`the row "Text size" of the menu panel, at ${vp.name}`, () => {
@@ -235,8 +235,7 @@ for (const vp of VIEWPORTS) {
       await menu(page).click()
       const panel = menuPanel(page)
       await expect(panel.locator('.menu-size')).toContainText('Text size')
-      // The order: "Echo links", "Text size", "Red letters" from Task 27, "Dark mode" from Task 45, "Study notes" from
-      // Task 49, the line, the links.
+      // The order: "Echo links", "Text size", "Red letters", "Dark mode", "Study notes", the line, the links.
       const order = await panel.evaluate((el) => [...el.children].map((c) => c.className))
       expect(order.slice(0, 6)).toEqual(['menu-row', 'menu-size', 'menu-row', 'menu-row', 'menu-row', 'menu-rule'])
       const sizes = menuSizes(page).getByRole('button')
@@ -296,8 +295,8 @@ for (const vp of VIEWPORTS) {
 }
 
 /**
- * The row "Text size" in the pop-up of the wide layout, 340 px wide. docs/TASKS.md Task 65 step 6, docs/DESIGN.md
- * section 28.10 item 1: the words "Text size" and the three size names are complete on one line, with no overlap,
+ * The row "Text size" in the pop-up of the wide layout, 340 px wide: the words "Text size" and the three size
+ * names are complete on one line, with no overlap,
  * and each size name is a control of 36 px high or more and 24 px wide or more.
  */
 for (const mode of ['light', 'dark'] as const) {
@@ -409,7 +408,7 @@ test.describe('the wall', () => {
       await page.goto('./')
       await expect(page.locator('main.wall')).toHaveAttribute('data-ready', 'true')
       await expect(page.getByText('Text size')).toHaveCount(0)
-      // From Task 65, the wall has "Menu" in the two layouts.
+      // The wall has "Menu" in the two layouts.
       await menu(page).click()
       await expect(page.locator('#menu-panel')).toBeVisible()
       await expect(page.getByText('Text size')).toHaveCount(0)

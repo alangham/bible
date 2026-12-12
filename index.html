@@ -8,12 +8,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Bible Wall" />
-    <!-- The line theme-color: the page color of the light mode, and of the dark mode of docs/DESIGN.md section 18.11.
+    <!-- The line theme-color: the page color of the light mode, and of the dark mode.
          The script below and src/data/darkMode.ts take the value from data-light or data-dark. -->
     <meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#1C1C1E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bible Wall</title>
-    <!-- The dark mode, before the first paint: docs/DESIGN.md section 18.3, docs/TASKS.md Task 45 step 6 and Task 46.
+    <!-- The dark mode, before the first paint, so that the page does not show the light mode for a moment.
          With no value for the key bible-dark-mode, the mode of the device. With the value "on", dark. With a different
          value, such as "off", light. In the dark mode, the root element gets data-mode="dark", and the line theme-color
          the dark page color. src/data/darkMode.ts has the same rule. -->

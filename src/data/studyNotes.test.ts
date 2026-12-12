@@ -1,6 +1,5 @@
-// The Aquifer notes. docs/TASKS.md Task 48 step 9, docs/DESIGN.md sections 20.3, 20.4, 20.5, and 20.6. The tests read
-// the files in public/data/study/, which scripts/build-study-notes.mjs makes. Task 55 step 10 adds the tests of the
-// links of section 22.
+// The Aquifer notes and their links. docs/DESIGN.md. The tests read the files in public/data/study/, which
+// scripts/build-study-notes.mjs makes.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -38,7 +37,7 @@ const files = books.map((b) => read(`study/${b.id}.json`) as { book: string; not
 const about = (read('study/about-psalms.json') as { psalms: AboutPsalm[] }).psalms
 
 /**
- * The words of a note of the source file, when a tag counts as a space: section 20.5. The count uses the source file,
+ * The words of a note of the source file, when a tag counts as a space. The count uses the source file,
  * because the site removes the tags data, span, and a, and a word can have such a tag inside it.
  */
 const psalmSource = new Map(
@@ -47,12 +46,12 @@ const psalmSource = new Map(
 const ENTITIES: Record<string, string> = { '&apos;': "'", '&quot;': '"', '&nbsp;': ' ' }
 const words = (id: string) => psalmSource.get(id)!.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, (e) => ENTITIES[e]).split(/\s+/).filter(Boolean).length
 
-/** The keys of the object of each link of section 22.5. */
+/** The keys of the object of each link. */
 const LINK_KEYS: Record<string, string[]> = { ref: ['b', 'c', 'v', 'c2', 'v2', 'first'], note: ['b', 'id', 'c', 'v'] }
 
 /**
- * Each fault of a content: a name that is not of point 1 of section 20.3 or of section 22.5, an attribute, an object
- * that is not the object of a link, a key of an object that section 22.5 does not give, or a node of a different kind.
+ * Each fault of a content: a name that is not of point 1 of the format or of a link, an attribute, an object
+ * that is not the object of a link, a key of an object that docs/DESIGN.md does not give, or a node of a different kind.
  */
 function faults(nodes: unknown, where: string): string[] {
   if (!Array.isArray(nodes)) return [`${where}: not a list`]
@@ -72,20 +71,20 @@ function faults(nodes: unknown, where: string): string[] {
   })
 }
 
-describe('the 66 files of the study notes: docs/DESIGN.md sections 20.3 and 20.4', () => {
+describe('the 66 files of the study notes', () => {
   it('have one file for each book, with 16,923 notes', () => {
     expect(files.map((f) => f.book)).toEqual(books.map((b) => b.id))
     expect(files.reduce((n, f) => n + f.notes.length, 0)).toBe(16923)
   })
 
-  it('give the SHA-256 of section 20.3: the words have no change', () => {
+  it('give the SHA-256 of docs/DESIGN.md: the words have no change', () => {
     // One line for each note, in the order of the books and of each file: the content_id, a tab, and the text.
     const text = Buffer.from(files.flatMap((f) => f.notes.map((n) => `${n.id}\t${textOfNodes(n.c)}\n`)).join(''), 'utf8')
     expect(text.length).toBe(4584237)
     expect(createHash('sha256').update(text).digest('hex')).toBe('8f5f57da1f500459091552bb4806747e6ee811c2779f23dd735b1c4a783e0ae1')
   })
 
-  it('have no element and no attribute other than those of point 1 of section 20.3', () => {
+  it('have no element and no attribute other than those of point 1 of the format', () => {
     const all = [...files.flatMap((f) => f.notes), ...about]
     const found = all.flatMap((n) => faults(n.c, n.id))
     expect(found).toEqual([])
@@ -93,7 +92,7 @@ describe('the 66 files of the study notes: docs/DESIGN.md sections 20.3 and 20.4
     for (const n of all) for (const key of Object.keys(n)) expect(['id', 'from', 'to', 'title', 'c', 'psalm']).toContain(key)
   })
 
-  it('have the 7 title notes of section 20.3, and the note 24105 at Psalms 142:7', () => {
+  it('have the 7 title notes, and the note 24105 at Psalms 142:7', () => {
     const psalms = files.find((f) => f.book === 'psalms')!.notes
     expect(psalms.filter((n) => n.title).map((n) => n.from[0])).toEqual([7, 9, 30, 51, 57, 73, 89])
     const exception = psalms.find((n) => n.id === '24105')!
@@ -101,7 +100,7 @@ describe('the 66 files of the study notes: docs/DESIGN.md sections 20.3 and 20.4
   })
 })
 
-describe('the psalms in "About this chapter": docs/DESIGN.md section 20.5', () => {
+describe('the psalms in "About this chapter"', () => {
   it('132 psalms get a note, and 129 of them get a note for exactly the psalm', () => {
     expect(about).toHaveLength(132)
     const psalmText = read('text/psalms.json') as { chapters: { n: number; blocks: unknown }[] }
@@ -112,7 +111,7 @@ describe('the psalms in "About this chapter": docs/DESIGN.md section 20.5', () =
     expect(exact).toHaveLength(129)
   })
 
-  it('give the SHA-256 of section 20.5', () => {
+  it('give the SHA-256 of docs/DESIGN.md', () => {
     const lines = about.map((a) => `${a.psalm}\t${a.id}\n`).join('')
     expect(createHash('sha256').update(Buffer.from(lines, 'utf8')).digest('hex')).toBe('651b7fe88ce7ff10d006247efe364b5f58807fe86f19dbbb5f0f497ae01b3b07')
   })
@@ -147,8 +146,8 @@ describe('the psalms in "About this chapter": docs/DESIGN.md section 20.5', () =
   })
 })
 
-describe('the Aquifer credit: docs/DESIGN.md section 20.6', () => {
-  it('has the words of section 20.6, with no change, and the two addresses', () => {
+describe('the Aquifer credit', () => {
+  it('has the words of docs/DESIGN.md, with no change, and the two addresses', () => {
     const c = AQUIFER_CREDIT
     expect(`${c.before}${c.source.text}${c.middle}${c.license.text}${c.after}`).toBe(
       'From the Aquifer Open Study Notes, © 2026 Mission Mutual, licensed under CC BY-SA 4.0. They are an adaptation of the Tyndale Open Study Notes, © 2023 Tyndale House Publishers. The words have no changes.',
@@ -158,7 +157,7 @@ describe('the Aquifer credit: docs/DESIGN.md section 20.6', () => {
   })
 })
 
-describe('the note label and the words of a notes control: docs/DESIGN.md section 20.8, Task 49 step 7', () => {
+describe('the note label and the words of a notes control', () => {
   const psalms = (read('study/psalms.json') as { notes: AquiferNote[] }).notes
   it('"Verse 3" for one verse, and "Verses 19–21" for a range in one chapter', () => {
     expect(noteLabel('Romans', { from: [8, 3], to: [8, 3] })).toBe('Verse 3')
@@ -177,8 +176,8 @@ describe('the note label and the words of a notes control: docs/DESIGN.md sectio
   })
 })
 
-describe('the short credit: docs/DESIGN.md section 20.6', () => {
-  it('has the words of section 20.6, with no change, and the two addresses of a different site', () => {
+describe('the short credit', () => {
+  it('has the words of docs/DESIGN.md, with no change, and the two addresses of a different site', () => {
     const c = SHORT_CREDIT
     expect(`${c.before}${c.source.text}${c.middle}${c.license.text}${c.after}${c.full}`).toBe('From the Aquifer Open Study Notes, licensed under CC BY-SA 4.0. Full credit')
     expect(c.source.href).toBe('https://github.com/BibleAquifer/AquiferOpenStudyNotes')
@@ -186,7 +185,7 @@ describe('the short credit: docs/DESIGN.md section 20.6', () => {
   })
 })
 
-// ---- Task 55 step 10: the links of section 22 ----
+// ---- the links in the Aquifer notes ----
 
 type LinkElement = ['ref', StudyRef, ...StudyNode[]] | ['note', StudyNoteRef, ...StudyNode[]]
 
@@ -199,7 +198,7 @@ function linksOf(nodes: readonly StudyNode[]): LinkElement[] {
   })
 }
 
-describe('the links in the study notes: docs/DESIGN.md sections 22.3, 22.4, and 22.5', () => {
+describe('the links in the study notes', () => {
   // Each note of the source one time: the 66 files. about-psalms.json has copies of notes.
   const notes = files.flatMap((f) => f.notes.map((n) => ({ ...n, book: f.book })))
   const byId = new Map(notes.map((n) => [n.id, n]))
@@ -246,7 +245,7 @@ describe('the links in the study notes: docs/DESIGN.md sections 22.3, 22.4, and 
     expect(noteLinks.filter(({ link: [, n], note }) => n.b !== note.book)).toHaveLength(205)
   })
 
-  it('section 22.11: "c" and "v" of each note link are the start of the range of the note', () => {
+  it('"c" and "v" of each note link are the start of the range of the note', () => {
     expect(noteLinks.filter(({ link: [, n] }) => byId.get(n.id)!.from[0] !== n.c || byId.get(n.id)!.from[1] !== n.v)).toEqual([])
   })
 
@@ -286,7 +285,7 @@ describe('the links in the study notes: docs/DESIGN.md sections 22.3, 22.4, and 
     expect(linksOf(byId.get('10843')!.c)).toContainEqual(['ref', { b: 'john', c: 14, v: 13, c2: 14, v2: 14 }, 'John 14:13', ['sup', '–'], '14'])
   })
 
-  it('section 22.4: 37,132 links with all verses, and 1,971 with "first": true, 1,614 of whole chapters and 357 in two chapters', () => {
+  it('37,132 links with all verses, and 1,971 with "first": true, 1,614 of whole chapters and 357 in two chapters', () => {
     const last = (r: StudyRef) => (c: number) => lastVerseOf(bereanOf(r.b), c)
     const first = refs.filter(({ link: [, r] }) => r.first)
     expect(refs.length - first.length).toBe(37132)
@@ -297,7 +296,7 @@ describe('the links in the study notes: docs/DESIGN.md sections 22.3, 22.4, and 
     expect(refs.filter(({ link: [, r] }) => firstVerseOnly(r, last(r)) !== (r.first === true))).toEqual([])
   })
 
-  it('section 22.4: examples of each rule', () => {
+  it('examples of each rule of the text of the pop-up', () => {
     const genesis = (c: number) => lastVerseOf(bereanOf('genesis'), c)
     // "7:23" in the note on Romans 8:2: all verses.
     expect(firstVerseOnly({ c: 7, v: 23 }, (c) => lastVerseOf(bereanOf('romans'), c))).toBe(false)
@@ -319,7 +318,7 @@ describe('the links in the study notes: docs/DESIGN.md sections 22.3, 22.4, and 
   })
 })
 
-describe('the words of the pop-ups of the links: docs/DESIGN.md sections 22.7 and 22.8', () => {
+describe('the words of the pop-ups of the links', () => {
   it('the title of a passage: "Hebrews 10:6", "Romans 8:5-9", "Romans 5–7", "Romans 5", and "Genesis 1:3-2:3"', () => {
     expect(refTitle('Hebrews', { b: 'hebrews', c: 10, v: 6 }, false)).toBe('Hebrews 10:6')
     expect(refTitle('Romans', { b: 'romans', c: 8, v: 5, c2: 8, v2: 9 }, false)).toBe('Romans 8:5-9')

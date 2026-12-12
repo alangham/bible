@@ -1,4 +1,4 @@
-// The translation setting. docs/DESIGN.md section 8.5, docs/TASKS.md Task 21 step 2.
+// The translation setting. docs/DESIGN.md.
 // The site keeps the selection in the storage of the browser. The first visit shows the Berean
 // Standard Bible. The translation is not in the address of a page.
 
@@ -7,9 +7,9 @@ import { useSyncExternalStore } from 'react'
 export type Translation = 'bsb' | 'kjv' | 'web'
 
 /**
- * The three translations of the site, in the order of the translation list. docs/DESIGN.md section 13.6.
+ * The three translations of the site, in the order of the translation list.
  * `line`: the line of the translation, in the translation list and on the Sources page. This is the one place in
- * the code that has the lines. docs/DESIGN.md section 14.2, docs/TASKS.md Task 33 step 3. The sources of the lines
+ * the code that has the lines. The sources of the lines
  * are in docs/DATA-SOURCES.md.
  */
 export const TRANSLATIONS: readonly { id: Translation; name: string; short: string; line: string }[] = [

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// Links on the reading page. docs/DESIGN.md section 7.7, docs/TASKS.md Task 14 step 13.
+// Links on the reading page.
 // The axe-core checks with the pop-up closed and open are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ interface End {
 }
 const hebrews = JSON.parse(readFileSync(new URL('../public/data/links/hebrews.json', import.meta.url), 'utf8')) as { links: { id: string; type: string; a: End; b: End }[] }
 
-/** The text of one verse in the bundled Berean Standard Bible: its strings and its marked words (Task 26). */
+/** The text of one verse in the bundled Berean Standard Bible: its strings and its marked words. */
 function verseText(book: string, c: number, v: number): string {
   const text = JSON.parse(readFileSync(new URL(`../public/data/text/${book}.json`, import.meta.url), 'utf8')) as {
     chapters: { blocks: { k: string; c?: (string | { v?: number; j?: string })[] }[] }[]
@@ -176,7 +176,7 @@ test.describe('links on the reading page', () => {
     await expect(page).toHaveURL(/#\/book\/hebrews\/9\/20$/)
     await expect(chapter(page, 'hebrews', 9)).toHaveAttribute('data-loaded', 'true')
     await expect(chapter(page, 'hebrews', 9).locator('.vn[data-verse="20"]')).toBeInViewport()
-    // "Back" removed the last stop. The trail has one stop, and no "Back". docs/TASKS.md Task 23.
+    // "Back" removed the last stop. The trail has one stop, and no "Back".
     await expect(stops).toHaveText(['Hebrews 9:20'])
     await expect(stops.nth(0)).toHaveAttribute('aria-current', 'location')
     await expect(trail.getByRole('link', { name: /^Back/ })).toHaveCount(0)
@@ -196,8 +196,7 @@ test.describe('links on the reading page', () => {
 
   test('with the echo links off, no echo link control is visible, and the setting stays after a reload', async ({ page }) => {
     for (const viewport of [NARROW, WIDE]) {
-      // The echo links switch is in the menu panel: in the narrow layout from Task 22, and in the wide layout from
-      // Task 65. docs/DESIGN.md sections 9.6 and 28.5.
+      // The echo links switch is in the menu panel, in the narrow layout and in the wide layout.
       const openMenu = async () => {
         await page.getByRole('button', { name: 'Menu', exact: true }).click()
       }
@@ -240,7 +239,7 @@ test.describe('links on the reading page', () => {
     await expect(popup.locator('.pop-first')).toHaveCount(0)
     await expect(popup.locator('.pop-kind')).toHaveText(/^Echo link from Hebrews 9:\d+(-\d+)?$/)
     await expect(popup.getByRole('link', { name: 'Go there' })).toHaveAttribute('href', '#/book/exodus/40/1')
-    // With the echo links off, the line stays, and its references are plain text. From Task 65, the echo links switch
+    // With the echo links off, the line stays, and its references are plain text. The echo links switch
     // is in the menu panel in the wide layout also.
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
@@ -289,7 +288,7 @@ test.describe('links on the reading page', () => {
   })
 })
 
-// The trail. docs/DESIGN.md section 7.7, item "Trail", docs/TASKS.md Task 23 step 9. The last stop is the
+// The trail. The last stop is the
 // current stop. A selected stop, and "Back", remove the stops after the stop that opens. The wall clears
 // the trail. The Back control of the browser, a reload, and a page of the Reference section do not change it.
 const TRAIL_KEY = 'bible-trail'
@@ -406,7 +405,7 @@ for (const [name, viewport] of [
 
     test('the Timeline page does not change the trail', async ({ page }) => {
       await twoStops(page, viewport)
-      // From Task 65, the menu panel has the link in the two layouts. docs/DESIGN.md section 28.5.
+      // The menu panel has the link in the two layouts.
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       await page.locator('#menu-panel').getByRole('link', { name: 'Timeline' }).click()
       await expect(page.locator('header.ref-bar')).toBeVisible()

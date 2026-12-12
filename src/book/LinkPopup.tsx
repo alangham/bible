@@ -1,12 +1,12 @@
-// The pop-up of one link. docs/DESIGN.md sections 4.5 and 7.7. It shows the band of the linked group,
+// The pop-up of one link. It shows the band of the linked group,
 // the reference in capitals, the type of link and the passage that it comes from, the text of the
 // linked passage, the reason line of a quotation link, the source, and "Go there" and "Stay here".
 // In the wide layout it opens near the control. In the narrow layout it opens from the bottom.
-// The text of the linked passage is in the selected translation. docs/DESIGN.md section 8.4.
+// The text of the linked passage is in the selected translation.
 //
-// Task 55 splits the file in two parts with no change to the pop-up of a link: PopupFrame has the place, the focus,
-// the keys, the band, the title, and the actions, and LinkPopup puts the lines of a link into it. The pop-ups of the
-// links in the study notes, docs/DESIGN.md sections 22.7 and 22.8, use the same frame: src/book/StudyPopup.tsx.
+// The file has two parts: PopupFrame has the place, the focus, the keys, the band, the title, and the actions, and
+// LinkPopup puts the lines of a link into it. The pop-ups of the links in the study notes use the same frame:
+// src/book/StudyPopup.tsx.
 
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
@@ -74,8 +74,8 @@ export function LinkedText({ books, passage, name }: { books: Book[]; passage: P
       {verses.map((v) => (
         <span key={`${v.c}:${v.v}`} className={v.omitted ? 'pop-omitted' : undefined}>
           <sup className="pop-vn">{v.v}</sup>
-          {/* The added words of the King James Version, in italics. docs/DESIGN.md section 8.2. The words of a
-              words-of-Jesus mark have the class of red letters. docs/DESIGN.md section 11.4. */}
+          {/* The added words of the King James Version, in italics. The words of a
+              words-of-Jesus mark have the class of red letters. */}
           {v.parts.map((part, i) =>
             part.a ? (
               <i key={i} className={part.j ? 'added red-letters' : 'added'}>
@@ -119,7 +119,7 @@ export function LinkPopup({ books, end, reference, anchor, layout, onGo, onClose
       {reference?.firstVerse && <p className="pop-first">First verse</p>}
       <LinkedText books={books} passage={reference?.passage ?? end.there} name={reference?.shown ?? passageName(books, end.there)} />
       {end.link.reason && <p className="pop-reason">{end.link.reason}</p>}
-      {/* The reason line quotes the Berean Standard Bible. docs/DESIGN.md section 8.4. */}
+      {/* The reason line quotes the Berean Standard Bible. */}
       {quotation && translation !== 'bsb' && <p className="pop-quoted-from">The quoted words are from the Berean Standard Bible.</p>}
       <p className="pop-source">{SOURCE_LINE[end.link.source]}</p>
     </PopupFrame>
@@ -145,7 +145,7 @@ interface PopupFrameProps {
 
 /**
  * The frame of a pop-up: the place, the focus, the keys, the shade, the band, the title, and the actions "Go there"
- * and "Stay here". docs/DESIGN.md section 7.7.
+ * and "Stay here".
  */
 export function PopupFrame({ books, book, title, goHref, onGo, anchor, layout, onClose, children }: PopupFrameProps) {
   const box = useRef<HTMLDivElement>(null)
@@ -154,7 +154,7 @@ export function PopupFrame({ books, book, title, goHref, onGo, anchor, layout, o
   const there = books.find((b) => b.id === book)
 
   // Wide layout: below the control when all of the content fits there. If it does not fit below, and the
-  // space above is larger, above the control. docs/DESIGN.md section 7.7, Task 21b. It follows the control.
+  // space above is larger, above the control. It follows the control.
   useLayoutEffect(() => {
     if (layout !== 'wide') return
     const place = () => {

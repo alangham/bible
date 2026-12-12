@@ -1,9 +1,8 @@
 // The place of a pop-up of the wide layout: the menu panel, and the translation list of the reading page.
-// docs/DESIGN.md sections 9.5 and 28.3 rule 4, docs/TASKS.md Task 65.
 
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
 
-/** The width of a pop-up of the wide layout, in px. docs/DESIGN.md sections 9.5 and 28.3 rule 4. */
+/** The width of a pop-up of the wide layout, in px. */
 const POPUP_PX = 340
 /** The smallest distance of a pop-up from each side of the window, in px. */
 const POPUP_SIDE_PX = 12

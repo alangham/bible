@@ -1,18 +1,17 @@
-// One chapter on the reading page: its heading, its links, and its text. docs/DESIGN.md sections 7.5
-// and 7.7, docs/TASKS.md Task 13 steps 5, 6, 7, and 9, and Task 14.
+// One chapter on the reading page: its heading, its links, and its text.
 // - The first chapter on the page, and the first chapter of each new book, have the full heading:
 //   the band of the group, the book name in capitals, and the chapter number, with "About this book".
 // - A later chapter of the same book has a smaller heading with no band.
 // - The read-with list is one line below the heading.
 // - From 1180 px wide, the links at verses are labels in the right margin, on the line of the verse.
-// - From Task 47, a chapter with a Biblica note has the control "About this chapter": on the line of
-//   "About this book" in the full heading, and alone on its line in a later chapter. docs/DESIGN.md section 19.6.
-// - From Task 48, the 132 psalms with no Biblica note have the control also, with one Aquifer note. Section 20.5.
-// - From Task 49, with the switch "Study notes" on, each group of blocks with a note has a notes control after its
-//   last block. The page gets the study file of the book only with the switch on. Sections 20.7 and 20.8.
-// - From Task 69, the pure function chapterParts of src/reading/chapterParts.ts gives what the chapter shows from its
+// - A chapter with a Biblica note has the control "About this chapter": on the line of
+//   "About this book" in the full heading, and alone on its line in a later chapter.
+// - The 132 psalms with no Biblica note have the control also, with one Aquifer note.
+// - With the switch "Study notes" on, each group of blocks with a note has a notes control after its
+//   last block. The page gets the study file of the book only with the switch on.
+// - The pure function chapterParts of src/reading/chapterParts.ts gives what the chapter shows from its
 //   five files. This component loads the files and draws the result.
-// - From Task 70, the callback onChapterChanged tells the kept place of src/reading/keptPlace.ts that the chapter
+// - The callback onChapterChanged tells the kept place of src/reading/keptPlace.ts that the chapter
 //   changed its height.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
@@ -72,7 +71,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   const [links, setLinks] = useState<FileState<BookLinks>>(LOADING)
   /** The Biblica notes of the book. */
   const [bookNotes, setBookNotes] = useState<FileState<BookNotes>>(LOADING)
-  /** The 132 psalms of section 20.5, for the book Psalms only. */
+  /** The 132 psalms with no Biblica note, for the book Psalms only. */
   const [aboutPsalms, setAboutPsalms] = useState<FileState<AboutPsalm[]>>(LOADING)
   const isPsalms = book.id === 'psalms'
   /** The switch "Study notes", and the study file of the book. */
@@ -116,7 +115,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
       (notes) => live && setBookNotes({ state: 'loaded', value: notes }),
       () => live && setBookNotes(FAILED),
     )
-    // The book Psalms gets the Aquifer notes of section 20.5 with its Biblica notes file.
+    // The book Psalms gets the Aquifer notes of its 132 psalms with no Biblica note, with its Biblica notes file.
     if (book.id === 'psalms')
       loadAboutPsalms().then(
         (psalms) => live && setAboutPsalms({ state: 'loaded', value: psalms }),
@@ -127,7 +126,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
     }
   }, [book.id])
 
-  // The study file of the book, only with the switch on: section 20.7. The file loads one time for each book. With
+  // The study file of the book, only with the switch on. The file loads one time for each book. With
   // the switch on, the chapter is loaded only after its study file loads or does not load.
   useEffect(() => {
     if (!studyOn) return
@@ -154,7 +153,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   })
 
   // The chapter is loaded when its text, its links, and its notes are on the page: the read-with line, the
-  // marks, and the control "About this chapter" change the height of the chapter. docs/DESIGN.md section 19.6.
+  // marks, and the control "About this chapter" change the height of the chapter.
   useEffect(() => {
     if (loaded) onLoaded(key)
   }, [loaded, key, onLoaded])
@@ -167,13 +166,13 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
     if (first) arriveBookName(book.id, nameRef.current)
   }, [first, book.id])
 
-  // The notes controls of the chapter, after the last block of each group of blocks with a note. Section 20.8.
+  // The notes controls of the chapter, after the last block of each group of blocks with a note.
   const afterBlock = useCallback(
     (i: number) =>
       studyAfter?.get(i)?.map(({ group, notes }) => <StudyBlock key={`${group.v[0]}-${group.v[1]}`} bookId={book.id} bookName={book.name} chapter={n} group={group} notes={notes} />),
     [studyAfter, book.id, book.name, n],
   )
-  // The controls changed the height of the chapter: the page keeps the verse at the top in its place. Section 20.7.
+  // The controls changed the height of the chapter: the page keeps the verse at the top in its place.
   useLayoutEffect(() => {
     if (chapter) onChapterChanged()
   }, [studyAfter, chapter, onChapterChanged])
@@ -243,7 +242,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
         <div className="rd-meta" data-full={full}>
           {full && <AboutBook bookId={book.id} intro={intro} chapter={hasNotes ? aboutChapter : undefined} />}
           {!full && hasNotes && (
-            // A later chapter of the book: the control alone on its line, below the heading. docs/DESIGN.md section 19.6.
+            // A later chapter of the book: the control alone on its line, below the heading.
             <div className="rd-about">
               <div className="rd-about-line">{aboutChapter.control}</div>
               {aboutChapter.panel}

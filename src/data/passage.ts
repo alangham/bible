@@ -22,7 +22,7 @@ export function passageName(books: Book[], p: { book: string; c: number; v?: num
 
 /**
  * A part of the words of a verse: plain words, or the added words of the King James Version (`a`). `j`: the
- * words are in a words-of-Jesus mark, and show as red letters. docs/DESIGN.md section 11.
+ * words are in a words-of-Jesus mark, and show as red letters.
  */
 export interface VersePart {
   t: string
@@ -35,7 +35,7 @@ export interface PassageVerse {
   v: number
   /** The words of the verse, as plain text. */
   text: string
-  /** The same words in parts, so that a page can show the added words in italics. docs/DESIGN.md section 8.2. */
+  /** The same words in parts, so that a page can show the added words in italics. */
   parts: VersePart[]
   /** A verse that is not in the main text: `text` is its note, in the words of the publisher. */
   omitted?: boolean
@@ -43,7 +43,7 @@ export interface PassageVerse {
 
 /**
  * One space between words, and no space at the start or the end of the verse. Empty parts go. A no-break space
- * U+00A0 is a character of the text and stays: the World English Bible data has three, docs/TASKS.md Task 31.
+ * U+00A0 is a character of the text and stays: the World English Bible data has three.
  */
 function tidy(parts: VersePart[]): VersePart[] {
   const out = parts.map((x) => ({ ...x, t: x.t.replace(/[ \t\r\n]+/g, ' ') }))
@@ -81,7 +81,7 @@ export function passageVerses(text: BookText, p: PassageRange): PassageVerse[] {
         } else if (typeof item === 'string' && verse) push({ t: item })
         // The added words of the King James Version are words of their verse.
         else if (isAdded(item) && verse) push(item.j === 1 ? { t: item.a, a: true, j: true } : { t: item.a, a: true })
-        // The words of a words-of-Jesus mark are words of their verse. docs/DESIGN.md section 11.
+        // The words of a words-of-Jesus mark are words of their verse.
         else if (isMarked(item) && verse) push({ t: item.j, j: true })
       }
     }
@@ -97,7 +97,7 @@ export function passageVerses(text: BookText, p: PassageRange): PassageVerse[] {
 
 /**
  * The last verse of a chapter in a text: the largest verse number, also of a verse that is not in the main text.
- * docs/DESIGN.md section 22.4 uses it with the Berean text for the rule of whole chapters. Undefined for no chapter.
+ * The first-verse rule of the passage links uses it with the Berean text for whole chapters. Undefined for no chapter.
  */
 export function lastVerseOf(text: BookText, c: number): number | undefined {
   const ch = text.chapters[c - 1]

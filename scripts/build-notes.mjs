@@ -1,20 +1,20 @@
 // Builds the Biblica notes of "About this chapter": public/data/notes/<book id>.json.
-// docs/TASKS.md Task 47 steps 5 and 6, docs/DESIGN.md sections 19.4 and 19.5.
+// docs/DESIGN.md: the data of the Biblica Study Notes, and which Biblica notes a chapter shows.
 //
 // Usage: node scripts/build-notes.mjs
 //
 // The script reads the source files in sources/biblica/json/, with no change: 01.content.json is Genesis, and
-// 66.content.json is Revelation. It checks each fact of the list "Facts about the 66 files" of section 19.4, and it
+// 66.content.json is Revelation. It checks each fact of the list "Facts about the 66 files" of docs/DESIGN.md, and it
 // stops with an error when one does not fit. It does not guess.
 //
-// The text of a paragraph is the characters between <p> and </p>, with the three changes of the format of
-// section 19.4 and no other change:
+// The text of a paragraph is the characters between <p> and </p>, with the three changes of the format in
+// docs/DESIGN.md and no other change:
 //   1. Each <data ...>, </data>, <span>, and </span> tag is removed. The words between the tags stay.
 //   2. &apos; becomes the character '.
 //   3. &shy; becomes the character U+00AD, the soft hyphen.
 // No paragraph is trimmed, joined, or cut.
 //
-// The script prints the numbers of sections 19.4 and 19.5 and the SHA-256 of section 19.4. Two runs give the
+// The script prints the facts and the numbers of docs/DESIGN.md, and the SHA-256 of the words. Two runs give the
 // same bytes.
 
 import { createHash } from 'node:crypto'
@@ -30,7 +30,7 @@ function fail(message) {
   throw new Error(`build-notes: ${message}`)
 }
 
-/** The range label of section 19.7: the name of the book, a space, and the range, with an en dash. src/data/notes.ts has the same rule. */
+/** The range label: the name of the book, a space, and the range, with an en dash. src/data/notes.ts has the same rule. */
 function rangeLabel(name, from, to) {
   return from[0] === to[0] ? `${name} ${from[0]}:${from[1]}–${to[1]}` : `${name} ${from[0]}:${from[1]}–${to[0]}:${to[1]}`
 }
@@ -55,7 +55,7 @@ function paragraphs(content, where, counts) {
     if (text.includes('<p') || text.includes('</p')) fail(`${where} paragraph ${i + 1}: text between the <p> elements, or a <p> in a <p>`)
     for (const tag of text.match(TAG) ?? []) {
       if (!REMOVED_TAG.test(tag)) fail(`${where} paragraph ${i + 1}: the tag ${tag} is not <p>, <data>, or <span>`)
-      // Section 19.4 counts each <span> and </span> tag: 4 tags, in 2 notes.
+      // The facts count each <span> and </span> tag: 4 tags, in 2 notes.
       if (tag === '<span>' || tag === '</span>') counts.span++
       if (tag.startsWith('<data')) counts.data++
     }
@@ -108,7 +108,7 @@ for (const [i, file] of files.entries()) {
   result.push({ book: book.id, notes })
 }
 
-// ---- the facts of section 19.4 ----
+// ---- the facts about the 66 files ----
 
 const FACTS = { notes: 751, paragraphs: 3228, words: 131406, span: 4, spanNotes: 2 }
 for (const [k, v] of Object.entries(FACTS)) if (counts[k] !== v) fail(`the number of ${k} is ${counts[k]}, and section 19.4 says ${v}`)
@@ -127,7 +127,7 @@ for (const r of result) {
   bytes += statSync(join(OUT, `${r.book}.json`)).size
 }
 
-// ---- the numbers of section 19.5 ----
+// ---- the numbers of the notes of each chapter ----
 
 const panels = []
 for (const [i, r] of result.entries()) {
@@ -165,7 +165,8 @@ console.log('the note', job ? rangeLabel('Job', job.from, job.to) : 'none', 'sho
 console.log('notes with a range of 9 chapters or more', allNotes.filter((n) => n.to[0] - n.from[0] + 1 >= 9).length)
 console.log('longest panels', longest, 'words:', withNote.filter((p) => p.words === longest).map((p) => `${p.book.name} ${p.chapter}`).join(', '))
 console.log('median panel', sortedWords[(sortedWords.length - 1) / 2] ?? `${sortedWords[sortedWords.length / 2 - 1]} and ${sortedWords[sortedWords.length / 2]}`, 'words')
-// The numbers of section 19.5. A difference stops the script after the print, so that the report can give it.
+// The numbers of the notes of each chapter, from docs/DESIGN.md. A difference stops the script after the print, so
+// that the report can give it.
 const median = sortedWords[(sortedWords.length - 1) / 2]
 const FACTS_19_5 = [
   ['chapters', panels.length, 1189],

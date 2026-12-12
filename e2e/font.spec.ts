@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// The font Inrond in place of Inter: docs/DESIGN.md section 16, docs/TASKS.md Task 41 step 19.
+// The font Inrond in place of Inter.
 
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
@@ -20,7 +20,7 @@ const PAGES = [
   { name: 'the map page of Acts', hash: '#/book/acts/map', ready: '.map-svg[data-ready="true"]', bookName: '.map-name', bar: '.map-bar' },
 ]
 
-/** The records of the map before Task 41, step 3: the places of the dots and the texts of the names, in document order. */
+/** The records of the map before the change to Inrond: the places of the dots and the texts of the names, in document order. */
 const MAP_BEFORE = JSON.parse(readFileSync(new URL('../docs/screenshots/task-41/map-before.json', import.meta.url), 'utf8')) as Record<
   string,
   { dots: string[]; names: string[] }
@@ -106,7 +106,7 @@ test.describe('the font Inrond', () => {
           expect(stopped).toBeGreaterThan(0)
           // The width that the code measured with NAME_FONT of src/reference/TimelinePage.tsx is in the page: the rect `.tl-hit`
           // is 8 px wider than the name. The width that the page shows is the advance width of the text. getBBox() also has the
-          // ink of a letter that reaches past its advance width. docs/DESIGN.md section 16.10.
+          // ink of a letter that reaches past its advance width.
           const sizes = await page.locator('.tl-link').evaluateAll((links) =>
             links.map((a) => {
               const name = a.querySelector('.tl-name') as SVGTextElement
@@ -143,7 +143,7 @@ test.describe('the font Inrond', () => {
       })
 
       for (const id of ['acts', 'joshua', 'matthew']) {
-        test(`the map of ${id}: the dots and the names of the first view are the same as before Task 41`, async ({ page }) => {
+        test(`the map of ${id}: the dots and the names of the first view are the same as before the change to Inrond`, async ({ page }) => {
           await open(page, `#/book/${id}/map`, '.map-svg[data-ready="true"]')
           const record = await page.locator('.map-svg').evaluate((s) => ({
             dots: [...s.querySelectorAll('.map-dots > *')].map((e) => e.getAttribute('data-place')),

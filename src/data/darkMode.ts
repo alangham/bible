@@ -1,9 +1,9 @@
-// The dark mode switch. docs/DESIGN.md sections 18.3 and 29, docs/TASKS.md Task 45 steps 5 to 8, Task 46, and Task 67.
+// The dark mode switch. docs/DESIGN.md.
 // The browser keeps the selection in its storage, in the form of the red letters switch in src/data/redLetters.ts.
 // One selection applies to each page of the site. The row "Dark mode" is DarkModeRow in src/TopBarMenu.tsx: it is in the
 // menu panel of the wall, of the reading page, and of the pages of the Reference section.
 //
-// The rule of Task 46, with the key bible-dark-mode:
+// The rule, with the key bible-dark-mode:
 // - No value: the mode of the device, the media feature prefers-color-scheme. A change of the device changes the page.
 // - The value "on": dark. Any other value, such as "off": light. With a value, a change of the device changes nothing.
 // The site stores a value only when the reader uses the switch.
@@ -26,7 +26,7 @@ let selected: string | null = null
 let darkOn = modeOf(readStored(), deviceIsDark())
 const listeners = new Set<() => void>()
 
-/** The rule of the table of Task 46: with no value, the device; with a value, dark only for "on". */
+/** The rule: with no value, the device; with a value, dark only for "on". */
 export function modeOf(stored: string | null, deviceDark: boolean): boolean {
   return stored === null ? deviceDark : stored === 'on'
 }

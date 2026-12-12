@@ -1,4 +1,4 @@
-// The size of the heading of a chapter on the reading page. docs/DESIGN.md section 7.5.
+// The size of the heading of a chapter on the reading page.
 
 /**
  * The width of the heading in em of its font size: the name in capitals, the gap, and the number.

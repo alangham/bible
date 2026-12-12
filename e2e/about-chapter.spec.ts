@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // "About this chapter": the control, the panel with the Biblica notes, and the note credit.
-// docs/DESIGN.md section 19, docs/TASKS.md Task 47 step 10. The tests run at 1440 by 900 px and at 390 by 844 px.
+// The tests run at 1440 by 900 px and at 390 by 844 px.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -14,7 +14,7 @@ const VIEWPORTS = [
 /** The WCAG rules that axe-core checks, as in a11y.spec.ts. */
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
-/** The note credit of section 19.8, and its two addresses. */
+/** The note credit, and its two addresses. */
 const CREDIT = 'From the Biblica Study Notes, © 2023 Biblica Inc., licensed under CC BY-SA 4.0. The words have no changes.'
 const SOURCE = 'https://github.com/BibleAquifer/BiblicaStudyNotes'
 const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
@@ -142,7 +142,7 @@ for (const vp of VIEWPORTS) {
       const ids = await page.locator('main section h2').evaluateAll((els) => els.map((e) => e.id))
       expect(ids[ids.indexOf('sources-notes') - 1]).toBe('sources-introductions')
       const section = page.locator('section[aria-labelledby="sources-notes"]')
-      // The first two paragraphs. From Task 48, the section has three more paragraphs: e2e/about-psalms.spec.ts tests them.
+      // The first two paragraphs. The section has three more paragraphs: e2e/about-psalms.spec.ts tests them.
       const first = section.locator('p').nth(0)
       const second = section.locator('p').nth(1)
       await expect(first).toHaveText(

@@ -1,4 +1,4 @@
-// Task 18 steps 2, 3, and 4: the size of each control, the keyboard, and reduced motion.
+// Measures the size of each control, the keyboard, and reduced motion.
 // Usage: npm run build, then npx vite preview --port 4174, then
 // node scripts/measure-pages.mjs http://localhost:4174/bible/ > out.json
 // Results of 2026-11-15: docs/reviews/task-18-measurements.md.

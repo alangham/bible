@@ -1,8 +1,8 @@
-// Checks each link in public/data/links/. docs/TASKS.md Task 7 step 8.
+// Checks each link in public/data/links/.
 // For each link: the two ends exist, no link to itself, no duplicate, the type is set, the source is one of
-// the three approved sources (docs/DESIGN.md section 4.5), a quotation link has a reason line and an echo
+// the three approved sources (docs/DESIGN.md), a quotation link has a reason line and an echo
 // link has none, and the link is in the file of the book at each end.
-// Task 7b, the fit rule: a link of the Bible Quotation Database is a quotation link only if its fit is "quote".
+// The fit rule: a link of the Bible Quotation Database is a quotation link only if its fit is "quote".
 // A link with the fit "close" or "weak" is an echo link. No echo link overlaps a quotation link at its two ends.
 // Usage: node scripts/check-links.mjs    Exit code 1 if a check fails. Prints a JSON summary.
 

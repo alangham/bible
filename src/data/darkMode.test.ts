@@ -1,7 +1,7 @@
-// The dark mode. docs/TASKS.md Task 45 steps 4 and 5, and Task 46 step 5. docs/DESIGN.md sections 18.3, 18.5, and 18.11.
-// The values: the dark values in the code are those of the table of section 18.11, each text color has its contrast,
-// and the light values are those of commit b889e82, Task 44. The switch: the key bible-dark-mode in the storage, and
-// the device, by the table of Task 46, in src/data/darkMode.ts and in the script of index.html.
+// The dark mode. docs/DESIGN.md.
+// The values: the dark values in the code are those of the table of docs/DESIGN.md, each text color has its contrast,
+// and the light values are those of commit b889e82. The switch: the key bible-dark-mode in the storage, and
+// the device, by the table below, in src/data/darkMode.ts and in the script of index.html.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -25,35 +25,35 @@ const dark = block(":root[data-mode='dark'] {")
 const lightOf = new Map(light)
 const darkOf = new Map(dark)
 /**
- * The names that came after the 45 names of Task 44, with the section of docs/DESIGN.md that gives their values. The
- * hashes below keep the 45 names of Task 44 and leave these out, so a change of an old value still fails a test.
+ * The names that came after the 45 names of commit b889e82, with the section of docs/DESIGN.md that gives their values.
+ * The hashes below keep the 45 names of commit b889e82 and leave these out, so a change of an old value still fails a test.
  */
 const LATER: Record<string, string> = { '--parallel-line': 'section 25.4, Task 62' }
 const of44 = dark.filter(([n]) => !(n in LATER))
 const sha256 = (lines: string[]) => createHash('sha256').update(lines.map((l) => `${l}\n`).join('')).digest('hex')
 
 describe('the dark values', () => {
-  it('give each of the 46 color names of the light mode a dark value, and add no name: the 45 of Task 44 and --parallel-line', () => {
+  it('give each of the 46 color names of the light mode a dark value, and add no name: the 45 of commit b889e82 and --parallel-line', () => {
     expect(dark).toHaveLength(46)
     expect(of44).toHaveLength(45)
     // --band-radius is the one name of the first :root block that is not a color.
     expect(dark.map(([n]) => n).sort()).toEqual(light.map(([n]) => n).filter((n) => n !== '--band-radius').sort())
   })
 
-  it('are those of the table of docs/DESIGN.md section 18.11: the SHA-256 of the 55 lines', () => {
+  it('are those of the table of docs/DESIGN.md: the SHA-256 of the 55 lines', () => {
     const lines = [...of44.map(([n, v]) => `${n}=${v}`), ...GROUPS.map((g) => `${groupProperty(g)}=${DARK_GROUP_COLORS[g.name]}`)]
     expect(lines).toHaveLength(55)
     expect(sha256(lines)).toBe('3ae78db0ebd1487092306268eeffbaf7b338fd6de9c07d82b2fcfaefc9069121')
   })
 
   it('leave the light values of the 45 names and of the ten groups as in commit b889e82', () => {
-    // The 55 lines "name=light value", in the order of section 18.11. The hash is that of src/index.css and
+    // The 55 lines "name=light value", in the order of the tables of docs/DESIGN.md. The hash is that of src/index.css and
     // src/data/books.ts of commit b889e82.
     const lines = [...of44.map(([n]) => `${n}=${lightOf.get(n)}`), ...GROUPS.map((g) => `${groupProperty(g)}=${g.color}`)]
     expect(sha256(lines)).toBe('cf072f1b2e12ef67b0cb073870ae74482598d18711648791f0c8210b174a9eae')
   })
 
-  it('give --parallel-line the values of section 25.4, and a contrast of 3 to 1 or more against the page of each mode', () => {
+  it('give --parallel-line the values of docs/DESIGN.md, and a contrast of 3 to 1 or more against the page of each mode', () => {
     expect(lightOf.get('--parallel-line')).toBe('#2F6FB0')
     expect(darkOf.get('--parallel-line')).toBe('#3F7FE6')
     // A line is not text: WCAG 1.4.11 asks for 3 to 1. The light page is #fff, written #FFFFFF for contrastRatio.
@@ -98,7 +98,7 @@ describe('the dark values', () => {
   it('give the line theme-color in index.html the page color of each mode, and a script before the module', () => {
     expect(html).toMatch(/<meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#1C1C1E" \/>/)
     const meta = html.match(/<meta name="theme-color" content="([^"]+)" data-light="([^"]+)" data-dark="([^"]+)" \/>/)!
-    // Task 46 step 5: data-light is the light value of --page, and data-dark is its dark value. The content at the
+    // data-light is the light value of --page, and data-dark is its dark value. The content at the
     // load is the light value. The light value is written #fff in src/index.css.
     expect(sameColor(meta[2], lightOf.get('--page')!)).toBe(true)
     expect(sameColor(meta[1], lightOf.get('--page')!)).toBe(true)
@@ -199,7 +199,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// The table of docs/TASKS.md Task 46: the stored value, the device, and the mode.
+// The table: the stored value, the device, and the mode.
 const table: [Record<string, string>, boolean, boolean][] = [
   [{}, false, false],
   [{}, true, true],

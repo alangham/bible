@@ -1,4 +1,4 @@
-// Links and read-with lists. docs/TASKS.md Task 7 steps 8 and 13.
+// Links and read-with lists.
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -22,7 +22,7 @@ describe('links', () => {
     expect(summary.links).toBeGreaterThan(0)
   })
 
-  it('give no link with the fit "close" or "weak" the strong mark or a reason line (Task 7b)', () => {
+  it('give no link with the fit "close" or "weak" the strong mark or a reason line', () => {
     const fits = JSON.parse(readFileSync(join(root, 'content/quotation-reasons.json'), 'utf8')) as Record<string, { fit: string }>
     const seen = new Map<string, BookLinks['links'][number]>()
     for (const book of books) {
@@ -46,7 +46,7 @@ describe('links', () => {
     expect(echo).toBeGreaterThan(0)
   })
 
-  it('give Hebrews 9 the quotation links to Exodus 24:8 and Isaiah 53:12, and no more (Task 7b)', () => {
+  it('give Hebrews 9 the quotation links to Exodus 24:8 and Isaiah 53:12, and no more', () => {
     const data = JSON.parse(readFileSync(join(root, 'public/data/links/hebrews.json'), 'utf8')) as BookLinks
     const quoted = data.links
       .filter((l) => l.type === 'quotation' && l.a.book === 'hebrews' && l.a.c === 9)
@@ -95,8 +95,7 @@ describe('read-with lists', () => {
   })
 })
 
-// The links whose passage starts at a verse that the data of a translation does not have. docs/TASKS.md Task 30
-// step 9, docs/DESIGN.md section 13.4. Task 31 uses this list.
+// The links whose passage starts at a verse that the data of a translation does not have. docs/DESIGN.md.
 describe('links and the verses of each translation', () => {
   /** "<book id> <c>:<v>" of each verse that a data folder has: an item { v: n } or { o: n }. */
   const versesOf = (folder: string) => {

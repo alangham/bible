@@ -1,5 +1,5 @@
 // "About this chapter": the control below the heading of a chapter, and the panel with the notes of the chapter and
-// a credit. docs/DESIGN.md sections 19.6, 19.7, 19.8, 20.5, and 20.6, docs/TASKS.md Task 47 step 7 and Task 48 step 7.
+// a credit.
 // A panel has the Biblica notes of the chapter and the note credit, or, for 132 psalms, one Aquifer note and the
 // Aquifer credit. A panel never has the two kinds of note. The words of each note come from public/data/notes/ or
 // public/data/study/ with no change. The panel is closed when the chapter loads, and the site does not store its
@@ -10,7 +10,7 @@ import { NOTE_CREDIT, rangeLabel, type BiblicaNote } from '../data/notes.ts'
 import { AQUIFER_CREDIT, type AquiferNote } from '../data/studyNotes.ts'
 import { StudyContent } from './StudyContent.tsx'
 
-/** The notes of a chapter: its Biblica notes, or the Aquifer note of a psalm of section 20.5. Null if a file did not load. */
+/** The notes of a chapter: its Biblica notes, or the Aquifer note of a psalm. Null if a file did not load. */
 export type ChapterNotes = { kind: 'biblica'; notes: BiblicaNote[] } | { kind: 'aquifer'; note: AquiferNote } | null
 
 interface AboutChapterProps {
@@ -75,7 +75,7 @@ interface Credit {
 }
 
 /**
- * The note credit of section 19.8, or the Aquifer credit of section 20.6, with no change to its words. Each link
+ * The note credit, or the Aquifer credit, with no change to its words. Each link
  * opens in a new tab. A function, not a component: this file exports the hook only.
  */
 function credit(c: Credit) {

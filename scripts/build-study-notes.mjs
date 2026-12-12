@@ -1,44 +1,46 @@
 // Builds the study notes of the site from the Aquifer Open Study Notes: public/data/study/.
-// docs/TASKS.md Task 48 steps 5 and 6, docs/DESIGN.md sections 20.3, 20.4, and 20.5.
+// docs/DESIGN.md: the Aquifer Open Study Notes, the psalms in "About this chapter", and the links in the Aquifer notes.
 //
 // Usage: node scripts/build-study-notes.mjs
 //
 // Node 22.18 or newer: the script imports the TypeScript file src/data/studyGroups.ts, and Node removes its types
-// from version 22.18. An older Node stops at the import with an error. The build of Task 49 used Node 22.20.0.
+// from version 22.18. An older Node stops at the import with an error. The build of the data used Node 22.20.0.
 //
 // The script reads the source files in sources/aquifer/json/, with no change: 01.content.json is Genesis, and
-// 66.content.json is Revelation. It checks each fact of section 20.3 and each number of section 20.5, and it stops
+// 66.content.json is Revelation. It checks each fact and each number of docs/DESIGN.md, and it stops
 // with an error when one does not fit. It does not guess.
 //
 // The script writes:
 //   public/data/study/<book id>.json: all the notes of the book, in the order of the source file, and the groups of
-//   blocks with a note: section 20.8, Task 49. The two rules of section 20.8 are in src/data/studyGroups.ts.
-//   public/data/study/about-psalms.json: the 132 psalms with no Biblica note, each with its note. Section 20.5.
+//   blocks with a note. The two rules of the groups of blocks are in src/data/studyGroups.ts.
+//   public/data/study/about-psalms.json: the 132 psalms with no Biblica note, each with its note.
 //
 // The form of a note in the files:
 //   { "id": "24356", "from": [3, 1], "to": [3, 8], "c": [...] }, and "title": true for a title note.
 //   "c" is the content, as a list of nodes. A node is a string of text, or an element: a list with the name of the
 //   element first and its nodes after it, for example ["p", "The ", ["em", "LORD"], " is ..."]. The names are only
-//   those of point 1 of section 20.3: p, ul, ol, li, em, strong, sup, br. An element has no attribute. So the page
+//   those of point 1 of the format: p, ul, ol, li, em, strong, sup, br. An element has no attribute. So the page
 //   makes each element itself, and it never puts a string of a file into the page as HTML.
 //
-// The format of the content, section 20.3, with no other change:
+// The format of the content, with no other change:
 //   1. The page keeps p, ul, ol, li, em, strong, sup, and br, with no attribute.
 //   2. Each data, span, and a tag is removed. The words between the tags stay.
 //   3. An element with no text is removed. A br has no text by its nature, and it stays.
 //   4. &apos; becomes ', &quot; becomes ", and &nbsp; becomes U+00A0.
 // Two strings next to each other in an element become one string. This changes no character of the text.
 //
-// The links of section 22, Task 55. A data tag of the source is removed by point 2, with two exceptions:
-//   ["ref", {"b": "romans", "c": 7, "v": 23}, "7:23"]: a passage link, from a bible-ref tag, by rule 1 of section
-//   22.3. A passage of more than one verse has "c2" and "v2" also. A link of rule 2 of section 22.4 has "first": true.
+// The links in the Aquifer notes. A data tag of the source is removed by point 2, with two exceptions:
+//   ["ref", {"b": "romans", "c": 7, "v": 23}, "7:23"]: a passage link, from a bible-ref tag, by rule 1 of "which
+//   reference is a link". A passage of more than one verse has "c2" and "v2" also. A link of the first-verse rule has
+//   "first": true.
 //   ["note", {"b": "romans", "id": "25719", "c": 6, "v": 19}, "study note on 6:19"]: a note link, from a resource-ref
-//   tag, by rule 3 of section 22.3. "b" is the book of the note, and "id" is its number. "c" and "v" are the chapter
-//   and the verse of the start of the range of the note on the site, for the href of the link: section 22.11.
+//   tag, by rule 3 of "which reference is a link". "b" is the book of the note, and "id" is its number. "c" and "v"
+//   are the chapter and the verse of the start of the range of the note on the site, for the href of the link.
 // The nodes after the object are the words between the tags, with no change. Each other bible-ref tag and resource-ref
-// tag is removed, and its words stay plain text: rules 2 and 4 of section 22.3. No other element has an object.
+// tag is removed, and its words stay plain text: rules 2 and 4 of "which reference is a link". No other element has
+// an object.
 //
-// The script prints the numbers of sections 20.3 and 20.5 and the two SHA-256. Two runs give the same bytes.
+// The script prints the numbers of docs/DESIGN.md and the two SHA-256. Two runs give the same bytes.
 
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -113,7 +115,7 @@ function convert(nodes, where, counts) {
       counts.emptyH3++
       continue
     }
-    // An empty p of section 20.3 has no content. Two more p elements have only a br: point 3 removes them also.
+    // An empty p of the source has no content. Two more p elements have only a br: point 3 removes them also.
     if (n.name === 'p' && n.children.length === 0) counts.emptyP++
     if (n.name === 'p' && n.children.length && rawText(n.children) === '') counts.brOnlyP = (counts.brOnlyP ?? 0) + 1
     const children = convert(n.children, where, counts)
@@ -145,7 +147,7 @@ function convert(nodes, where, counts) {
   return out
 }
 
-/** The nodes of an element after its name: after the object also, for a link of section 22.5. */
+/** The nodes of an element after its name: after the object also, for a link. */
 const childrenOf = (n) => n.slice(n[1] !== null && typeof n[1] === 'object' && !Array.isArray(n[1]) ? 2 : 1)
 
 /** The text of the nodes of the site: each string, with no tag. The object of a link has no text. */
@@ -153,10 +155,10 @@ function textOf(nodes) {
   return nodes.map((n) => (typeof n === 'string' ? n : textOf(childrenOf(n)))).join('')
 }
 
-/** The words of a content, when a tag counts as a space: section 20.5. */
+/** The words of a content, when a tag counts as a space. */
 const words = (content) => decode(content.replace(/<[^>]*>/g, ' ')).split(/\s+/).filter(Boolean).length
 
-// ---- section 22: the two tags of the source that become links ----
+// ---- the two tags of the source that become links ----
 
 /** The attributes of a tag, from the text after its name. */
 function attributesOf(text, where) {
@@ -196,7 +198,7 @@ const isVerse = (book, c, v) => versesOfBook(book.id).get(c)?.set.has(v) === tru
 /** The book of each note of the source, by its number. Filled from the 66 files before the convert. */
 const bookOfNote = new Map()
 
-/** The numbers of section 22. Each tag of the source counts one time. */
+/** The numbers of the links. Each tag of the source counts one time. */
 const links = {
   passage: 0,
   allVerses: 0,
@@ -213,7 +215,7 @@ const links = {
 
 const REF = /^(\d{2})(\d{3})(\d{3})$/
 
-/** The link of a data tag, or null when its words stay plain text. Rules 1 to 4 of section 22.3, rules 1 and 2 of 22.4. */
+/** The link of a data tag, or null when its words stay plain text. The rules "which reference is a link" and "which text the pop-up shows". */
 function linkOf(n, where) {
   const a = attributesOf(n.attributes, where)
   if (a.class === 'bible-ref') {
@@ -243,7 +245,7 @@ function linkOf(n, where) {
     links.passage++
     const object = { b: book.id, c, v }
     if (c2 !== c || v2 !== v) Object.assign(object, { c2, v2 })
-    // Rule 2 of section 22.4: one whole chapter or more, or two ends in two chapters. A whole chapter starts at verse 1
+    // The first-verse rule: one whole chapter or more, or two ends in two chapters. A whole chapter starts at verse 1
     // and ends at the last verse of the chapter in the Berean data.
     const whole = v === 1 && v2 === versesOfBook(book.id).get(c2).last
     if (whole) links.wholeChapters++
@@ -271,7 +273,7 @@ function linkOf(n, where) {
   fail(`${where}: a data tag of the class ${a.class}`)
 }
 
-/** Stops on an object that is not the object of a link of section 22.5, or that has a different key. */
+/** Stops on an object that is not the object of a link, or that has a different key. */
 const KEYS = { ref: ['b', 'c', 'v', 'c2', 'v2', 'first'], note: ['b', 'id', 'c', 'v'] }
 const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
 function checkObjects(nodes, where) {
@@ -340,7 +342,7 @@ for (const [i, file] of files.entries()) {
         isTitle = true
         titleNotes.push(from[0])
       } else if (id === '24105' && title === 'Psalms 142:7') {
-        // The one exception of section 20.3: a fault of the source. The site uses verse 7.
+        // The one exception of the facts: a fault of the source. The site uses verse 7.
         from = [142, 7]
         to = [142, 7]
         exceptions.push(id)
@@ -361,7 +363,7 @@ for (const [i, file] of files.entries()) {
   result.push({ book: book.id, notes })
 }
 
-// ---- section 22.11: the start of the range of the note of each note link ----
+// ---- the start of the range of the note of each note link ----
 
 // The convert gives a note link its book and its number. Its "c" and "v" come after all notes have their range, because
 // a note link can point to a note later in the files. The start is that of the site: for the exception 24105 it is
@@ -385,7 +387,7 @@ for (const r of result) for (const note of r.notes) addStarts(note.c)
 if (startsAdded !== links.note) fail(`${startsAdded} note links got a start, and the convert made ${links.note}`)
 for (const r of result) for (const note of r.notes) checkObjects(note.c, note.id)
 
-// ---- the facts of section 20.3 ----
+// ---- the facts about the 66 files ----
 
 const total = ids.size
 const facts = [
@@ -405,7 +407,7 @@ for (const [name, got, want] of facts) if (got !== want) fail(`${name}: ${got}, 
 const studyText = Buffer.from(lines.map((l) => `${l}\n`).join(''), 'utf8')
 const studySha = createHash('sha256').update(studyText).digest('hex')
 
-// ---- section 20.5: the psalms in "About this chapter" ----
+// ---- the psalms in "About this chapter" ----
 
 /** The last verse of each psalm in the Berean data. */
 const psalmText = JSON.parse(readFileSync(join(ROOT, 'public', 'data', 'text', 'psalms.json'), 'utf8'))
@@ -421,7 +423,7 @@ const findVerses = (x, found) => {
 for (const ch of psalmText.chapters) lastVerse.set(ch.n, Math.max(...findVerses(ch.blocks, [])))
 if (lastVerse.size !== 150) fail('the Berean data does not have 150 psalms')
 
-/** The psalms with a Biblica note: the rule of section 19.5, from public/data/notes/psalms.json. */
+/** The psalms with a Biblica note: the rule "which Biblica notes a chapter shows", from public/data/notes/psalms.json. */
 const biblica = JSON.parse(readFileSync(join(ROOT, 'public', 'data', 'notes', 'psalms.json'), 'utf8')).notes
 const hasBiblica = (p) => biblica.some((n) => n.from[0] <= p && p <= n.to[0])
 
@@ -461,7 +463,7 @@ const facts205 = [
   ['words of the longest note', noteWords.at(-1), 151],
 ]
 
-// ---- section 20.8: the groups of blocks, and the group of blocks of each note ----
+// ---- the groups of blocks, and the group of blocks of each note ----
 
 const TRANSLATIONS = [
   ['bsb', 'text'],
@@ -495,7 +497,7 @@ for (const [i, r] of result.entries()) {
     for (const [g, ids] of [...notesOf].sort((a, b) => a[0] - b[0])) {
       const { start, end, verses } = chapterGroups[g]
       // The last block of the group of blocks on the page of each translation. Null when the page of a translation
-      // has no block of the group: the rule of section 13.4 for links, applied to the notes. This is Romans 16:25 to
+      // has no block of the group: the rule of a link and a translation, applied to the notes. This is Romans 16:25 to
       // 16:27 on the World English Bible pages only. The script checks that no other group of blocks has null.
       const ends = aligned.map((map, t) => {
         const last = map.findLastIndex((j) => j >= start && j <= end)
@@ -529,7 +531,7 @@ const facts208 = [
 ]
 for (const [name, got, want] of facts208) if (got !== want) fail(`${name}: ${got}, and section 20.8 says ${want}`)
 
-// ---- section 22: the numbers of sections 22.2, 22.3, and 22.4 ----
+// ---- the numbers of the links ----
 
 const plainRefs = Object.values(links.plainRef).reduce((x, y) => x + y, 0)
 const plainResources = Object.values(links.plainResource).reduce((x, y) => x + y, 0)
@@ -590,7 +592,7 @@ const differ = [
   ...facts205.map(([name, got]) => [name, got, facts205.find((f) => f[0] === name)[2]]),
   ['median words', `${median(psalmWords)} ${median(noteWords)}`, null],
 ].filter(([, got, want]) => want !== null && got !== want)
-// The median of section 20.5 is that of the 131 different notes.
+// The median of the psalm notes in docs/DESIGN.md is that of the 131 different notes.
 const medianOk = median(noteWords) === 41
 for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and docs/DESIGN.md says ${want}`)
 if (!medianOk) console.log('DIFFERENT: median words of the 131 notes, and section 20.5 says 41')

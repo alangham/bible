@@ -1,4 +1,4 @@
-// Links between passages, and the read-with lists. docs/DESIGN.md section 4.5.
+// Links between passages, and the read-with lists. docs/DESIGN.md.
 // scripts/build-links.mjs makes one file for each book in public/data/links/: the links that have an end
 // in the book, and the read-with list of each chapter of the book.
 
@@ -69,7 +69,7 @@ export function headingKey(text: string, verse: number): string {
 }
 
 /**
- * The links that do not show on the pages of a translation. docs/DESIGN.md section 13.4: one of the two
+ * The links that do not show on the pages of a translation, by the rule of docs/DESIGN.md: one of the two
  * passages of the link starts at a verse that the data of that translation does not have. The link data does
  * not change. The unit test in src/data/links.test.ts finds the links by this rule in the data of each
  * translation, and compares them with this list.
@@ -77,9 +77,8 @@ export function headingKey(text: string, verse: number): string {
 export const HIDDEN_LINKS: Readonly<Record<Translation, readonly string[]>> = {
   bsb: [],
   kjv: [],
-  // Task 64: the OpenBible.info data of 2026-12-07 renumbers the links o####, and the limit of section 4.5 no longer
-  // keeps the link from 1 Timothy 3:16 to Romans 16:25. Before Task 64 the list was 'h1733', 'o3385', 'o3515'.
-  // docs/DESIGN.md section 13.4.
+  // The OpenBible.info data of 2026-12-07 renumbers the links o####, and the limit for the marks of OpenBible.info no
+  // longer keeps the link from 1 Timothy 3:16 to Romans 16:25. Before that data, the list was 'h1733', 'o3385', 'o3515'.
   web: ['h1733', 'o3395'],
 }
 

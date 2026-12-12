@@ -1,4 +1,4 @@
-// The video list against the numbers of docs/DESIGN.md section 17.5. docs/TASKS.md Task 42 step 4.
+// The video list against the numbers of the video list of docs/DESIGN.md.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -8,9 +8,9 @@ import { BOOK_VIDEOS, SUMMARY_VIDEOS, VIDEO_CREDIT } from './videos.ts'
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const bookIds = (JSON.parse(read('../../public/data/books.json')) as { id: string }[]).map((b) => b.id)
 
-// The table of section 17.5: No., Playlist, Video id, Title on YouTube, Book ids, Words of the link, Sentence of the shared video.
+// The table of the video list: No., Playlist, Video id, Title on YouTube, Book ids, Words of the link, Sentence of the shared video.
 const design = read('../../docs/DESIGN.md')
-const listPart = design.slice(design.indexOf('### 17.5 The video list'), design.indexOf('### 17.6'))
+const listPart = design.slice(design.indexOf('### 8.4 The video list'), design.indexOf('### 8.5'))
 const rows = listPart
   .split('\n')
   .filter((line) => /^\| \d+ \| (Old|New) Testament \|/.test(line))
@@ -29,7 +29,7 @@ const videosOfBooks = Object.values(BOOK_VIDEOS).flatMap((b) => b.videos)
 const summaries = [SUMMARY_VIDEOS.oldTestament, SUMMARY_VIDEOS.newTestament]
 
 describe('the video list', () => {
-  it('has the 73 rows of section 17.5, with the SHA-256 of the design', () => {
+  it('has the 73 rows of the video list, with the SHA-256 of the design', () => {
     expect(rows).toHaveLength(73)
     expect(rows.filter((r) => r.playlist === 'Old Testament')).toHaveLength(41)
     const lines = rows.map((r) => `${r.id}\t${r.title}\n`).join('')
@@ -81,7 +81,7 @@ describe('the video list', () => {
     ])
   })
 
-  it('has the words of the credit of section 17.3, character for character', () => {
+  it('has the words of the credit, character for character', () => {
     const credit = design.match(/The credit is these words, with no change: "([^"]+)"/)
     expect(credit).not.toBeNull()
     expect(VIDEO_CREDIT.before + VIDEO_CREDIT.link + VIDEO_CREDIT.after).toBe(credit![1])

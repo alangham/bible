@@ -1,6 +1,6 @@
 # A record of how the designer made the font files in src/fonts/ on 2026-11-17.
 # The build of the site does not run this script.
-# Section 16.3 of docs/DESIGN.md gives the source file and its SHA-256.
+# docs/DESIGN.md gives the source file and its SHA-256.
 
 """Build the static web font files of the site from the Inrond variable font.
 

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// The reading page. docs/DESIGN.md sections 7.5 and 7.6, docs/TASKS.md Task 13 step 15.
+// The reading page.
 // The axe-core check of the reading page at the two sizes is in a11y.spec.ts.
 // The test of the 31,086 verses is in src/data/text.test.ts.
 
@@ -229,7 +229,7 @@ test.describe('reading page', () => {
   })
 })
 
-// The tests of the book pages of the first build, moved to the reading page. Task 13 step 15.
+// The tests of the book pages of the first build, moved to the reading page.
 test.describe('reading page: the introduction and the text', () => {
   test('Genesis: "About this book" opens the three facts, the line "Where", and the draft label', async ({ page }) => {
     await openChapter(page, WIDE, 'genesis', 1)
@@ -238,11 +238,11 @@ test.describe('reading page: the introduction and the text', () => {
     await expect(about).toBeHidden()
     await control.click()
     await expect(control).toHaveAttribute('aria-expanded', 'true')
-    // Task 40: a fourth line "Where", for a book with places. Task 42: the last line "Video", for each book.
+    // A fourth line "Where", for a book with places, and the last line "Video", for each book.
     await expect(about.locator('dt')).toHaveText(['What it is', 'Author', 'Written', 'Where', 'Video'])
     for (const dd of await about.locator('.rd-fact-text').all()) await expect(dd).not.toBeEmpty()
     await expect(about.locator('.rd-draft')).toBeVisible()
-    // Task 43: the top bar names the translation. The line of the control has the control only.
+    // The top bar names the translation. The line of the control has the control only.
     await expect(page.getByRole('button', { name: /^Translation: / })).toHaveAccessibleName('Translation: Berean Standard Bible, BSB')
     await expect(page.locator('section.rd-chapter').first()).toHaveAttribute('data-translation', 'bsb')
   })

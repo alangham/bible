@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-// The words-of-Jesus marks in the data change no word of a page. docs/TASKS.md Task 26 step 9.
-// From Task 27, the page shows red letters when the red letters switch is on. This test runs with red letters
+// The words-of-Jesus marks in the data change no word of a page.
+// The page shows red letters when the red letters switch is on. This test runs with red letters
 // off: then no element of a chapter has the color of red letters. e2e/redletters.spec.ts tests red letters on.
 
 import { readFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ interface TextFile {
   chapters: { blocks: { k: string; c?: Item[] }[] }[]
 }
 
-/** The color of red letters, docs/DESIGN.md section 11.4, as the browser gives it. */
+/** The color of red letters, as the browser gives it. */
 const RED = 'rgb(139, 26, 26)'
 
 /** The words of each verse of a chapter in a data file: strings, added words, and the words of a words-of-Jesus mark. */

@@ -1,12 +1,12 @@
 // Builds public/data/text-web/<id>.json, one file for each book, from the World English Bible.
-// docs/TASKS.md Task 30, docs/DESIGN.md section 13.
+// docs/DESIGN.md: the World English Bible.
 //
 // The words come from the USFM files of eBible.org in sources/web/usfm/: the edition engwebp, with
 // "LORD" and "GOD" for the name of God (edition A of docs/reviews/task-29-web-report.md). The structure of
 // each chapter comes from the Berean data in public/data/text/<id>.json, by the method of
 // scripts/build-text-kjv.mjs: a text block holds the verses that start in its Berean block, and the words of
 // a verse are never cut. The site changes no word of this translation and no words-of-Jesus mark. It keeps
-// the verse numbers of the source (docs/DESIGN.md section 13.3).
+// the verse numbers of the source (docs/DESIGN.md).
 //
 // The script stops with an error when a rule does not fit the data. It does not guess.
 //
@@ -51,7 +51,7 @@ const stats = {
 }
 const add = (o, k, n = 1) => (o[k] = (o[k] ?? 0) + n)
 
-// ---- the lists of section 13.3 of docs/DESIGN.md ----
+// ---- the lists of the verse numbers of the source ----
 
 /** The verse numbers with no words in the source: a footnote only. The data has no item for them. */
 const EMPTY = ['Luke 17:36', 'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Romans 16:25']
@@ -193,7 +193,7 @@ const CODES = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH 
   'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH ' +
   '1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV').split(' ')
 
-// ---- the words-of-Jesus marks: docs/DESIGN.md sections 11 and 13.5 ----
+// ---- the words-of-Jesus marks: docs/DESIGN.md, red letters ----
 
 /**
  * The words of each words-of-Jesus mark of a verse, in order. A mark can go on over a verse number: then it is
@@ -244,7 +244,7 @@ function placesOf(hay, needle, noSpace) {
 
 /**
  * The places of the marks of one verse in its words, in their order: [start, end). Each mark must be in the
- * words exactly. If it is not, the search of Task 26 that ignores the spaces. Stops with an error when a mark
+ * words exactly. If it is not, the search that ignores the spaces. Stops with an error when a mark
  * has no place, or when more than one choice of places fits the order of the marks.
  */
 function placeMarks(where, text, list) {
@@ -281,7 +281,7 @@ function placeMarks(where, text, list) {
   return chosen
 }
 
-/** The items of a verse in Form A of docs/DESIGN.md section 11: strings, and { j: "words" } for marked words. */
+/** The items of a verse in Form A: strings, and { j: "words" } for marked words. */
 function withMarks(text, list, where) {
   if (!list.length) return [text]
   const ranges = placeMarks(where, text, list)

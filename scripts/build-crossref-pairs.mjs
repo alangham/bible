@@ -1,5 +1,5 @@
 // Builds public/data/crossref-pairs.json: for each pair of books, the number of OpenBible.info links of 20 votes or more.
-// docs/DESIGN.md section 24, docs/TASKS.md Task 59.
+// docs/DESIGN.md: the cross-reference lines of the page "Connections".
 //
 // - The links are the links of readOpenBible (scripts/links-common.mjs): a row and its reverse are one link, with the
 //   higher votes. The votes limit is LIMIT.minVotes of scripts/build-links.mjs, 20.

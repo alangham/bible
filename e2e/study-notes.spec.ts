@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 // The switch "Study notes" and the study notes at the verses: the notes controls and the blocks of notes.
-// docs/DESIGN.md sections 20.6, 20.7, and 20.8, docs/TASKS.md Task 49 step 8. The tests run at 1440 by 900 px and at
-// 390 by 844 px.
+// The tests run at 1440 by 900 px and at 390 by 844 px.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -18,7 +17,7 @@ const KEY = 'bible-study-notes'
 /** The height of the top bar, in px. */
 const BAR_PX = 52
 
-/** The short credit of section 20.6, and its three addresses. */
+/** The short credit, and its three addresses. */
 const SHORT_CREDIT = 'From the Aquifer Open Study Notes, licensed under CC BY-SA 4.0. Full credit'
 const SOURCE = 'https://github.com/BibleAquifer/AquiferOpenStudyNotes'
 const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
@@ -49,7 +48,7 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
   await page.evaluate(() => document.fonts.ready)
 }
 
-/** The row "Study notes": in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+/** The row "Study notes": in the menu panel, in the two layouts. */
 async function studyRow(page: Page) {
   if (await page.locator('#menu-panel').isHidden()) await page.getByRole('button', { name: 'Menu', exact: true }).click()
   return page.locator('#menu-panel').getByRole('button', { name: 'Study notes', exact: true })
@@ -132,7 +131,7 @@ for (const vp of VIEWPORTS) {
         await expect(full).toHaveAttribute('href', SOURCES_PAGE)
         for (const link of [source, license]) await expect(link).toHaveAttribute('target', '_blank')
         expect(await full.getAttribute('target')).toBeNull()
-        // The block has the three links of the credit, and, from Task 55, the 12 links of docs/DESIGN.md section 22.6.
+        // The block has the three links of the credit, and the 12 links in its notes.
         await expect(region.locator('a:not(.rd-study-ref)')).toHaveCount(3)
         await expect(region.locator('a.rd-study-ref')).toHaveCount(12)
 

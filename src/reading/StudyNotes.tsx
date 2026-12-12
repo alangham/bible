@@ -1,8 +1,7 @@
 // The study notes at the verses: the notes control after a group of blocks, and the block of notes below it.
-// docs/DESIGN.md sections 20.6 and 20.8, docs/TASKS.md Task 49 step 5. The page shows them only with the switch "Study
-// notes" on. The words of each note come from public/data/study/ with no change. The block is closed when the chapter
-// loads, and the site does not store its state. Each control has its own state. From Task 55, the references in a note
-// are links: docs/DESIGN.md section 22.6.
+// The page shows them only with the switch "Study notes" on. The words of each note come from public/data/study/ with
+// no change. The block is closed when the chapter loads, and the site does not store its state. Each control has its
+// own state. The references in a note are links.
 
 import { useId, useState } from 'react'
 import { controlWords, noteLabel, SHORT_CREDIT, type AquiferNote, type StudyGroupData } from '../data/studyNotes.ts'
@@ -10,7 +9,7 @@ import { sourcesHref } from '../router.ts'
 import { StudyContent } from './StudyContent.tsx'
 
 interface StudyBlockProps {
-  /** The book of the chapter, for the links of section 22. */
+  /** The book of the chapter, for the links in the notes. */
   bookId: string
   bookName: string
   chapter: number
@@ -42,7 +41,7 @@ export function StudyBlock({ bookId, bookName, chapter, group, notes }: StudyBlo
   )
 }
 
-/** The short credit of section 20.6, with no change to its words: at the end of a block of notes, and in the pop-up of a note link. */
+/** The short credit, with no change to its words: at the end of a block of notes, and in the pop-up of a note link. */
 export function ShortCredit() {
   return (
     <p className="rd-short-credit">

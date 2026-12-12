@@ -1,11 +1,11 @@
 // Builds public/data/text/<id>.json, one file for each book, from the Berean Standard Bible.
-// docs/TASKS.md Task 5 step 3, docs/DESIGN.md section 4.3.
+// docs/DESIGN.md: the chapter text.
 //
 // The words come from sources/bsb/bsb.txt. The structure comes from the USFM files of the
 // same publisher in sources/bsb/usfm/: section headings, paragraphs, poetry lines, the
 // manuscript notes, and the cross-reference lines. Arthur decided this on 2026-11-14.
-// Since Task 26, the USFM files also give the marks of the words of Jesus (\wj). Each mark goes in place
-// in the bsb.txt words of its verse, as items { j } (docs/DESIGN.md section 11, docs/TASKS.md Task 26).
+// The USFM files also give the marks of the words of Jesus (\wj). Each mark goes in place
+// in the bsb.txt words of its verse, as items { j } (docs/DESIGN.md, red letters).
 // The USFM files have faults in the words (docs/DATA-SOURCES.md section 2), so the script
 // never takes a word from them. It aligns the USFM text with bsb.txt, character by
 // character with spaces removed, and cuts the bsb.txt text where the USFM structure changes.
@@ -19,7 +19,7 @@ const ROOT = join(import.meta.dirname, '..')
 const SRC = join(ROOT, 'sources', 'bsb')
 const OUT = join(ROOT, 'public', 'data', 'text')
 
-/** The two notes on passages that early manuscripts do not include. docs/DESIGN.md section 4.3. */
+/** The two notes on passages that early manuscripts do not include. */
 const PASSAGE_NOTES = new Set(['Mark 16:8', 'John 7:52'])
 
 // ---- bsb.txt: the words ----
@@ -190,7 +190,7 @@ bsbOrder.forEach((bsbName, bookIndex) => {
         }
         // Other footnotes are not in version 1.
       } else if (t[0] === '\\wj') {
-        // The start of the words of Jesus. docs/DESIGN.md section 11.2, docs/TASKS.md Task 26.
+        // The start of the words of Jesus.
         if (mark) throw new Error(`${bsbName} ${ch.n}:${verse}: a start marker \\wj inside an open mark`)
         mark = { parts: new Map() }
         marks.push(mark)
@@ -208,7 +208,8 @@ bsbOrder.forEach((bsbName, bookIndex) => {
       }
     }
     if (consumed !== rest.length) throw new Error(`${bsbName} ${ch.n}: unparsed text: ${rest.slice(consumed)}`)
-    // A mark ends in its line. The report of Task 25 found no mark with a paragraph or poetry marker inside.
+    // A mark ends in its line. The report docs/reviews/task-25-words-of-jesus-report.md found no mark with a
+    // paragraph or poetry marker inside.
     if (mark) throw new Error(`${bsbName} ${ch.n}:${verse}: a mark is open at the end of a line`)
     block.c.push(...omittedHere.splice(0))
     // An empty line, for example "\p" before "\pc" in Acts 17:23, makes no block.
@@ -275,7 +276,7 @@ function mapCuts(a, b, cuts) {
   return cuts.map((c) => aBefore[c])
 }
 
-// ---- The marks of the words of Jesus: docs/DESIGN.md section 11.2, docs/TASKS.md Task 26 ----
+// ---- The marks of the words of Jesus: docs/DESIGN.md, red letters ----
 
 /** The text with each run of spaces as one space, and the position in the text of each character. */
 function squashMap(text) {

@@ -82,7 +82,7 @@ function yearsFromWords(words: string): [number, number] | null {
   return found.length ? [Math.min(...found), Math.max(...found)] : null
 }
 
-describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
+describe('dates.json', () => {
   it('has each of the 66 books, in Bible order', () => {
     expect(dates.map((d) => d.id)).toEqual(books.map((b) => b.id))
   })
@@ -96,7 +96,7 @@ describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
     }
   })
 
-  it('has years that are in the words, or follow from a century, a decade, or a period, cut by a limit (Task 9b)', () => {
+  it('has years that are in the words, or follow from a century, a decade, or a period, cut by a limit', () => {
     for (const d of dates) {
       if (d.estimate) continue
       const [from, to] = yearsFromWords(d.words)!
@@ -105,7 +105,7 @@ describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
     }
   })
 
-  it('takes the year of each limit from its words in the Written fact (Task 9b)', () => {
+  it('takes the year of each limit from its words in the Written fact', () => {
     for (const d of dates) {
       const fact = intros.find((i) => i.id === d.id)!.written
       for (const limit of [d.after, d.before]) {
@@ -117,7 +117,7 @@ describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
     }
   })
 
-  it('accounts for each year of a dated Written fact: in the words of the date, or in a limit (Task 9b step 5)', () => {
+  it('accounts for each year of a dated Written fact: in the words of the date, or in a limit', () => {
     // A year that no rule uses, with the reason. Arthur decides these.
     const open: Record<string, string> = {
       // The call of Isaiah is not the last event that the fact names: Isaiah outlived Sennacherib, with no year.
@@ -135,7 +135,7 @@ describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
     }
   })
 
-  it('cuts 2 Kings at 538 BC and starts Daniel at 536 BC (docs/DESIGN.md section 4.6)', () => {
+  it('cuts 2 Kings at 538 BC and starts Daniel at 536 BC', () => {
     const find = (id: string) => dates.find((x) => x.id === id)!
     expect([find('2-kings').from, find('2-kings').to]).toEqual([-600, -538])
     expect([find('daniel').from, find('daniel').to]).toEqual([-536, -501])
@@ -155,7 +155,7 @@ describe('dates.json (docs/TASKS.md Task 8 steps 1 to 3)', () => {
   })
 })
 
-describe('the estimates (docs/TASKS.md Task 17 step 3)', () => {
+describe('the estimates', () => {
   const rows = estimateRows()
 
   it('has 17 rows in docs/TIMELINE-ESTIMATES.md, each approved by Arthur', () => {
@@ -182,7 +182,7 @@ describe('the estimates (docs/TASKS.md Task 17 step 3)', () => {
   })
 
   // Arthur, 2026-11-15: a date text keeps the limit word of its fact, and it keeps "about" where the
-  // fact has it. docs/DESIGN.md section 7.8.
+  // fact has it. docs/DESIGN.md.
   const LABELS: Record<string, string> = {
     judges: 'by 970 BC',
     ruth: 'after about 1010 BC',
@@ -226,7 +226,7 @@ describe('the date helpers', () => {
     expect(dateLabel({ id: 'x', kind: 'range', from: 55, to: 59, words: '' })).toBe('AD 55 to 59')
   })
 
-  it('counts the years with no books from the end of the last range to the start of the first range (Task 8b)', () => {
+  it('counts the years with no books from the end of the last range to the start of the first range', () => {
     const a: BookDate = { id: 'a', kind: 'range', from: -539, to: -332, words: '' }
     const y: BookDate = { id: 'y', kind: 'year', from: -460, to: -460, words: '' }
     const b: BookDate = { id: 'b', kind: 'range', from: 40, to: 44, words: '' }
@@ -240,7 +240,7 @@ describe('the date helpers', () => {
   })
 })
 
-describe('the year leads where the words give a year and a century (Task 8b step 2)', () => {
+describe('the year leads where the words give a year and a century', () => {
   it('stands Obadiah and Lamentations at 586 BC', () => {
     for (const id of ['obadiah', 'lamentations']) {
       const d = dates.find((x) => x.id === id)!
@@ -249,7 +249,7 @@ describe('the year leads where the words give a year and a century (Task 8b step
   })
 })
 
-describe('quotation-pairs.json (docs/TASKS.md Task 8 step 6)', () => {
+describe('quotation-pairs.json', () => {
   it('has the number of quotation links in public/data/links/ for each pair of books', () => {
     const dir = new URL('../../public/data/links/', import.meta.url)
     const seen = new Map<string, { a: string; b: string }>()

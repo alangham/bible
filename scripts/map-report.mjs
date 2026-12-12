@@ -1,4 +1,4 @@
-// Prints the numbers and the lists of the map report. docs/TASKS.md Task 36, steps 1 and 3 to 9.
+// Prints the numbers and the lists of the map report: docs/reviews/task-36-map-report.md.
 //
 // Usage: node scripts/map-report.mjs <folder> [<svg folder>]
 //
@@ -13,7 +13,7 @@
 //   <folder>/ne/ne_10m_rivers_lake_centerlines.geojson
 // It also reads the three translations of the site in public/data/text*, and public/data/books.json.
 //
-// The rule of the sketches, section 15.4 of docs/DESIGN.md:
+// The rule of the sketches:
 //   - A place of a book is a place of ancient.jsonl with a verse in that book.
 //   - Its position is the position (lonlat) of its modern location with the highest score in modern_associations.
 //   - A score below 500 gives the open dot.

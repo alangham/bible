@@ -1,4 +1,4 @@
-// Measures the frame rate on a mid-range phone profile. docs/TASKS.md Task 9 step 3.
+// Measures the frame rate on a mid-range phone profile.
 // Pixel 7 emulation at 390 x 844, CPU 4x slower (Chrome DevTools "mid-tier mobile").
 // Usage: npm run build, then npx vite preview --port 4173, then node scripts/measure-fps.mjs
 import { chromium, devices } from '@playwright/test'
@@ -7,7 +7,7 @@ const browser = await chromium.launch({ args: ['--enable-gpu-rasterization', '--
 const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } })
 const results = []
 
-// Task 18 step 7: a long scroll through the Psalms. Usage: node scripts/measure-fps.mjs <base> psalms
+// A long scroll through the Psalms. Usage: node scripts/measure-fps.mjs <base> psalms
 // The reading page adds chapters during the scroll and does not remove them. The script measures the
 // frame rate during a steady scroll through Psalms 1 to 10, goes on to Psalm 141 with no measurement,
 // measures the frame rate through Psalms 141 to 150, and counts the elements of the page at the end.

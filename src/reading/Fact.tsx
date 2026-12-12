@@ -1,5 +1,5 @@
 // One fact of the introduction, with the "Scholars differ" control where the fact is disputed.
-// docs/DESIGN.md section 4.2, the authorship rule in two layers: one control for each disputed fact.
+// The authorship rule in two layers: one control for each disputed fact.
 
 import { useId, useState } from 'react'
 import type { ScholarsDetail } from '../data/intros.ts'

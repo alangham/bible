@@ -1,8 +1,7 @@
 /// <reference lib="dom" />
 // The top bar of the wall and of the reading page, the translation list, and "Menu".
-// docs/DESIGN.md section 9, docs/TASKS.md Task 22 step 14. From Task 65, "Menu" is at the right of the bar of the
-// wall and of the reading page in the two layouts: docs/DESIGN.md section 28. From Task 66, it is also on the pages of
-// the Reference section: docs/DESIGN.md section 28.6. The selection of the translation and
+// "Menu" is at the right of the bar of the wall and of the reading page in the two layouts. It is also on the pages
+// of the Reference section. The selection of the translation and
 // the verse at the top of the page are in translation.spec.ts. The axe-core checks are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -38,7 +37,7 @@ async function openChapter(page: Page, size: { width: number; height: number }, 
 
 const menu = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The dark mode switch, the first row of the menu panel on each page from Task 67. docs/DESIGN.md section 29.3. */
+/** The dark mode switch, the first row of the menu panel on each page. */
 const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 const translationControl = (page: Page) => page.getByRole('button', { name: /^Translation: / })
 const translationList = (page: Page) => page.locator('#translation-list')
@@ -63,7 +62,7 @@ async function wallSpaces(page: Page) {
 
 /**
  * The pop-up of the wide layout: 340 px wide, 4 px below the bar, its center below the center of "Menu", 12 px or
- * more from each side of the window, and completely in the window. docs/DESIGN.md section 28.3 rule 4.
+ * more from each side of the window, and completely in the window.
  */
 async function expectPopup(page: Page) {
   const panel = await rect(menuPanel(page))
@@ -77,7 +76,7 @@ async function expectPopup(page: Page) {
   expect(panel.right).toBeLessThanOrEqual(width - 12)
   expect(panel.bottom).toBeLessThanOrEqual(WIDE.height)
   // The look of the translation list: the round corners of 12 px and the shadow, rows of 44 px with the weight 500.
-  // On a page of the Reference section, the row of the current page has the weight 600: docs/DESIGN.md section 28.6.
+  // On a page of the Reference section, the row of the current page has the weight 600.
   await expect(menuPanel(page)).toHaveCSS('border-top-left-radius', '12px')
   await expect(menuPanel(page)).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.14\) 0px 14px 34px 0px/)
   for (const row of await menuPanel(page).locator('.menu-row').all()) {
@@ -111,7 +110,7 @@ test.describe('the top bar of the wall', () => {
 
   test('at 1440 by 900 px, the bar has "Menu" and no link, and the bar and the 66 book names are in the window with no scroll', async ({ page }) => {
     await openWall(page, WIDE)
-    // docs/DESIGN.md section 28.4: the right part of the bar has "Menu" only. The three links are in the menu panel.
+    // The right part of the bar has "Menu" only. The three links are in the menu panel.
     await expect(page.locator('header.wall-bar').getByRole('link')).toHaveCount(0)
     await expect(page.locator('header.wall-bar').getByRole('button')).toHaveText(['Menu'])
     await expect(menu(page)).toBeInViewport({ ratio: 1 })
@@ -164,7 +163,7 @@ test.describe('the top bar of the wall', () => {
     await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
     const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
     await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
-    // From Task 67, the first row is "Dark mode", and the focus goes to it: docs/DESIGN.md section 29.3.
+    // The first row is "Dark mode", and the focus goes to it.
     await expect(darkRow(page)).toBeFocused()
     await expect(page.locator('.bar-shade')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -185,7 +184,7 @@ test.describe('the top bar of the wall', () => {
     await expect(menuPanel(page)).toBeVisible()
     const links = menuPanel(page).getByRole('navigation', { name: 'Reference' }).getByRole('link')
     await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
-    // From Task 67, the first row is "Dark mode", and the focus goes to it: docs/DESIGN.md section 29.3.
+    // The first row is "Dark mode", and the focus goes to it.
     await expect(darkRow(page)).toBeFocused()
     await expectPopup(page)
     // The rows have the hover background of a row of the translation list.
@@ -264,7 +263,7 @@ test.describe('the top bar of the wall', () => {
     await expect(menuPanel(page)).toBeVisible()
     const links = await menuPanel(page).getByRole('link').all()
     await bigEnough([darkRow(page), ...links])
-    // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to the links.
+    // The focus goes to the first row, "Dark mode", and Tab goes to the links.
     await expect(darkRow(page)).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(links[0]).toBeFocused()
@@ -284,7 +283,7 @@ test.describe('the top bar of the wall', () => {
     await expect(menuPanel(page)).toBeVisible()
     const links = await menuPanel(page).getByRole('link').all()
     await bigEnough([darkRow(page), ...links])
-    // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to each link.
+    // The focus goes to the first row, "Dark mode", and Tab goes to each link.
     await expect(darkRow(page)).toBeFocused()
     for (const link of links) {
       await page.keyboard.press('Tab')
@@ -342,16 +341,15 @@ test.describe('the top bar of the reading page', () => {
       const rows = await group.getByRole('button').all()
       expect(rows).toHaveLength(3)
       await bigEnough(rows)
-      // Since Task 33, a row is as high as its content: the name, and the line of the translation below it. It is
-      // 44 px or more in the wide layout, and 48 px or more in the narrow layout. docs/DESIGN.md section 14.3: a row
-      // with a line of two lines of text is 74 px high. With the lines of Task 34 and of Task 35, each of the three rows
+      // A row is as high as its content: the name, and the line of the translation below it. It is
+      // 44 px or more in the wide layout, and 48 px or more in the narrow layout. A row
+      // with a line of two lines of text is 74 px high. Each of the three rows
       // has a line of two lines of text.
       const heights = await Promise.all(rows.map(async (row) => (await row.boundingBox())!.height))
       for (const h of heights) expect(h).toBeGreaterThanOrEqual(vp.size.width >= 900 ? 44 : 48)
       expect(heights).toEqual([74, 74, 74])
       await expect(rows[0]).toBeFocused()
       // The Tab key goes through the three rows and then the link "About the translations", and Shift+Tab goes back.
-      // docs/TASKS.md Task 33 step 4.
       await page.keyboard.press('Tab')
       await expect(rows[1]).toBeFocused()
       await page.keyboard.press('Tab')
@@ -437,7 +435,7 @@ test.describe('the top bar of the reading page', () => {
     await openChapter(page, WIDE, 'john', 3)
     const center = await rect(page.locator('.rd-center'))
     expect(Math.abs(center.left + center.width / 2 - WIDE.width / 2)).toBeLessThanOrEqual(1)
-    // docs/DESIGN.md section 28.5: no text control, no echo links switch, and no link to the Reference section in the bar.
+    // No text control, no echo links switch, and no link to the Reference section in the bar.
     await expect(page.locator('header.rd-bar .rd-right').getByRole('button')).toHaveText(['Menu'])
     await expect(page.locator('header.rd-bar .rd-right').getByRole('link')).toHaveCount(0)
     await expect(page.locator('header.rd-bar').getByRole('button', { name: 'Echo links' })).toHaveCount(0)
@@ -503,7 +501,7 @@ test.describe('the top bar of the reading page', () => {
     }
   })
 
-  // The World English Bible: the translation control shows "WEB". docs/DESIGN.md section 13.6, docs/TASKS.md Task 31 step 11.
+  // The World English Bible: the translation control shows "WEB".
   for (const width of [390, 375]) {
     test(`at ${width} px wide with "WEB", the bar of "2 Thessalonians 3" and "Song of Solomon 8" is one line, and only the book name can be cut`, async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('bible-translation', 'web'))
@@ -571,7 +569,7 @@ test.describe('the top bar of the reading page', () => {
   })
 
   for (const vp of VIEWPORTS) {
-    test(`"Menu" opens the menu panel with the seven items of docs/DESIGN.md section 28.5, and the echo links switch works, at ${vp.name}`, async ({ page }) => {
+    test(`"Menu" opens the menu panel with its seven items, and the echo links switch works, at ${vp.name}`, async ({ page }) => {
       await openChapter(page, vp.size, 'hebrews', 9)
       // From the translation control, Tab goes to "Menu".
       await translationControl(page).focus()
@@ -667,7 +665,7 @@ test.describe('the top bar of the reading page', () => {
     const red = menuPanel(page).getByRole('button', { name: 'Red letters' })
     await red.hover()
     await expect(red).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.05)')
-    // A switch row and a size change the state, and the pop-up stays open. docs/DESIGN.md section 28.3 rule 8.
+    // A switch row and a size change the state, and the pop-up stays open.
     for (const row of ['Echo links', 'Red letters', 'Dark mode', 'Study notes']) {
       const button = menuPanel(page).getByRole('button', { name: row, exact: true })
       const before = await button.getAttribute('aria-pressed')
@@ -758,7 +756,7 @@ test.describe('a change of the layout', () => {
     await expect(menuPanel(page)).toBeHidden()
   })
 
-  // From Task 65, the menu panel is also in the wide layout: docs/DESIGN.md section 28.3 rule 7.
+  // The menu panel is also in the wide layout.
   test('from wide to narrow, closes the menu panel, so that it does not open again by itself, on the wall and on the reading page', async ({ page }) => {
     await openWall(page, WIDE)
     await menu(page).click()
@@ -785,7 +783,7 @@ test.describe('a change of the layout', () => {
   })
 })
 
-// The pages of the Reference section. docs/DESIGN.md sections 28.3 and 28.6, docs/TASKS.md Task 66.
+// The pages of the Reference section.
 const REFERENCE = [
   { name: 'Timeline', hash: '#/timeline', address: /#\/timeline$/ },
   { name: 'Connections', hash: '#/connections', address: /#\/connections$/ },
@@ -875,7 +873,7 @@ test.describe('the top bar of the pages of the Reference section', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timeline')
       // The same with the keyboard: Enter on the row of the current page.
       await menu(page).click()
-      // From Task 67, the focus goes to the first row, "Dark mode": Tab goes to the row "Timeline".
+      // The focus goes to the first row, "Dark mode": Tab goes to the row "Timeline".
       await expect(darkRow(page)).toBeFocused()
       await page.keyboard.press('Tab')
       await expect(referenceRows(page).first()).toBeFocused()
@@ -900,7 +898,7 @@ test.describe('the top bar of the pages of the Reference section', () => {
       await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
       const rows = await referenceRows(page).all()
       await bigEnough([darkRow(page), ...rows])
-      // From Task 67, the focus goes to the first row, "Dark mode", and Tab goes to each page row.
+      // The focus goes to the first row, "Dark mode", and Tab goes to each page row.
       await expect(darkRow(page)).toBeFocused()
       for (const row of rows) {
         await page.keyboard.press('Tab')

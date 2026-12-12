@@ -1,5 +1,5 @@
 // The kept place: the verse at the top of the page stays at its place across a change of the translation, of the
-// text size, or of the switch "Study notes". docs/DESIGN.md sections 8.5, 10.5, and 20.7, docs/TASKS.md Task 70.
+// text size, or of the switch "Study notes".
 //
 // The module does not call document, window, or Date. It gets a page port: the reading page gives the browser
 // adapter, and src/reading/keptPlace.test.ts gives a fake page.

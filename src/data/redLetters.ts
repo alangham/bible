@@ -1,4 +1,4 @@
-// The red letters switch. docs/DESIGN.md section 11.5, docs/TASKS.md Task 27 step 2.
+// The red letters switch. docs/DESIGN.md.
 // The red letters are the words of the words-of-Jesus marks, the items `j` of the site data. The reader
 // switches them on and off. The first visit has red letters on. The browser keeps the selection in its
 // storage, with the form of the echo links switch in src/travel/travel.ts. One selection applies to the

@@ -1,6 +1,5 @@
 // The move of a book name from the wall into the heading of the reading page, and back.
-// docs/DESIGN.md section 7.6, docs/TASKS.md Task 13 step 13. It uses the View Transitions
-// function of the browser. A browser without that function, and a reader who asks for reduced
+// It uses the View Transitions function of the browser. A browser without that function, and a reader who asks for reduced
 // motion, get a direct change: the caller then follows the link as usual.
 
 const NAME = 'book-name'

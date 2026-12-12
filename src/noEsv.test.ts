@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 // CLAUDE.md hard rule: no ESV text and no request to the ESV API.
-// TASKS.md Task 3 step 4: the build does not read VITE_ESV_API_KEY.
+// The build does not read VITE_ESV_API_KEY.
 describe('no ESV in the code', () => {
   const root = fileURLToPath(new URL('..', import.meta.url))
   const files = [

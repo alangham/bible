@@ -1,5 +1,4 @@
 // The bundled text: the words of each verse are the same as in bsb.txt.
-// docs/TASKS.md Task 5 steps 3 and 4.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -41,7 +40,7 @@ function versesFromJson() {
           } else {
             const key = `${bi} ${ch.n}:${verse}`
             if (!verses.has(key)) throw new Error(`text before a verse number in ${key}`)
-            // Marked words (Task 26) are words of their verse.
+            // Marked words are words of their verse.
             verses.set(key, verses.get(key) + (isAdded(item) ? item.a : isMarked(item) ? item.j : item))
           }
         }

@@ -1,4 +1,4 @@
-// The cross-reference lines below the section headings. docs/DESIGN.md section 7.7, docs/TASKS.md Task 14.
+// The cross-reference lines below the section headings.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

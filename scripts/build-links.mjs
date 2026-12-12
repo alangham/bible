@@ -1,9 +1,9 @@
 // Builds public/data/links/<id>.json, one file for each book: the links of the book and the read-with lists.
-// docs/DESIGN.md section 4.5, docs/TASKS.md Task 7 steps 2 and 2b.
+// docs/DESIGN.md: the sources of the links.
 //
 // Links come only from the three approved sources. No person and no agent adds a link by hand.
 // 1. Bible Quotation Database (sources/quotations/quotations_range.csv): a quotation link if the fit is
-//    "quote", an echo link if the fit is "close" or "weak" (the fit rule, Task 7b).
+//    "quote", an echo link if the fit is "close" or "weak" (the fit rule).
 // 2. Cross-reference lines of the Berean Standard Bible files (public/data/text/*.json, field xrefs):
 //    echo links, on their section heading.
 // 3. OpenBible.info cross-references (sources/openbible/cross_references.txt): echo links, with the
@@ -15,7 +15,7 @@
 // content/quotation-reasons.json. Only quotation links take their reason line into public/.
 //
 // It also builds public/data/quotation-pairs.json: the number of quotation links for each pair of books, for
-// the arcs of the timeline (docs/DESIGN.md section 4.6, docs/TASKS.md Task 8 step 6).
+// the arcs of the timeline.
 //
 // Usage: node scripts/build-links.mjs [--report]
 
@@ -27,7 +27,7 @@ const ROOT = join(import.meta.dirname, '..')
 const OUT = join(ROOT, 'public', 'data', 'links')
 const books = JSON.parse(readFileSync(join(ROOT, 'public/data/books.json'), 'utf8'))
 
-/** The approved limit for OpenBible.info marks. docs/DESIGN.md section 4.5. */
+/** The approved limit for OpenBible.info marks, in docs/DESIGN.md. */
 export const LIMIT = { minVotes: 20, versesPerMark: 5, minMarks: 2, linksPerVerse: 2 }
 
 // ---- Verses of the Bible text ----
@@ -127,7 +127,6 @@ for (const [k, q] of quotes) {
 }
 
 // An echo link that overlaps a quotation link at its two ends is hidden: the site shows only the quotation link.
-// docs/DESIGN.md section 4.5.
 const pos = (c, v) => c * 1000 + v
 const span = (p) => [p.b, pos(p.c, p.v), pos(p.c2 ?? p.c, p.v2 ?? p.v)]
 const meets = (p, q) => {

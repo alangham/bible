@@ -1,4 +1,4 @@
-// The name of the site and the title of the browser tab. docs/DESIGN.md sections 12.1 and 12.2, docs/TASKS.md Task 28.
+// The name of the site and the title of the browser tab.
 
 import { useEffect } from 'react'
 

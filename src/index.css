@@ -1,7 +1,7 @@
-/* Colors and fonts from docs/DESIGN.md section 7.3. */
+/* Colors and fonts from docs/DESIGN.md. */
 :root {
   /*
-    The colors of the site: one name for each role, in this one place. docs/DESIGN.md section 18.4, docs/TASKS.md Task 44.
+    The colors of the site: one name for each role, in this one place.
     A later task gives each name a second value for the dark mode, with one attribute on this element. Two parts with
     the same value and a different role have two names. docs/reviews/task-44-colors.md gives the parts of each name.
     The ten group colors are not here: src/data/books.ts is their one source, and src/main.tsx gives each one its
@@ -14,7 +14,7 @@
   --ink-secondary: #6e6e73;
   /* The text in italics of a superscription, of a heading of Psalm 119, and of the reason line of the pop-up. */
   --ink-italic: #3a3a3c;
-  /* The words of Jesus, with red letters on. docs/DESIGN.md section 11.4. */
+  /* The words of Jesus, with red letters on. */
   --red-letters: #8b1a1a;
   /* The text on a group color: the band, the current chapter of the chapter grid, and "Go there". */
   --on-group: #fff;
@@ -73,7 +73,7 @@
   --timeline-dot-open: #fff;
   --timeline-halo: #fff;
 
-  /* The map. docs/DESIGN.md section 18.6. */
+  /* The map. */
   --map-sea: #fff;
   --map-land: #f4f1eb;
   --map-coast: #cfc8bb;
@@ -87,11 +87,10 @@
   /* The quotation diagram: a line that is not selected, and a book name with no line to the selected book. */
   --quote-line-dim: #1d1d1f;
   --quote-name-dim: #6e6e73;
-  /* The parallel lines of the Quotations page. docs/DESIGN.md section 25.4, Task 62. */
+  /* The parallel lines of the Quotations page. */
   --parallel-line: #2F6FB0;
 
-  /* The corners of the band in its four places: .wall-band, .rd-band, .pop-band, and .q-band.
-     docs/DESIGN.md section 7.4, docs/TASKS.md Task 32. */
+  /* The corners of the band in its four places: .wall-band, .rd-band, .pop-band, and .q-band. */
   --band-radius: 3px;
 
   font-family: Inrond, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -100,8 +99,8 @@
 }
 
 /*
-  The dark mode: the dark value of each name above, from the table of docs/DESIGN.md section 18.11, in its order
-  and with the values as written there. docs/TASKS.md Task 45 step 2. The attribute data-mode="dark" on the root
+  The dark mode: the dark value of each name above, from the table "The value of each name" of docs/DESIGN.md, in
+  its order and with the values as written there. The attribute data-mode="dark" on the root
   element selects it: the script in index.html sets it before the first paint, and src/data/darkMode.ts sets it
   when the reader uses the dark mode switch. In the light mode the root element has no such attribute. The ten
   dark group colors are in src/data/books.ts. color-scheme makes the browser draw its own parts dark: the scroll
@@ -206,7 +205,7 @@ a {
 
 /*
   Narrow layout: src/screenLayout.ts decides it and App sets data-layout.
-  Do not add a width media query. docs/DESIGN.md section 4.1.
+  Do not add a width media query.
   The padding is smaller.
 */
 .app[data-layout='narrow'] .message,
@@ -237,13 +236,13 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* ---- Wall: the first page. docs/DESIGN.md sections 7.3 and 7.4, docs/TASKS.md Task 12. ---- */
+/* ---- Wall: the first page. ---- */
 /* The values are those of docs/prototype/index.html. src/wall/layout.ts gives the column widths. */
 
 .wall {
   box-sizing: border-box;
   min-height: 100svh;
-  /* The top bar is fixed. docs/DESIGN.md section 9.3. */
+  /* The top bar is fixed. */
   padding-top: 52px;
   background: var(--page);
   color: var(--ink);
@@ -259,7 +258,7 @@ a {
 /*
   Wide layout: the wall is in the center of the space below the bar. The inline padding of 24 px above
   and below is the smallest space. When the window is too low, the wall starts 24 px below the bar and
-  the page scrolls. docs/DESIGN.md section 9.3, docs/TASKS.md Task 22 step 4.
+  the page scrolls.
 */
 .wall[data-layout='wide'] .wall-inner {
   display: flex;
@@ -268,7 +267,7 @@ a {
   min-height: calc(100svh - 52px);
 }
 
-/* A scroll to a book name, and the focus from the keyboard, stop below the fixed top bar. Task 22 step 6. */
+/* A scroll to a book name, and the focus from the keyboard, stop below the fixed top bar. */
 html:has(.wall) {
   scroll-padding-top: 64px;
 }
@@ -306,7 +305,7 @@ html:has(.wall) {
 
 /*
   Hover: an underline in the full group color. The prototype lowers the opacity to 0.62, but that
-  puts each group color below the contrast of 4.5 to 1 of docs/DESIGN.md section 7.3.
+  puts each group color below the contrast of 4.5 to 1 of docs/DESIGN.md.
 */
 @media (hover: hover) {
   .wall-name:hover {
@@ -347,7 +346,7 @@ html:has(.wall) {
   margin-top: 0;
 }
 
-/* ---- The top bar of the wall, "Menu", and the menu panel. docs/DESIGN.md sections 9.2, 9.3, 9.6, and 28. ---- */
+/* ---- The top bar of the wall, "Menu", and the menu panel. ---- */
 /* The look of the top bar of the reading page, .rd-bar. The values of the menu panel are those of the renders in docs/screenshots/bar-design/. */
 
 .wall-bar {
@@ -377,7 +376,7 @@ html:has(.wall) {
   padding: 0 16px;
 }
 
-/* "Menu", at the right of the bar, in the two layouts. docs/DESIGN.md section 28.3 rule 1. */
+/* "Menu", at the right of the bar, in the two layouts. */
 .bar-menu {
   box-sizing: border-box;
   min-width: 24px;
@@ -440,7 +439,7 @@ html:has(.wall) {
 /*
   The rows of the menu panel of a page of the Reference section: the place for a check mark at the left, as a row of
   the translation list has. The row of the current page has the check mark and the weight 600. The row "Dark mode" has
-  the empty place, and its state stays at the right. docs/DESIGN.md sections 28.6 and 29.3 rule 6.
+  the empty place, and its state stays at the right.
 */
 .menu-row.menu-check {
   justify-content: flex-start;
@@ -463,7 +462,7 @@ html:has(.wall) {
 
 /*
   The row "Text size" of the menu panel of the reading page: the words, and the three sizes at the right.
-  If the sizes do not fit beside the words, they go on a line below. docs/TASKS.md Task 24 step 7.
+  If the sizes do not fit beside the words, they go on a line below.
 */
 .menu-size {
   display: flex;
@@ -514,7 +513,7 @@ html:has(.wall) {
 /*
   The menu panel of the wide layout: a pop-up below "Menu", with the look of the translation list of the wide
   layout: 340 px wide, 4 px below the bar, round corners of 12 px, the shadow, rows of 44 px with the hover
-  background, and no shade. The script sets its left side. docs/DESIGN.md section 28.3 rule 4, docs/TASKS.md Task 65.
+  background, and no shade. The script sets its left side.
 */
 .menu-panel[data-layout='wide'] {
   top: 56px;
@@ -567,7 +566,7 @@ html:has(.wall) {
   border-radius: 2px;
 }
 
-/* ---- Reading page: docs/DESIGN.md sections 7.5 and 7.6, docs/TASKS.md Task 13. ---- */
+/* ---- Reading page. ---- */
 /* The values are those of docs/prototype/index.html. */
 
 .reading {
@@ -605,7 +604,7 @@ html:has(.reading) {
   box-sizing: border-box;
   height: 52px;
   /*
-    Left, center, and right. docs/DESIGN.md section 9.2. The left part and the right part grow by the same
+    Left, center, and right. The left part and the right part grow by the same
     amount, so that the center is in the center of the window when the items fit. They do not shrink.
     When the items do not fit, only the center shrinks, and the book name ends with "…".
   */
@@ -639,7 +638,7 @@ html:has(.reading) {
   white-space: nowrap;
 }
 
-/* The center: the control of the chapter grid, a thin line, and the translation control. docs/DESIGN.md section 9.4. */
+/* The center: the control of the chapter grid, a thin line, and the translation control. */
 .rd-center {
   flex: 0 1 auto;
   display: flex;
@@ -781,10 +780,9 @@ html:has(.reading) {
 }
 
 /*
-  The translation list. docs/DESIGN.md section 9.5, docs/TASKS.md Task 22 step 10. The values are those
-  of the renders in docs/screenshots/bar-design/. Wide layout: a list below the translation control,
-  with no shade. The script sets its left side. Narrow layout: a panel below the bar, as the panel of
-  the chapter grid.
+  The translation list. The values are those of the renders in docs/screenshots/bar-design/. Wide layout: a list
+  below the translation control, with no shade. The script sets its left side. Narrow layout: a panel below the
+  bar, as the panel of the chapter grid.
 */
 .tr-list {
   position: fixed;
@@ -870,7 +868,6 @@ html:has(.reading) {
   The rows of the translation list: the name, and the line of the translation below it. A row is as high as
   its content, and 44 px or more, 48 px or more in the narrow layout. The check mark, the name, and the short
   name are at the top of the row.
-  docs/DESIGN.md section 14.3, docs/TASKS.md Task 33 step 4.
 */
 .tr-row.tr-line-row {
   align-items: flex-start;
@@ -936,10 +933,10 @@ html:has(.reading) {
 }
 
 /*
-  The text size. docs/DESIGN.md section 10.2, docs/TASKS.md Task 24 step 3. --rd-text-px is the size of
+  The text size. --rd-text-px is the size of
   the Bible text. --rd-scale is that size divided by the size of "Standard" in the same layout. The text
   of the chapter body and the passage text of the pop-up follow --rd-scale. With "Standard", --rd-scale
-  is 1, and each size is the size before Task 24.
+  is 1, and each size is the size that the site had before it had a text size.
 */
 .reading {
   --rd-text-px: 21px;
@@ -1112,7 +1109,7 @@ html:has(.reading) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  /* The 16 px below the facts: the space above the read-with list. docs/DESIGN.md section 17.7, Task 42. */
+  /* The 16 px below the facts: the space above the read-with list. */
   margin: 8px 0 16px;
 }
 
@@ -1138,7 +1135,7 @@ html:has(.reading) {
   font-size: 14px;
 }
 
-/* The link of the line "Where" to the map of the book: the look of "Scholars differ", 15 px. Task 40. */
+/* The link of the line "Where" to the map of the book: the look of "Scholars differ", 15 px. */
 .rd-where-link {
   display: inline-block;
   color: var(--c);
@@ -1153,7 +1150,7 @@ html:has(.reading) {
 
 /*
   The line "Video": each link to a video is a line of its own, with the look of the link of the line "Where".
-  Below the links, the credit to BibleProject, with a line at its left. docs/DESIGN.md section 17.3, Task 42.
+  Below the links, the credit to BibleProject, with a line at its left.
 */
 .rd-video-link {
   display: block;
@@ -1183,7 +1180,7 @@ html:has(.reading) {
 }
 
 /*
-  "About this chapter": the panel with the Biblica notes and the note credit. docs/DESIGN.md section 19.7, Task 47.
+  "About this chapter": the panel with the Biblica notes and the note credit.
   The line on the left side and the note credit show that the text has a different owner. The rules have two
   classes, so that the margin of the rule .rd-column p does not apply. The margin below a paragraph and the margin
   above a range label or the note credit meet, so the space there is 14 px.
@@ -1202,7 +1199,7 @@ html:has(.reading) {
 }
 
 /*
-  The content of an Aquifer note: the values of section 20.8, Task 48. A paragraph has 8 px below it, also in a list
+  The content of an Aquifer note. A paragraph has 8 px below it, also in a list
   item. 20 px from the left side of the text to the text of an item, and 6 px below each item. The marks of a list
   are those of the browser.
 */
@@ -1267,8 +1264,8 @@ html:has(.reading) {
 }
 
 /*
-  The study notes at the verses: the notes control after a group of blocks, and the block of notes. docs/DESIGN.md
-  section 20.8, Task 49. With the switch "Study notes" off, the page has no element .rd-study, so no rule here applies.
+  The study notes at the verses: the notes control after a group of blocks, and the block of notes.
+  With the switch "Study notes" off, the page has no element .rd-study, so no rule here applies.
   - The control is about 8 px below the last line of its group of blocks. The block before the control has no margin
     below it, and the control has the margin that the block had: the usual space of a paragraph, 0.9em of the text.
   - The control is 24 px high with 2 px above and below its line of 20 px, so its words are 8 px below the text.
@@ -1348,7 +1345,7 @@ html:has(.reading) {
 }
 
 /*
-  A link in a study note: a passage link or a note link. docs/DESIGN.md section 22.6, Task 55. Weight 600, the color
+  A link in a study note: a passage link or a note link. Weight 600, the color
   of the group of the book of the link, and no underline, but an underline with the pointer on it. The font, the size,
   and the line height are those of the note, and the link has no padding. The element is an a, not a button, so it
   breaks across two lines. The color name is in --d on the element, as in the cross-reference line.
@@ -1402,7 +1399,7 @@ html:has(.reading) {
 
 /*
   The added words of the King James Version: in italics, as in a printed copy. In a Psalm title, which
-  is in italics, the added words are upright. docs/DESIGN.md section 8.2, Task 21 step 8.
+  is in italics, the added words are upright.
 */
 .added {
   font-style: italic;
@@ -1415,7 +1412,7 @@ html:has(.reading) {
 /*
   Red letters: the words of the words-of-Jesus marks, in the chapter text and in the passage text of the
   pop-up. One attribute on .reading switches them. With red letters off, the words have the color of the
-  text around them. Only this rule uses the name --red-letters. docs/DESIGN.md section 11.4, Task 27 step 3.
+  text around them. Only this rule uses the name --red-letters.
 */
 .reading[data-red-letters='on'] .red-letters {
   color: var(--red-letters);
@@ -1448,7 +1445,7 @@ html:has(.reading) {
 
 /*
   A line with the style qr has the look of a q2 line: the same indent, and the same indent of its second line. It is
-  not at the right. The data keeps the style qr. docs/DESIGN.md section 30, docs/TASKS.md Task 68.
+  not at the right. The data keeps the style qr.
 */
 .rd-column .tb-q2,
 .rd-column .tb-qr {
@@ -1592,7 +1589,7 @@ html:has(.reading) {
   }
 }
 
-/* ---- Links on the reading page: docs/DESIGN.md section 7.7, docs/TASKS.md Task 14. ---- */
+/* ---- Links on the reading page. ---- */
 /* The values are those of docs/prototype/index.html. --d is the color of the group that a link goes to. */
 
 /* The line below the heading: "About this book" and the read-with list. */
@@ -1600,7 +1597,7 @@ html:has(.reading) {
   margin: -12px 0 30px;
   padding: 0 0 16px;
   border-bottom: 1px solid var(--line);
-  /* "About this book" and the read-with list keep their size with each text size. docs/DESIGN.md section 10.3. */
+  /* "About this book" and the read-with list keep their size with each text size. */
   font-size: var(--rd-base-px);
 }
 
@@ -2074,7 +2071,7 @@ html:has(.reading) {
 }
 
 /* Narrow layout. */
-/* The narrow paddings give "2 Thessalonians 3" and "Song of Solomon 8" space at 375 px. Task 22 step 8. */
+/* The narrow paddings give "2 Thessalonians 3" and "Song of Solomon 8" space at 375 px. */
 .app[data-layout='narrow'] .rd-books {
   padding-right: 6px;
 }
@@ -2137,8 +2134,8 @@ html:has(.reading) {
 }
 
 /*
-  The note in the pop-up of a note link: docs/DESIGN.md section 22.8, Task 55. A rule on the left as in a block of
-  notes, the note label, the content, and the short credit, with the values of section 20.8. A long note scrolls inside
+  The note in the pop-up of a note link: a rule on the left as in a block of notes, the note label, the content,
+  and the short credit, with the values of a block of notes. A long note scrolls inside
   the area, as the text area does, and then the area takes the keyboard focus.
 */
 .pop-note {
@@ -2189,8 +2186,8 @@ html:has(.reading) {
   font-size: 15px;
 }
 
-/* ---- Reference section: docs/DESIGN.md section 7.8, docs/TASKS.md Task 15. ---- */
-/* The values are those of docs/prototype/index.html. Task 17 moves the timeline into this section. */
+/* ---- Reference section. ---- */
+/* The values are those of docs/prototype/index.html. The timeline is in this section. */
 
 .ref-page {
   min-height: 100svh;
@@ -2202,8 +2199,7 @@ html:has(.reading) {
 
 /*
   The top bar: "Books" at the left, and "Menu" at the right, in the two layouts. The menu panel has the three pages.
-  The map page uses the same rules, with its link back to the book and no "Menu". docs/DESIGN.md section 28.6,
-  docs/TASKS.md Task 66.
+  The map page uses the same rules, with its link back to the book and no "Menu".
 */
 .ref-bar {
   position: sticky;
@@ -2408,7 +2404,7 @@ html:has(.reading) {
   text-decoration: none;
 }
 
-/* The switch "Cross-references" and the line steps of the Quotations page. docs/DESIGN.md sections 24.4 and 24.7, Tasks 59 and 60.
+/* The switch "Cross-references" and the line steps of the Quotations page.
    The switch has the form of the other switches: the name, and the state "On" or "Off" in the secondary ink. */
 .q-switch {
   display: flex;
@@ -2436,7 +2432,7 @@ html:has(.reading) {
   font-weight: 500;
 }
 /* The switch "Parallel passages" comes after the switch "Cross-references" or after its line steps. The negative top
-   margin of the first switch is only for the space below the first paragraph. docs/DESIGN.md section 25.4. */
+   margin of the first switch is only for the space below the first paragraph. */
 .q-switch ~ .q-switch {
   margin-top: 0;
 }
@@ -2451,7 +2447,7 @@ html:has(.reading) {
   font-size: 15px;
   font-weight: 600;
 }
-/* The line steps: six steps side by side, aligned at the bottom, 420 px wide at most. docs/DESIGN.md section 24.7. */
+/* The line steps: six steps side by side, aligned at the bottom, 420 px wide at most. */
 .q-steps-row {
   display: flex;
   align-items: flex-end;
@@ -2544,7 +2540,7 @@ html:has(.reading) {
   font: 500 16px Inrond, system-ui, sans-serif;
 }
 
-/* The timeline. docs/TASKS.md Task 17. src/reference/timelineLayout.ts places the names. */
+/* The timeline. src/reference/timelineLayout.ts places the names. */
 .tl-line {
   width: 100%;
 }
@@ -2731,7 +2727,7 @@ html:has(.reading) {
   text-underline-offset: 3px;
 }
 
-/* The two links to a summary video are a list of links alone, so each is a control of 24 px or more: the height of the line. Task 42. */
+/* The two links to a summary video are a list of links alone, so each is a control of 24 px or more: the height of the line. */
 .ref-main.sources-page .sources-video-links a {
   display: inline-block;
 }
@@ -2739,7 +2735,7 @@ html:has(.reading) {
 /*
   The section "The three translations": for each translation, the name, the short name, the line, and
   1 Corinthians 13:4 in the font of the Bible text, with a thin line at the left. The values are those of
-  the renders in docs/screenshots/translations-design/. docs/DESIGN.md section 14.4, docs/TASKS.md Task 33 step 5.
+  the renders in docs/screenshots/translations-design/.
 */
 .ref-main.sources-page .sources-versions {
   margin: 22px 0 70px;
@@ -2819,7 +2815,7 @@ html:has(.reading) {
   }
 }
 
-/* ---- The map page: docs/DESIGN.md sections 15.8 and 15.11, docs/TASKS.md Task 38. ---- */
+/* ---- The map page. ---- */
 
 /* Wide layout: the text column is 340 px wide, 80 px from the left. The map is 40 px to its right, 960 px wide
    at most, with 20 px to its right. The space at the left is 80 px, or half of the width of the window minus
@@ -2883,7 +2879,7 @@ html:has(.reading) {
 
 /* The switch for the places that are not certain: one line below the line "Map:", as wide as the text column. The
    words at the left, and the switch at the right: 38 by 22 px, with a white circle of 18 px. On: the group color.
-   Off: #8e8e93. docs/DESIGN.md section 15.11, "The switch for the places that are not certain", rule 1. */
+   Off: #8e8e93. "The switch for the places that are not certain", rule 1. */
 .map-switch {
   display: flex;
   align-items: center;
@@ -2980,7 +2976,7 @@ html:has(.reading) {
 }
 
 /* The zoom controls: at the upper right of the map, 12 px from the edges, two of 36 by 36 px, 4 px apart,
-   "+" above "−". docs/DESIGN.md section 15.11, "The zoom, Task 39", rule 1. */
+   "+" above "−". "The zoom", rule 1. */
 .map-zoom {
   position: absolute;
   top: 12px;

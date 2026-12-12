@@ -1,7 +1,6 @@
 // The wall: the first page. The 66 book names in the colors of their groups. A book name is the
-// only control for a book. docs/DESIGN.md section 7.4, docs/TASKS.md Task 12.
-// The top bar of the wall, and the wall in the center of the space below it: docs/DESIGN.md section 9.3,
-// docs/TASKS.md Task 22 steps 3 to 6.
+// only control for a book.
+// The top bar of the wall, and the wall in the center of the space below it.
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { plainClick } from '../book/links.ts'
@@ -86,7 +85,7 @@ export function WallPage({ books, layout }: { books: Book[]; layout: ScreenLayou
   const reducedMotion = useReducedMotion()
   const ready = widths !== null && screenWidth > 0
   // The wall clears the trail, by each way to the wall: "Books", the Back control of the browser, a link,
-  // or the address. docs/DESIGN.md section 7.7, docs/TASKS.md Task 23 step 5.
+  // or the address.
   useEffect(() => clearTrail(), [])
   const fitFor = (book: Book, columnWidth: number) => {
     const w = widths?.get(book.name)
@@ -118,7 +117,7 @@ export function WallPage({ books, layout }: { books: Book[]; layout: ScreenLayou
       <div className="wall-inner" style={{ width: s.wall, padding: `28px ${NARROW_PAD_PX}px 48px` }}>
         <nav aria-label="Books">
           {groupBlocks(books).map((block) => {
-            // A group with one book fills the full width. Task 12 step 7.
+            // A group with one book fills the full width.
             if (block.books.length === 1) {
               const book = block.books[0]
               return (
@@ -193,7 +192,6 @@ export function WallPage({ books, layout }: { books: Book[]; layout: ScreenLayou
  * The top bar of the wall. The left part and the center are empty. The right part is "Menu", in the two layouts.
  * The menu panel has the row "Dark mode", a thin line, and the three links to the pages of the Reference section:
  * a pop-up in the wide layout, and a panel with the shade in the narrow layout. The wall has no translation control.
- * docs/DESIGN.md sections 9.3, 28.4, and 29.3.
  */
 function WallBar({ layout }: { layout: ScreenLayout }) {
   return <BarWithMenu className="wall-bar" layout={layout} />

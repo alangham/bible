@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
-// The King James Version, the World English Bible, and the translation list. docs/DESIGN.md sections 8, 9.5,
-// and 13, docs/TASKS.md Task 21 step 11, Task 22 step 15, and Task 31 step 11. The axe-core checks with the
+// The King James Version, the World English Bible, and the translation list. The axe-core checks with the
 // King James Version and the World English Bible selected are in a11y.spec.ts.
 // The translation list opens from the translation control in the top bar of the reading page.
 
@@ -18,7 +17,7 @@ interface TextFile {
   chapters: { blocks: { k: string; c?: Item[] }[] }[]
 }
 
-/** The words of one verse in a data file: its strings, its added words, and its marked words (Task 26). */
+/** The words of one verse in a data file: its strings, its added words, and its marked words. */
 function dataVerse(folder: 'text' | 'text-kjv' | 'text-web', book: string, c: number, v: number): string {
   const text = JSON.parse(readFileSync(new URL(`../public/data/${folder}/${book}.json`, import.meta.url), 'utf8')) as TextFile
   let verse = 0
@@ -110,7 +109,7 @@ for (const vp of VIEWPORTS) {
       await expect(translationList(page).getByRole('button', { name: 'World English Bible' })).toHaveAttribute('aria-pressed', 'false')
       await page.keyboard.press('Escape')
       expect(await pageVerse(genesis, 1)).toBe('In the beginning God created the heavens and the earth.')
-      // Task 43: the translation control of the top bar is the one place that names the translation.
+      // The translation control of the top bar is the one place that names the translation.
       await expect(translationControl(page)).toHaveAccessibleName('Translation: Berean Standard Bible, BSB')
       await expect(genesis).toHaveAttribute('data-translation', 'bsb')
     })
@@ -304,7 +303,7 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// The World English Bible. docs/DESIGN.md section 13, docs/TASKS.md Task 31 step 11.
+// The World English Bible.
 
 /** The page errors of a page, from the time of the call. */
 function pageErrors(page: Page) {
@@ -373,7 +372,7 @@ for (const vp of VIEWPORTS) {
       await translationControl(page).click()
       const rows = translationList(page).getByRole('button')
       await expect(rows).toHaveCount(3)
-      // Since Task 33, the name of a row is the name of the translation and its line. docs/TASKS.md Task 33 step 4.
+      // The name of a row is the name of the translation and its line.
       await expect(rows.nth(0)).toHaveAccessibleName('Berean Standard Bible Today’s English, in a literary style. Between literal and thought for thought.')
       await expect(rows.nth(1)).toHaveAccessibleName('King James Version Older English, in the text of 1769: thee, thou, believeth.')
       await expect(rows.nth(2)).toHaveAccessibleName('World English Bible Today’s English, in an informal, spoken style. A fairly literal translation.')
@@ -491,8 +490,8 @@ for (const vp of VIEWPORTS) {
     })
 
     test('with the echo links on, Matthew 13:35 has no control for Romans 16:25; with the Berean Standard Bible it has one', async ({ page }) => {
-      // Task 64: with the OpenBible.info data of 2026-12-07, the limit of section 4.5 no longer keeps the link from
-      // 1 Timothy 3:16 to Romans 16:25, so 1 Timothy 3 has no such control in either translation. Before Task 64 this test also had 1 Timothy 3.
+      // With the OpenBible.info data of 2026-12-07, the limit on the OpenBible.info links no longer keeps the link from
+      // 1 Timothy 3:16 to Romans 16:25, so 1 Timothy 3 has no such control in either translation. An earlier version of this test also had 1 Timothy 3.
       for (const [book, c, bsb] of [
         ['matthew', 13, 1],
         ['1-timothy', 3, 0],
@@ -601,9 +600,8 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// docs/TASKS.md Task 43 step 4: the line of the control "About this book" has the control only. The translation
-// control of the top bar names the translation. docs/DESIGN.md section 5. From Task 47, the line has the control
-// "About this chapter" also, and still no name of a translation.
+// The line of the control "About this book" has the controls "About this book" and "About this chapter" only, and
+// no name of a translation. The translation control of the top bar names the translation.
 for (const vp of VIEWPORTS) {
   test(`Genesis 1, at ${vp.name}: the line of "About this book" has no text other than the controls, with each translation`, async ({ context }) => {
     // A new page for each translation: a second goto to the same address changes only the hash, and does not load the page again.
@@ -621,7 +619,7 @@ for (const vp of VIEWPORTS) {
         text: e.textContent!.replace(/\s+/g, ' ').trim(),
         control: e.querySelector('.rd-about-control')!.textContent!.replace(/\s+/g, ' ').trim(),
       }))
-      // From Task 47, the control "About this chapter" of Genesis 1 is on the same line: docs/DESIGN.md section 19.6.
+      // The control "About this chapter" of Genesis 1 is on the same line.
       expect(content).toEqual({
         children: ['BUTTON rd-about-control', 'BUTTON rd-about-control rd-chapter-control'],
         text: 'About this book ›About this chapter ›',

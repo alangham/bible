@@ -1,4 +1,4 @@
-// The trail: the passages that the reader visited by travel. docs/DESIGN.md sections 4.5 and 7.7.
+// The trail: the passages that the reader visited by travel.
 // It is on screen after the first travel. It lives for the browser tab (sessionStorage).
 // The last stop is the current stop. A selected stop removes the stops after it. The wall clears the trail.
 

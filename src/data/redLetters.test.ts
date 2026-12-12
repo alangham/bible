@@ -1,4 +1,4 @@
-// The red letters switch. docs/TASKS.md Task 27 step 8.
+// The red letters switch.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

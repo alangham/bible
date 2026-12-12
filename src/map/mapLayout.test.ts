@@ -1,4 +1,4 @@
-// docs/TASKS.md Task 38 step 3: the functions of the map page with no browser in them. docs/DESIGN.md section 15.11.
+// The functions of the map page with no browser in them.
 
 import { describe, expect, it } from 'vitest'
 import {
@@ -170,7 +170,7 @@ describe('the counts', () => {
     expect(countSentences('Joshua', file(places), [false, false, false])[1]).toBe('3 places are outside this map: Hazor, Kedesh.')
   })
 
-  // Task 38b step 7: N is the number of the places of the list that the 8 names shown do not stand for.
+  // N is the number of the places of the list that the 8 names shown do not stand for.
   it('gives the number of the other places after 8 names, so that the numbers of the sentence add up', () => {
     // Ezekiel: "Lud" two times in the list. 18 places, 17 names.
     const names = ['Cush', 'Eden', 'Tarshish', 'Put', 'Sheba', 'Thebes', 'Arabia', 'Beth-togarmah', 'Lud', 'Lud', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
@@ -269,7 +269,7 @@ describe('the priority rule', () => {
   it('gives bold to the three places with a dot or a triangle that the book names most', () => {
     const r = run([p('A', 20, 20, 9), p('R', 300, 20, 8, 'region'), p('B', 20, 100, 7), p('C', 20, 180, 6), p('D', 20, 260, 5)])
     expect(r.names.map((n) => n.style)).toEqual(['place-bold', 'region', 'place-bold', 'place-bold', 'place'])
-    // Task 38b step 8. Exodus: the mountain "Mount Sinai" with 12 verses is bold.
+    // Exodus: the mountain "Mount Sinai" with 12 verses is bold.
     const m = run([p('Egypt', 300, 20, 30, 'region'), p('Mount Sinai', 20, 20, 12, 'mountain'), p('Rameses', 20, 100, 4), p('Shur', 20, 180, 3), p('Baal-zephon', 20, 260, 2)])
     expect(m.names.map((n) => `${n.text} ${n.style}`)).toEqual([
       'EGYPT region',
@@ -280,7 +280,7 @@ describe('the priority rule', () => {
     ])
   })
 
-  // Task 38b step 9: a triangle is 3 px wider than the dot and 2 px higher, with its center on the position.
+  // A triangle is 3 px wider than the dot and 2 px higher, with its center on the position.
   it('gives a triangle of 10 by 9 px in the wide layout and 9 by 8 px in the narrow layout', () => {
     expect(triangleSize(3.5)).toEqual({ w: 10, h: 9 })
     expect(triangleSize(3)).toEqual({ w: 9, h: 8 })
@@ -301,8 +301,8 @@ describe('the priority rule', () => {
   })
 })
 
-// docs/TASKS.md Task 39 step 1: two corrections of the first view, "The drawing" rules 4 and 5 of section 15.11.
-describe('the corrections of Task 39', () => {
+// Two corrections of the first view: "The drawing", rules 4 and 5.
+describe('two corrections of the first view', () => {
   const measure: Measure = (text) => ({ w: text.length * 6, h: 12, ascent: 10 })
   const view = { width: 400, height: 300, k: 100, c: 1, lon: 0, lat: 0 }
   const p = (name: string, x: number, y: number, verses: number, kind: MapPlace['kind'] = 'place', sure = true) =>
@@ -342,7 +342,6 @@ describe('the corrections of Task 39', () => {
   })
 })
 
-// docs/TASKS.md Task 39 step 4: "The zoom, Task 39" of section 15.11.
 describe('the zoom', () => {
   const R2: Box = [29.5, 37.0, 27.5, 34.2]
   const R3: Box = [20.5, 31.5, 35.0, 42.0]
@@ -437,7 +436,6 @@ describe('the zoom', () => {
   })
 })
 
-// docs/TASKS.md Task 39b step 2: the switch for the places that are not certain, section 15.11.
 describe('the switch for the places that are not certain', () => {
   const file = (places: MapPlace[]): MapBook => ({ book: 'x', region: 'r1', named: places.length, places, inSettlement: [], noPosition: [] })
   const places = [
@@ -448,7 +446,7 @@ describe('the switch for the places that are not certain', () => {
     place('Salt Sea', 35.5, 31.5, 4, 'water'),
   ]
 
-  it('takes out a place and a mountain that are not certain, and keeps a region and a water (Task 39d)', () => {
+  it('takes out a place and a mountain that are not certain, and keeps a region and a water', () => {
     expect(withoutUncertain(places).map((p) => p.name)).toEqual(['Hazor', 'Geshur', 'Salt Sea'])
     const red = [place('Red Sea', 33, 28, 4, 'water', false), place('Arabia', 40, 25, 1, 'region', false)]
     expect(withoutUncertain(red)).toEqual(red)
@@ -469,7 +467,7 @@ describe('the switch for the places that are not certain', () => {
     expect(run(withoutUncertain(near))).toEqual(['Ziph'])
   })
 
-  it('counts only the dots and the triangles in the first view (Task 39d)', () => {
+  it('counts only the dots and the triangles in the first view', () => {
     // Madon, a place, and Mount Halak, a mountain, count. Geshur, a region, does not.
     expect(uncertainInView(places, [true, true, true, true, true])).toBe(2)
     expect(uncertainInView(places, [true, true, false, true, true])).toBe(1)
@@ -496,7 +494,6 @@ describe('the switch for the places that are not certain', () => {
   })
 })
 
-// docs/TASKS.md Task 39b steps 1 and 3: the lines stop at a name, and the double tap, section 15.11.
 describe('the lines at a name, and the double tap', () => {
   it('makes the box where the lines stop 2 px wider at the left and at the right', () => {
     expect(nameCut({ x: 100, y: 50, w: 40, h: 15 })).toEqual({ x: 98, y: 50, w: 44, h: 15 })

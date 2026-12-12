@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// The band: round corners of 3 px in its four places. docs/DESIGN.md section 7.4, docs/TASKS.md Task 32 step 4.
+// The band: round corners of 3 px in its four places.
 // The four places: the wall, the heading of a book on the reading page, the pop-up, and the Quotations page.
 
 import { expect, test, type Locator } from '@playwright/test'

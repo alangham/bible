@@ -1,4 +1,4 @@
-// The geometry of the quotation diagram. docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 step 4.
+// The geometry of the quotation diagram.
 // The values are those of the function renderQuotes in docs/prototype/index.html.
 // - The 66 book names are around a circle in Bible order, in their groups, with a gap between groups.
 // - An arc in the group color is behind each group.
@@ -21,8 +21,8 @@ export interface DiagramSize {
   /** The width of a line for 1 or 2 links, 3 to 9 links, and 10 links or more. */
   lineWidths: [number, number, number]
   /**
-   * The least height of the hit area of a name. Wide: 24, the target size of docs/DESIGN.md section 7.3.
-   * Narrow: 0, because the names use the exception "Equivalent" of WCAG 2.5.8 (section 7.8).
+   * The least height of the hit area of a name. Wide: 24, the target size of the site.
+   * Narrow: 0, because the names use the exception "Equivalent" of WCAG 2.5.8.
    */
   minHit: number
 }
@@ -31,7 +31,6 @@ export interface DiagramSize {
  * The height of the hit area of a name: the room of one book along the circle at the start of the
  * name, 24 px at most, and `minHit` at least. On the wide diagram the room is about 23.6 px, so the
  * hit area is 24 px, and two hit areas next to each other overlap by less than 1 px at their inner end.
- * docs/TASKS.md Task 18 step 2.
  */
 export function hitHeight(size: DiagramSize, unit: number): number {
   return Math.max(size.minHit, Math.min(24, unit * (size.r + size.labelGap)))
@@ -167,13 +166,12 @@ export function quotationLists(books: Book[], pairs: QuotationPair[], id: string
   }
 }
 
-// The cross-reference lines (docs/DESIGN.md section 24) and the parallel lines (section 25) are both pairs of books
+// The cross-reference lines and the parallel lines are both pairs of books
 // with a count `n` and no direction. The functions below work for both kinds: the lines at a limit, the books with no
 // line, the line steps, and the group of the list of a book.
 
 /**
  * The lines at a limit: the pairs with `limit` or more in `n`. The order of the file stays.
- * docs/DESIGN.md section 24.7 rule 1, and section 25.3 rule 8.
  */
 export function linesAtLimit(pairs: CrossrefPair[], limit: number): CrossrefPair[] {
   return pairs.filter((p) => p.n >= limit)
@@ -181,7 +179,7 @@ export function linesAtLimit(pairs: CrossrefPair[], limit: number): CrossrefPair
 
 /**
  * The books with no line of one kind at a limit, in Bible order. A book with a line of a different kind but no line of
- * this kind is one of them. docs/DESIGN.md sections 24.4 and 25.4.
+ * this kind is one of them.
  */
 export function booksWithNoLine(books: Book[], pairs: CrossrefPair[], limit: number): Book[] {
   const lined = new Set<string>()
@@ -192,16 +190,16 @@ export function booksWithNoLine(books: Book[], pairs: CrossrefPair[], limit: num
   return books.filter((b) => !lined.has(b.id))
 }
 
-/** The six limits of the line steps of the cross-reference lines, few lines first. docs/DESIGN.md section 24.7 rule 1. */
+/** The six limits of the line steps of the cross-reference lines, few lines first. */
 export const LINE_STEP_LIMITS = [50, 20, 10, 5, 3, 1] as const
 
-/** The limit of the first selected step of the cross-reference lines. docs/DESIGN.md section 24.7 rule 3. */
+/** The limit of the first selected step of the cross-reference lines. */
 export const FIRST_LINE_STEP_LIMIT = 10
 
-/** The five limits of the line steps of the parallel lines, few lines first. docs/DESIGN.md section 25.3 rule 8. */
+/** The five limits of the line steps of the parallel lines, few lines first. */
 export const PARALLEL_STEP_LIMITS = [10, 5, 3, 2, 1] as const
 
-/** The limit of the first selected step of the parallel lines. docs/DESIGN.md section 25.3 rule 8. */
+/** The limit of the first selected step of the parallel lines. */
 export const FIRST_PARALLEL_STEP_LIMIT = 3
 
 /** One of the line steps: its limit, the count of lines at the limit, and the count of books with no such line. */
@@ -213,8 +211,7 @@ export interface LineStep {
 
 /**
  * The line steps of one kind of line, in the order of `limits`. The counts come from the file, not from a person.
- * docs/DESIGN.md section 24.7 rules 1 and 2, and section 25.3 rule 8. (The function lineStep above is a different
- * thing: the count step of the width of a line.)
+ * The function lineStep above is a different thing: the count step of the width of a line.
  */
 export function lineSteps(books: Book[], pairs: CrossrefPair[], limits: readonly number[]): LineStep[] {
   return limits.map((limit) => ({
@@ -226,7 +223,7 @@ export function lineSteps(books: Book[], pairs: CrossrefPair[], limits: readonly
 
 /**
  * The group of one kind of line in the list of a book: the books with a line to it. Highest `n` first, then Bible
- * order. `lines` are the lines at the selected limit. docs/DESIGN.md section 24.3 rule 9, and section 25.3 rule 9.
+ * order. `lines` are the lines at the selected limit.
  */
 export function pairList(books: Book[], lines: CrossrefPair[], id: string): { book: Book; n: number }[] {
   const order = new Map(books.map((b, i) => [b.id, i]))
@@ -242,7 +239,7 @@ export function crossrefWidth(size: DiagramSize, n: number): number {
   return Math.max(0.6, Math.round(size.lineWidths[lineStep(n)] * 0.55 * 1000) / 1000)
 }
 
-/** The width of a parallel line: the quotation line width of the same count step. docs/DESIGN.md section 25.4. */
+/** The width of a parallel line: the quotation line width of the same count step. */
 export function parallelWidth(size: DiagramSize, n: number): number {
   return size.lineWidths[lineStep(n)]
 }

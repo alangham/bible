@@ -1,4 +1,4 @@
-// The map data of public/data/map/. docs/TASKS.md Task 37 step 7, docs/DESIGN.md section 15.9.
+// The map data of public/data/map/. docs/DESIGN.md.
 // scripts/build-map.mjs writes the files.
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -65,16 +65,16 @@ describe('the map data', () => {
       expect(f.named, b.book).toBe(f.places.length + f.inSettlement.length + f.noPosition.length)
       for (const p of f.places) {
         expect(['place', 'region', 'mountain', 'water'], `${b.book} ${p.name}`).toContain(p.kind)
-        // The range of step 7: -10 to 70 degrees east, 10 to 50 degrees north.
+        // The range: -10 to 70 degrees east, 10 to 50 degrees north.
         if (p.lon < -10 || p.lon > 70 || p.lat < 10 || p.lat > 50) outside.push(`${b.book} ${p.name} ${p.lon},${p.lat}`)
       }
-      // The order of step 4: the most verses first. The second key, the order of ancient.jsonl, is not in the file.
+      // The order: the most verses first. The second key, the order of ancient.jsonl, is not in the file.
       for (let i = 1; i < f.places.length; i++) expect(f.places[i - 1].verses, `${b.book} ${f.places[i].name}`).toBeGreaterThanOrEqual(f.places[i].verses)
     }
     expect(outside).toEqual([])
   })
 
-  // docs/TASKS.md Task 38b step 4, docs/DESIGN.md section 15.9 rule 7: no place with the name of a direction.
+  // docs/DESIGN.md, rule 7 of the places of a book: no place with the name of a direction.
   it('has no place with the name "East", "North", or "South" in a list of a book file', () => {
     const directions = ['East', 'North', 'South']
     for (const { book } of index.books) {
@@ -87,7 +87,7 @@ describe('the map data', () => {
     expect(bookFile('daniel').named).toBe(21)
   })
 
-  it('has the numbers of step 6 for Exodus, Acts, and Proverbs', () => {
+  it('has the numbers for Exodus, Acts, and Proverbs', () => {
     // Columns: named, the places with a position, the places with a score below 500. The places inside a settlement
     // have a position. In these three books, no place inside a settlement has a score below 500.
     const numbers = (id: string) => {

@@ -1,9 +1,9 @@
-// The groups of blocks of a chapter, and the group of blocks of each study note. docs/DESIGN.md section 20.8,
-// docs/TASKS.md Task 49 step 2. scripts/build-study-notes.mjs runs these two rules on the Berean data, and it writes
+// The groups of blocks of a chapter, and the group of blocks of each study note, by the two rules of docs/DESIGN.md.
+// scripts/build-study-notes.mjs runs these two rules on the Berean data, and it writes
 // the result into public/data/study/. The page does not run them. src/data/studyGroups.test.ts tests them.
 //
-// A group of blocks is a set of text blocks that the reader sees as one paragraph or one stanza. Section 20.8 and
-// Task 49 say "group". In this code, "group" has that meaning only in the name StudyGroup.
+// A group of blocks is a set of text blocks that the reader sees as one paragraph or one stanza. docs/DESIGN.md
+// says "group". In this code, "group" has that meaning only in the name StudyGroup.
 
 /** The parts of a block of public/data/text/ that the rule uses. */
 export interface RuleBlock {
@@ -12,7 +12,7 @@ export interface RuleBlock {
   c?: unknown[]
 }
 
-/** The kinds of the styles of a text block: point 2 of section 20.8. */
+/** The kinds of the styles of a text block: point 2 of the rule of the groups of blocks. */
 const KIND: Record<string, 'prose' | 'poetry' | 'list' | 'title'> = {
   p: 'prose',
   pmo: 'prose',
@@ -38,7 +38,7 @@ export function versesOfBlock(block: RuleBlock): number[] {
   return (block.c ?? []).flatMap((item) => (item && typeof item === 'object' && typeof (item as { v?: unknown }).v === 'number' ? [(item as { v: number }).v] : []))
 }
 
-/** The groups of blocks of a chapter, by the six points of section 20.8. A style that is not in point 2 stops the rule. */
+/** The groups of blocks of a chapter, by the six points of the rule. A style that is not in point 2 stops the rule. */
 export function groupsOfChapter(blocks: readonly RuleBlock[]): StudyGroup[] {
   const groups: StudyGroup[] = []
   /** The open group and the kinds of its blocks. Null after a block that is not a text block: point 1. */
@@ -80,7 +80,7 @@ export interface RuleNote {
 
 /**
  * The group of blocks of a note, in the chapter of its first verse: the index of the group in groupsOfChapter, or
- * null for a note of "About this chapter" of that psalm. The four points of the second rule of section 20.8.
+ * null for a note of "About this chapter" of that psalm. The four points of the second rule of docs/DESIGN.md.
  * `aboutHere` is true when "About this chapter" of the chapter of the first verse shows the note: point 1.
  */
 export function groupOfNote(note: RuleNote, groups: readonly StudyGroup[], aboutHere: boolean): number | null {
@@ -112,7 +112,7 @@ function startsOfBlock(block: RuleBlock): number[] {
 
 /**
  * The Berean block of each block of a chapter of the King James Version or of the World English Bible: its index in
- * the Berean blocks. From section 8.3 of docs/DESIGN.md, a text block of these translations has the style of its
+ * the Berean blocks. From docs/DESIGN.md, a text block of these translations has the style of its
  * Berean block and holds the verses that start in that block, and the other blocks are those of the Berean data in
  * the same order. So:
  * - A text block with a verse goes to the Berean block where its first verse starts. Zechariah 12:1 is a title block

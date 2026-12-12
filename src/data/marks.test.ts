@@ -1,7 +1,7 @@
-// The marks of the words of Jesus in the site data. docs/TASKS.md Task 26 step 8, docs/DESIGN.md section 11.
+// The marks of the words of Jesus in the site data. docs/DESIGN.md.
 //
 // The test reads the marks of the source files with code of its own, not with the code of
-// scripts/build-text.mjs, scripts/build-text-kjv.mjs, or scripts/build-text-web.mjs. The World English Bible: Task 30 step 8.
+// scripts/build-text.mjs, scripts/build-text-kjv.mjs, or scripts/build-text-web.mjs.
 
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,7 +21,7 @@ const kjvFiles = readdirSync(join(root, 'sources/kjv/usfm'))
   .sort()
 const codes = kjvFiles.map((f) => /^\d+-(\w{3})eng-/.exec(f)![1])
 
-/** The exception of docs/DESIGN.md section 11.3: the words that the site does not mark. A list of the test's own. */
+/** The exception of docs/DESIGN.md: the words that the site does not mark. A list of the test's own. */
 const KJV_NOT_MARKED: Record<string, string> = { 'mark 12:37': ' And the common people heard him gladly.' }
 
 // ---- the data: for each verse, its words, each with a flag for a mark ----
@@ -242,7 +242,7 @@ describe('marks of the words of Jesus', () => {
     expect(SOURCE.web.size).toBe(2059)
   })
 
-  it('has the numbers of verses "all" and "part" of the report of Task 25, with Mark 12:37 of the King James Version as "part"', () => {
+  it('has the numbers of verses "all" and "part" of docs/reviews/task-25-words-of-jesus-report.md, with Mark 12:37 of the King James Version as "part"', () => {
     const count = (k: Key) => {
       const n = { all: 0, part: 0, none: 0 }
       for (const segs of VERSES[k].values()) n[classOf(segs)]++
@@ -254,7 +254,7 @@ describe('marks of the words of Jesus', () => {
     expect({ all: kjv.all, part: kjv.part }).toEqual({ all: 1401, part: 627 })
   })
 
-  it('has the numbers of verses "all" and "part" of the report of Task 29 for the World English Bible', () => {
+  it('has the numbers of verses "all" and "part" of docs/reviews/task-29-web-report.md for the World English Bible', () => {
     const n = { all: 0, part: 0, none: 0 }
     for (const segs of VERSES.web.values()) n[classOf(segs)]++
     expect({ all: n.all, part: n.part }).toEqual({ all: 1405, part: 654 })

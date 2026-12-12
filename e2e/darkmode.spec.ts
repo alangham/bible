@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // The dark mode: the switch, the dark colors on each page, and the mode before the first paint.
-// docs/DESIGN.md section 18, docs/TASKS.md Task 45 step 10. The tests run at 1440 by 900 px and at 390 by 844 px.
+// The tests run at 1440 by 900 px and at 390 by 844 px.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -15,7 +15,7 @@ const KEY = 'bible-dark-mode'
 /** The WCAG rules that axe-core checks, as in a11y.spec.ts. */
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
-/** The colors of docs/DESIGN.md sections 18.5 and 18.11, as the browser gives them. */
+/** The colors of the dark mode and the light mode, as the browser gives them. */
 const DARK_PAGE = 'rgb(28, 28, 30)'
 const DARK_INK = 'rgb(245, 245, 247)'
 const LIGHT_PAGE = 'rgb(255, 255, 255)'
@@ -27,7 +27,7 @@ const DARK_COAST = 'rgb(85, 81, 74)'
 const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The dark mode switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+/** The dark mode switch: the row in the menu panel, in the two layouts. */
 const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 
 /** The attribute of the mode on the root element: "dark", or null in the light mode. */
@@ -53,7 +53,7 @@ async function openSwitch(page: Page) {
   await expect(menuPanel(page)).toBeVisible()
 }
 
-/** The 13 views of step 1 of Task 44: each opens its view, with the mode that the storage has. */
+/** The 13 views: each opens its view, with the mode that the storage has. */
 const VIEWS: { name: string; open: (page: Page) => Promise<void> }[] = [
   { name: 'the wall', open: async (p) => { await p.goto('./#/'); await expect(p.locator('main.wall[data-ready="true"]')).toBeVisible() } },
   {
@@ -225,7 +225,7 @@ for (const vp of VIEWPORTS) {
       await page.addInitScript((k) => localStorage.setItem(k, 'on'), KEY)
       await page.goto('./#/book/matthew/5')
       await expect(chapter(page, 'matthew', 5)).toHaveAttribute('data-loaded', 'true')
-      // The text of the band has the color of the page. docs/DESIGN.md section 18.4.
+      // The text of the band has the color of the page.
       await expect(chapter(page, 'matthew', 5).locator('.rd-band')).toHaveCSS('color', DARK_PAGE)
       await expect(chapter(page, 'matthew', 5).locator('.red-letters').first()).toHaveCSS('color', DARK_RED_LETTERS)
       await page.goto('./#/')
@@ -353,22 +353,22 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// From Task 65, the dark mode switch is a row of the menu panel in the two layouts, and the text list is removed with
-// its test. docs/DESIGN.md section 28.5.
+// The dark mode switch is a row of the menu panel in the two layouts, and the text list is removed with
+// its test.
 test.describe('the dark mode switch, its place in the menu panel', () => {
   for (const size of [WIDE, NARROW]) {
     test(`the menu panel: "Dark mode" is the row below "Red letters", with no line between, at ${size.width} px`, async ({ page }) => {
       await openChapter(page, size, 'john', 3)
       await openSwitch(page)
-      // From Task 49, the row "Study notes" is below "Dark mode".
+      // The row "Study notes" is below "Dark mode".
       const order = await menuPanel(page).evaluate((el) => [...el.children].slice(0, 6).map((c) => (c.classList.contains('menu-rule') ? 'line' : c.textContent?.slice(0, 11))))
       expect(order).toEqual(['Echo linksO', 'Text sizeSt', 'Red letters', 'Dark modeOf', 'Study notes', 'line'])
     })
   }
 })
 
-// From Task 67, the wall and the pages of the Reference section have the dark mode switch in the menu panel also: the
-// row "Dark mode", a thin line, then the three links. docs/DESIGN.md sections 29.3 and 29.7.
+// The wall and the pages of the Reference section have the dark mode switch in the menu panel also: the
+// row "Dark mode", a thin line, then the three links.
 const MENU_PAGES = [
   { name: 'the wall', hash: '#/', part: 'main.wall[data-ready="true"]', check: false },
   { name: 'the page "Timeline"', hash: '#/timeline', part: '.ref-page', check: true },
@@ -407,7 +407,7 @@ for (const vp of VIEWPORTS) {
         expect(row.height).toBe(isWide(page) ? 44 : 48)
         await expect(menuPanel(page).locator(':scope > .menu-rule')).toHaveCount(1)
         // The words "Dark mode" start at the same place as the page names on a page of the Reference section, and at
-        // the left side of the row on the wall. docs/DESIGN.md section 29.3 rule 6.
+        // the left side of the row on the wall.
         const starts = await menuPanel(page).evaluate((el) =>
           [...el.querySelectorAll('.menu-row')].map((r) => {
             const text = [...r.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim() !== '')!

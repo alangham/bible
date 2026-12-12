@@ -1,15 +1,15 @@
-// Where each book name goes on the wall. docs/DESIGN.md section 7.4, docs/TASKS.md Task 12 step 7.
+// Where each book name goes on the wall.
 // src/screenLayout.ts decides the wide or the narrow layout. This file gives the sizes of each.
 // The values are those of the function `renderWall` in docs/prototype/index.html.
 
 import type { Book, GroupName } from '../data/books.ts'
 
-/** The number of books in each of the five columns of the wide layout, in Bible order. docs/DESIGN.md section 4.1. */
+/** The number of books in each of the five columns of the wide layout, in Bible order. */
 export const WIDE_COLUMNS = [13, 14, 12, 14, 13]
 
 /** The wall is this wide at most in the wide layout, padding included, in px. */
 export const WIDE_MAX_PX = 1320
-/** The wall is this wide at most in the narrow layout, in px. docs/DESIGN.md section 7.4. */
+/** The wall is this wide at most in the narrow layout, in px. */
 export const NARROW_MAX_PX = 520
 /** The side padding and the gap between the two columns of a block, in the narrow layout, in px. */
 export const NARROW_PAD_PX = 20
@@ -43,7 +43,7 @@ export function wideColumns(books: Book[]): Book[][] {
   return columns
 }
 
-/** The text of the band of a group. The band of "History (Acts)" says "History". Task 12 step 6. */
+/** The text of the band of a group. The band of "History (Acts)" says "History". */
 export function bandLabel(group: GroupName): string {
   return group === 'History (Acts)' ? 'History' : group
 }
@@ -62,7 +62,7 @@ export function groupBlocks(books: Book[]): { group: GroupName; books: Book[] }[
 /**
  * The number of names in the first of the two columns of a narrow block, so that the two columns
  * have almost the same height. `heights` are the line heights of the names in Bible order.
- * Arthur decided this rule on 2026-11-14. docs/DESIGN.md section 7.4.
+ * Arthur decided this rule on 2026-11-14.
  */
 export function balancedSplit(heights: number[]): number {
   const total = heights.reduce((a, b) => a + b, 0)

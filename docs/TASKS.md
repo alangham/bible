@@ -66,3 +66,95 @@ Done when:
 Stop and report. In the report to Arthur, give the count of confirmed findings of each kind, and the five findings that you judge the most important.
 
 ---
+
+## Task 72. The new design file replaces the old one, and the code has no pointer to a section or a task
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: `docs/DESIGN-NEW.md` becomes `docs/DESIGN.md`, the design. The old file becomes `docs/DESIGN-HISTORY.md`, a record. `CLAUDE.md` and the agent files refer to the chapters of the new file. No comment and no test title in the code gives a section number or a task number. No code changes: the built files are the same, byte for byte. Nothing shows on the site.
+
+Arthur decided on 2026-12-12: the design file has one set of rules, in the order of the parts of the site, with no history. The designer wrote `docs/DESIGN-NEW.md` with 17 chapters. Task 71 compared it with the old file, and the designer corrected the new file for its findings. Arthur also decided that a comment in the code must not point to a section number of a document that changes. The code has approximately 606 lines with a section number and 465 references to a task number, in `src/`, `e2e/`, and `scripts/`. No rule asked for them.
+
+WARNING: Do not change a line of code. This task changes comments, the titles of tests, and `.md` files only. The one exception is step 6a, in one test file. If a different step needs a change of code, stop and ask Arthur.
+
+WARNING: Do not change a word of a chapter of the new design file. This task changes only its first lines, in step 2.
+
+Steps:
+
+1. Before you change a file, run `npm run build`. Record the name and the SHA-256 of each file in `dist/assets/` and of `dist/index.html`. Run `npm test` and `npm run test:e2e`, and record the number of tests of each run.
+2. Change the names of the two files with `git mv`: `docs/DESIGN.md` to `docs/DESIGN-HISTORY.md`, then `docs/DESIGN-NEW.md` to `docs/DESIGN.md`. In the new `docs/DESIGN.md`, replace the lines between the title and the heading `## 1. Principles and scope` with these two paragraphs:
+
+   > This file has the current rules only. It has one chapter for each part of the site. A new decision changes its chapter in place. The date and the reason of a decision go to `docs/DESIGN-HISTORY.md`, not into this file.
+   >
+   > `docs/DESIGN-HISTORY.md` is the design file as it was until 2026-12-12, with its 30 sections. `docs/TASKS-DONE.md` and the files in `docs/reviews/` refer to the sections of that file.
+
+   In `docs/DESIGN-HISTORY.md`, add this paragraph below the title, and change nothing else:
+
+   > WARNING: This file is a record. It is not the design. It is the design file as it was until 2026-12-12. `docs/DESIGN.md` is the design. Do not read this file to do a task.
+
+3. Change `CLAUDE.md`:
+   - Remove the paragraph that starts "Where two sections of `docs/DESIGN.md` differ" and the seven list items below it.
+   - Change each reference to a section of `docs/DESIGN.md` to the chapter of the table below. Write "chapter 10 of `docs/DESIGN.md`", not a subsection number. Where a sentence then names one chapter two times, write it one time.
+   - In "Files you must read before you do work", item 1: a heading of level 2 is one chapter. The example is `## 3. Top bar, panels, and settings`. Write "chapter" where the item says "section".
+   - Add `docs/DESIGN-HISTORY.md` to the sentence that says which files a session does not read to do a task.
+   - Change the sentence "Do not add a sentence for each task or for each section to this file. A task names the sections that it uses." to say "chapter" and "chapters". Remove the sentence after it about the list that was here.
+   - In step 9 of "How to work", the sentence "No build file and no test reads these files." is false: `src/data/videos.test.ts` reads `docs/DESIGN.md`. Change the exception: it does not apply to a change of `docs/DESIGN.md`. A change of `docs/DESIGN.md` needs `npm test`.
+   - Add these three hard rules, with these words:
+     - "A comment in the code gives the rule or the reason in its own words. A comment and a test title do not give a section number or a chapter number of a design file, and they do not give a task number."
+     - "A new design decision changes its chapter of `docs/DESIGN.md` in place. Do not add a section for a decision. The date and the reason of a decision go to `docs/DESIGN-HISTORY.md`."
+     - "`docs/DESIGN.md` has no date, no reason, no name of a person, no task number, and no words such as \"as built\"."
+
+   | Old section in `CLAUDE.md` or in an agent file | New chapter |
+   |---|---|
+   | 4.2 | 9 |
+   | 4.5, 13.4 | 7 |
+   | 7, for the size of a control | 16 |
+   | 7.6, 8.5, 10, 10.5 | 5 |
+   | 8, 8.2, 11, 11.3, 13 | 6 |
+   | 12 | 15 |
+   | 15 | 11 |
+   | 16, 18.11, and 18 for the colors | 2 |
+   | 17, 17.3, 17.5 | 8 |
+   | 19, 19.4, 19.8, 20, 20.3, 20.5, 20.6, 20.8, 22, 22.3, 22.8 | 10 |
+   | 20.7, 28, 29, and 18 for the dark mode switch | 3 |
+   | 23.5 | 9 |
+   | 25, 26 | 13 |
+
+4. Change the agent files in `docs/agents/`, then copy `reviewer.md` and `accuracy-reviewer.md` over the files of the same name in `.claude/agents/`:
+   - Each reference to a section of `docs/DESIGN.md` becomes its chapter, by the table of step 3.
+   - `reviewer.md`, check 5: remove the two sentences about section 7 and the sections that it replaces.
+   - In the paragraphs that tell an agent which parts to read: "chapter" in place of "section", and the example heading `## 3. Top bar, panels, and settings`.
+   - `issue-tracker.md`: "The task names each chapter of `docs/DESIGN.md` that the agent must read."
+5. In `docs/BACKLOG.md`, `docs/POLISH.md`, `docs/TIMELINE-ESTIMATES.md`, and `docs/prototype/README.md`: where a sentence gives a section number of `docs/DESIGN.md`, change the file name to `docs/DESIGN-HISTORY.md`. Keep the number. Do not change `docs/TASKS-DONE.md` or a file in `docs/reviews/`.
+6. Remove the pointers from the code: `src/`, `e2e/`, `scripts/`, and `index.html`. Use one agent for each folder, so that the main session does not read each file. For each comment and each test title that gives a section number of a design file, or a task number:
+   - Remove the pointer.
+   - If the other words of the comment give the rule or the reason, keep them.
+   - If the comment has no other content, write the rule in a few words. Find the rule in the new `docs/DESIGN.md`: search for the key words of the code. If the code is clear without a comment, remove the comment.
+   - Do not write a chapter number in place of the section number.
+   - A path is not a pointer. Keep a path such as `docs/reviews/task-36-map-report.md`, `docs/screenshots/task-49/`, or `resources/fonts/task-41/`.
+   - Keep a comment that names `docs/DESIGN.md` with no number, if it helps. Example: "The dark values: `docs/DESIGN.md`, the table of the value of each name."
+   - Before you change a test title, search for each place that uses the title: a snapshot name, a screenshot name, a `--grep` value, a list in a different test. Change those places also, or keep the title and remove only the pointer words.
+6a. The one change of code. The unit test `src/data/videos.test.ts` reads `docs/DESIGN.md`: it takes the video list between the headings `### 17.5 The video list` and `### 17.6`, and it takes the words of the credit from the sentence that starts "The credit is these words, with no change:". In the new file, the video list is between the headings `### 8.4 The video list` and `### 8.5`, and the sentence of the credit has the same words. Change the two heading strings in the test. Change nothing else in the test, apart from its comments and its titles by step 6. The test must pass with its 73 rows and its SHA-256. Search `src/`, `e2e/`, and `scripts/` for each other place that reads a file of `docs/`, and report it. The designer found no other one.
+7. Check that no pointer stays. These searches must give no line, apart from paths:
+   - `grep -rnE "[Ss]ections? [0-9]" src e2e scripts index.html`
+   - `grep -rnE "Task [0-9]" src e2e scripts index.html`
+   Give each line that stays in the report, with the reason.
+8. Check that no code changed. Run `npm run build`. Each file in `dist/assets/` and `dist/index.html` must have the name and the SHA-256 of step 1. If a file differs, find the cause and correct it. A changed comment does not change a built file. Do not continue with a difference that you cannot explain.
+9. Run `npm run lint`, `npm test`, and `npm run test:e2e`. The number of tests of each run must be the number of step 1. Record the name and the error of a test that fails before a new run.
+10. Run the `reviewer` agent on the changes. Tell it that the task changes comments, test titles, and `.md` files only, and that it must list each changed line that is code.
+11. Set the status of this task to `DONE`. Commit and push, by "How to work" in `CLAUDE.md`. Include `.claude/agents/reviewer.md` and `.claude/agents/accuracy-reviewer.md` in the commit.
+
+Done when:
+
+- `docs/DESIGN.md` is the file with 17 chapters, and `docs/DESIGN-HISTORY.md` is the old file with the one new paragraph.
+- `CLAUDE.md` has no list "Where two sections differ", no section number of `docs/DESIGN.md`, and the three new hard rules.
+- The two searches of step 7 give no pointer.
+- The built files of step 8 are the same as those of step 1, byte for byte.
+- The runs of step 9 pass with the numbers of tests of step 1.
+- `git diff` of the task shows no changed line of code, apart from the two strings of step 6a: only comments, test titles, and `.md` files.
+
+Stop and report. In the report, give the number of comments that you changed, the number that you removed, the number of test titles that you changed, and each pointer that stays.
+
+---

@@ -1,27 +1,26 @@
 /// <reference lib="dom" />
-// An accessibility check of each page type, at the wide and the narrow layout. docs/TASKS.md Task 9 step 6.
+// An accessibility check of each page type, at the wide and the narrow layout.
 //
-// axe-core checks the WCAG 2.0, 2.1, and 2.2 rules of level A and AA. Task 9b step 2.
-// The checks below also run in the page. Task 9 step 6:
+// axe-core checks the WCAG 2.0, 2.1, and 2.2 rules of level A and AA.
+// The checks below also run in the page:
 // 1. The page has a language, one h1, and no skipped heading level.
 // 2. Each visible link and button has an accessible name and can take focus.
-// 3. Each visible control is 44 px or more in each direction (docs/DESIGN.md section 3). An inline
-//    link in a paragraph is exempt. On the pages of the redesign, the limit is 24 px: section 7.3
-//    sets 24 by 24 px for these pages.
+// 3. Each visible control is 44 px or more in each direction. An inline
+//    link in a paragraph is exempt. On the pages of the redesign, the limit is 24 by 24 px.
 // 4. Each visible text has a contrast of 4.5 to 1 or more, or 3 to 1 for large text. The check
 //    skips text that it cannot measure, and docs/reviews/task-9-measurements.md lists the cases:
-//    text over a background image or a canvas, and text with an opacity below 1. Task 18 removed the skip of the dimmed and the "off" states: no page has them now.
+//    text over a background image or a canvas, and text with an opacity below 1. The check does not skip the dimmed and the "off" states: no page has them now.
 // 5. The page does not scroll sideways.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-/** The WCAG rules that axe-core checks: WCAG 2.0, 2.1, and 2.2, levels A and AA. Task 9b step 2. */
+/** The WCAG rules that axe-core checks: WCAG 2.0, 2.1, and 2.2, levels A and AA. */
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
 /**
  * Known failures that wait for a design decision of Arthur, with their item in docs/POLISH.md.
- * Task 9b step 3: the test does not fail on them, but each one must stay on this list and in POLISH.md.
+ * The test does not fail on them, but each one must stay on this list and in POLISH.md.
  */
 const KNOWN: { rule: string; layout: string; page: string; selector: RegExp }[] = [
   // Empty.
@@ -138,7 +137,7 @@ async function audit(page: Page, layout: string, minTarget = 44): Promise<string
       const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
       return (x + 0.05) / (y + 0.05)
     }
-    // The background of the body: white. docs/DESIGN.md section 7.3.
+    // The background of the body: white.
     const PAGE_BACKGROUND = [{ r: 0xff, g: 0xff, b: 0xff }]
     const backgrounds = (el: Element): { r: number; g: number; b: number }[] | null => {
       const layers: { r: number; g: number; b: number; a: number }[] = []
@@ -245,7 +244,7 @@ for (const layout of LAYOUTS) {
     })
   }
 
-  // The states that a page load does not show. Task 9b step 2, Task 14 step 13.
+  // The states that a page load does not show.
   test(`accessibility: the link pop-up, ${layout.name} layout`, async ({ page }) => {
     await page.setViewportSize(layout.viewport)
     await page.goto('./#/book/hebrews/9')
@@ -282,7 +281,6 @@ for (const layout of LAYOUTS) {
   })
 
   // The Quotations page with the switch "Cross-references" on and the line steps, in light mode and in dark mode.
-  // docs/TASKS.md Task 59 step 10 and Task 60 step 7.
   // The checks of the page run in light mode only: their contrast check takes a white page. axe runs in both.
   for (const dark of [false, true]) {
     test(`accessibility: the quotation diagram with Cross-references on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
@@ -304,7 +302,7 @@ for (const layout of LAYOUTS) {
   }
 
   // The Quotations page with the switch "Parallel passages" on, alone and then with "Cross-references", in light mode
-  // and in dark mode. docs/TASKS.md Task 62 step 11. The checks of the page run in light mode only, as above.
+  // and in dark mode. The checks of the page run in light mode only, as above.
   for (const dark of [false, true]) {
     test(`accessibility: the quotation diagram with Parallel passages on, then both switches on and Romans selected, ${dark ? 'dark' : 'light'} mode, ${layout.name} layout`, async ({ page }) => {
       if (dark) await page.addInitScript(() => localStorage.setItem('bible-dark-mode', 'on'))
@@ -326,8 +324,8 @@ for (const layout of LAYOUTS) {
     })
   }
 
-  // The King James Version stored, and the World English Bible stored. The wall has no translation control since
-  // Task 22, so the wall looks the same. docs/TASKS.md Task 21 step 11 and Task 31 step 11.
+  // The King James Version stored, and the World English Bible stored. The wall has no translation control,
+  // so the wall looks the same.
   for (const [id, name] of [
     ['kjv', 'King James Version'],
     ['web', 'World English Bible'],
@@ -368,7 +366,7 @@ for (const layout of LAYOUTS) {
     })
   }
 
-  // The translation list. docs/TASKS.md Task 22 step 14.
+  // The translation list.
   test(`accessibility: the reading page with the translation list open, ${layout.name} layout`, async ({ page }) => {
     await page.setViewportSize(layout.viewport)
     await page.goto('./#/book/john/3')
@@ -391,7 +389,7 @@ for (const layout of LAYOUTS) {
     expect(await axe(page)).toEqual([])
   })
 
-  // A trail of one stop: the word "Trail", the stop, and no "Back". docs/TASKS.md Task 23 step 11.
+  // A trail of one stop: the word "Trail", the stop, and no "Back".
   test(`accessibility: the trail with one stop, ${layout.name} layout`, async ({ page }) => {
     await page.setViewportSize(layout.viewport)
     await page.goto('./#/book/matthew/1')
@@ -406,7 +404,7 @@ for (const layout of LAYOUTS) {
     expect(await axe(page)).toEqual([])
   })
 
-  // The text size "Largest". docs/TASKS.md Task 24 step 11.
+  // The text size "Largest".
   test(`accessibility: John 3 with the text size "Largest", ${layout.name} layout`, async ({ page }) => {
     await page.setViewportSize(layout.viewport)
     await page.addInitScript(() => localStorage.setItem('bible-text-size', 'largest'))
@@ -418,7 +416,7 @@ for (const layout of LAYOUTS) {
   })
 }
 
-// The menu panel with the row "Text size", narrow layout only, with "Largest". docs/TASKS.md Task 24 step 11.
+// The menu panel with the row "Text size", narrow layout only, with "Largest".
 test('accessibility: John 3 with the text size "Largest" and the menu panel open, narrow layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(() => localStorage.setItem('bible-text-size', 'largest'))
@@ -431,7 +429,7 @@ test('accessibility: John 3 with the text size "Largest" and the menu panel open
   expect(await axe(page)).toEqual([])
 })
 
-// The menu panel in the narrow layout, light mode. docs/TASKS.md Task 22 step 14.
+// The menu panel in the narrow layout, light mode.
 for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/john/3']] as const) {
   test(`accessibility: ${name} with the menu panel open, narrow layout`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -439,7 +437,7 @@ for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/j
     await settled(page)
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await expect(page.locator('#menu-panel')).toBeVisible()
-    // From Task 67, the menu panel of the wall has the row "Dark mode" also. docs/TASKS.md Task 67 step 7.
+    // The menu panel of the wall has the row "Dark mode" also.
     await expect(page.locator('#menu-panel').getByRole('button', { name: 'Dark mode', exact: true })).toBeVisible()
     await page.waitForTimeout(300)
     expect(await audit(page, 'narrow', 24)).toEqual([])
@@ -448,8 +446,8 @@ for (const [name, path] of [['the wall', './'], ['the reading page', './#/book/j
 }
 
 // The menu panel in the wide layout, in the light mode and in the dark mode, and in the narrow layout in the dark mode.
-// The views of the narrow layout in the light mode are above. docs/DESIGN.md section 28.11, docs/TASKS.md Task 65 step 10.
-// From Task 65, the text list is removed, and its view with it. The checks of the page run in light mode only: their
+// The views of the narrow layout in the light mode are above.
+// The text list is removed, and its view with it. The checks of the page run in light mode only: their
 // contrast check takes a white page. axe runs in both.
 for (const layout of LAYOUTS) {
   for (const dark of [false, true]) {
@@ -475,7 +473,7 @@ for (const layout of LAYOUTS) {
 }
 
 // The page "Timeline" with the menu panel open, in the two layouts, in the light mode and in the dark mode.
-// docs/DESIGN.md section 28.6, docs/TASKS.md Task 66 step 8. The checks of the page run in light mode only: their
+// The checks of the page run in light mode only: their
 // contrast check takes a white page. axe runs in both.
 for (const layout of LAYOUTS) {
   for (const dark of [false, true]) {
@@ -489,7 +487,7 @@ for (const layout of LAYOUTS) {
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       await expect(page.locator('#menu-panel')).toBeVisible()
       await expect(page.locator('#menu-panel [aria-current="page"]')).toHaveText('Timeline')
-      // From Task 67, the row "Dark mode" is in the view. docs/TASKS.md Task 67 step 7.
+      // The row "Dark mode" is in the view.
       await expect(page.locator('#menu-panel').getByRole('button', { name: 'Dark mode', exact: true })).toHaveAttribute('aria-pressed', String(dark))
       await page.waitForTimeout(300)
       expect(await axe(page)).toEqual([])

@@ -1,6 +1,5 @@
-// The map of the places of a book: the functions with no browser in them. docs/DESIGN.md sections 15.8, 15.10,
-// and 15.11, docs/TASKS.md Task 38 step 3. Each function that depends on the zoom takes the scale as an input, for
-// the zoom of Task 39. The data files are those of Task 37, docs/DESIGN.md section 15.9.
+// The map of the places of a book: the functions with no browser in them. Each function that depends on the zoom
+// takes the scale as an input, for the zoom.
 
 /** A box in degrees: west, east, south, north. */
 export type Box = [number, number, number, number]
@@ -108,7 +107,7 @@ export function firstView(box: Box, width: number, height: number): View {
   return { width, height, k, c, lon: (box[0] + box[1]) / 2, lat: (box[2] + box[3]) / 2 }
 }
 
-// ---- the zoom: docs/DESIGN.md section 15.11, "The zoom, Task 39" ----
+// ---- the zoom: "The zoom" of docs/DESIGN.md ----
 
 /** At the last step of the zoom, one mile is 20 px or more. "The zoom", rule 1. */
 export const LAST_STEP_PX_PER_MILE = 20
@@ -247,13 +246,13 @@ export function scaleBar(k: number): { miles: number; px: number } {
 export function nameList(names: string[]): string {
   const unique = [...new Set(names)]
   if (unique.length <= 8) return `${unique.join(', ')}.`
-  // The number of the other places: the places of the list that the 8 names shown do not stand for. Task 38b step 7.
+  // The number of the other places: the places of the list that the 8 names shown do not stand for.
   const shown = new Set(unique.slice(0, 8))
   const others = names.filter((n) => !shown.has(n)).length
   return `${unique.slice(0, 8).join(', ')}, and ${others} more.`
 }
 
-// ---- the switch for the places that are not certain: docs/DESIGN.md section 15.11, Tasks 39b and 39d ----
+// ---- the switch for the places that are not certain ----
 
 /**
  * True if the switch takes out the place: a place with a dot or a triangle, with a position that is not certain. A
@@ -355,8 +354,8 @@ export function placesOnMap(places: MapPlace[], view: View): boolean[] {
 export type NameStyle = 'place' | 'place-bold' | 'region' | 'water'
 
 /**
- * The font families of the map, each with the fallback list of the CSS. docs/DESIGN.md section 16.10: the canvas measures a name
- * in the same list as the drawing shows it, also when a font file does not load.
+ * The font families of the map, each with the fallback list of the CSS. The canvas measures a name in the same list as
+ * the drawing shows it, also when a font file does not load.
  */
 export const MAP_SANS = 'Inrond, system-ui, sans-serif'
 /** The list of the CSS of the Bible text, for the names of the waters. */
@@ -374,7 +373,7 @@ export interface NameFont {
 
 /**
  * The colors of the names of the map: a place, a secondary name, and a water. Each has a contrast of 4.5 to 1 or more on
- * the land color. The values are in src/index.css, with the names of Task 44.
+ * the land color. The values are in src/index.css, with their names.
  */
 export const INK = 'var(--map-place-name)'
 export const MAP_SECONDARY = 'var(--map-secondary)'
@@ -548,7 +547,7 @@ function areaNamePositions(kind: Kind, x: number, y: number, w: number, h: numbe
 }
 
 /**
- * The priority rule of section 15.11. The places of the file in its order, the most verses first. A place with a dot
+ * The priority rule of docs/DESIGN.md. The places of the file in its order, the most verses first. A place with a dot
  * shows if its dot is not near a dot that shows and does not touch a name that shows. Its name goes to the first
  * free position, or it shows with no name. A region and a water show their name at the first free position, or not.
  */

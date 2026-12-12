@@ -1,29 +1,29 @@
-// The Aquifer notes of the site. docs/DESIGN.md section 20, docs/TASKS.md Task 48.
+// The Aquifer notes of the site. docs/DESIGN.md.
 // The files public/data/study/ come from scripts/build-study-notes.mjs, with the words of the Aquifer Open Study Notes
-// and no change. Task 48 uses about-psalms.json: the 132 psalms with no Biblica note, each with one Aquifer note in
-// "About this chapter", section 20.5. Task 49 uses the study file of each book, with the switch "Study notes" on:
-// sections 20.7 and 20.8. Task 55 adds the links of section 22: a passage link and a note link in a content.
+// and no change. about-psalms.json has the 132 psalms with no Biblica note, each with one Aquifer note in
+// "About this chapter". The study notes at the verses use the study file of each book, with the switch "Study notes"
+// on. A content can have the two links: a passage link and a note link.
 
 /**
  * The content of a note: a list of nodes. A node is a string of text, or an element: a list with the name of the
  * element first and its nodes after it, for example ["p", "The ", ["em", "LORD"]]. An element has no attribute.
  * The page makes each element itself, and it puts no string of a file into the page as HTML.
  *
- * The two links of section 22.5 have one object after the name, and then their nodes: the words between the tags of
+ * The two links have one object after the name, and then their nodes: the words between the tags of
  * the source, with no change. No other element has an object.
  */
 export type StudyNode = string | [StudyElement, ...StudyNode[]] | ['ref', StudyRef, ...StudyNode[]] | ['note', StudyNoteRef, ...StudyNode[]]
 
-/** The elements of point 1 of section 20.3. The page makes no other element. */
+/** The elements of point 1 of the format of docs/DESIGN.md. The page makes no other element. */
 export const STUDY_ELEMENTS = ['p', 'ul', 'ol', 'li', 'em', 'strong', 'sup', 'br'] as const
 export type StudyElement = (typeof STUDY_ELEMENTS)[number]
 
-/** The two links of section 22.5. */
+/** The two links: a passage link and a note link. */
 export const STUDY_LINKS = ['ref', 'note'] as const
 
 /**
  * A passage link: the book, the chapter and the verse of the start, and of the end for a passage of more than one
- * verse. `first`: the pop-up shows the first verse, with the label "First verse": rule 2 of section 22.4.
+ * verse. `first`: the pop-up shows the first verse, with the label "First verse": the first-verse rule.
  */
 export interface StudyRef {
   b: string
@@ -36,7 +36,7 @@ export interface StudyRef {
 
 /**
  * A note link: the book of the note, the number of the note, and the chapter and the verse of the start of the range of
- * the note. The href of the link is that verse: docs/DESIGN.md section 22.11.
+ * the note. The href of the link is that verse.
  */
 export interface StudyNoteRef {
   b: string
@@ -60,14 +60,14 @@ export interface AquiferNote {
   c: StudyNode[]
 }
 
-/** One of the 132 psalms of section 20.5, with its note. */
+/** One of the 132 psalms of about-psalms.json, with its note. */
 export interface AboutPsalm extends AquiferNote {
   psalm: number
 }
 
 let cache: Promise<AboutPsalm[]> | null = null
 
-/** The 132 psalms of section 20.5. The page gets the file with the Biblica notes file of Psalms. */
+/** The 132 psalms of about-psalms.json. The page gets the file with the Biblica notes file of Psalms. */
 export function loadAboutPsalms(): Promise<AboutPsalm[]> {
   if (!cache) {
     const p = fetch(`${import.meta.env.BASE_URL}data/study/about-psalms.json`).then((res) => {
@@ -88,7 +88,7 @@ export function textOfNodes(nodes: readonly StudyNode[]): string {
 }
 
 /**
- * The Aquifer credit of section 20.6, in parts for its two links. Do not change a word of it. The whole text:
+ * The Aquifer credit, in parts for its two links. Do not change a word of it. The whole text:
  * "From the Aquifer Open Study Notes, © 2026 Mission Mutual, licensed under CC BY-SA 4.0. They are an adaptation of
  * the Tyndale Open Study Notes, © 2023 Tyndale House Publishers. The words have no changes."
  */
@@ -100,7 +100,7 @@ export const AQUIFER_CREDIT = {
   after: '. They are an adaptation of the Tyndale Open Study Notes, © 2023 Tyndale House Publishers. The words have no changes.',
 } as const
 
-// ---- Task 49: the study notes at the verses. docs/DESIGN.md sections 20.6, 20.7, and 20.8 ----
+// ---- the study notes at the verses ----
 
 /**
  * One group of blocks with a note, as scripts/build-study-notes.mjs writes it: the chapter, the first verse and the
@@ -155,8 +155,8 @@ export function controlWords([first, last]: readonly [number, number]): string {
 }
 
 /**
- * The note label of section 20.8: "Verse 3" for one verse, "Verses 19–21" for a range in one chapter, with the en
- * dash, the range label of section 19.7 for a range of more than one chapter, and "Title of the psalm" for a title note.
+ * The note label: "Verse 3" for one verse, "Verses 19–21" for a range in one chapter, with the en
+ * dash, the range label of the panel for a range of more than one chapter, and "Title of the psalm" for a title note.
  */
 export function noteLabel(bookName: string, note: Pick<AquiferNote, 'from' | 'to' | 'title'>): string {
   if (note.title) return 'Title of the psalm'
@@ -167,7 +167,7 @@ export function noteLabel(bookName: string, note: Pick<AquiferNote, 'from' | 'to
 }
 
 /**
- * The name of the range of a note, as in the pop-ups of section 22: "Romans 6:19", "Romans 8:1-4", "Psalms 42:1-43:5",
+ * The name of the range of a note, as in the pop-ups of the links: "Romans 6:19", "Romans 8:1-4", "Psalms 42:1-43:5",
  * and "the title of Psalm 51" for a title note. The form of the hyphen is that of the other pop-ups.
  */
 export function noteRangeName(bookName: string, note: Pick<AquiferNote, 'from' | 'to' | 'title'>): string {
@@ -179,7 +179,7 @@ export function noteRangeName(bookName: string, note: Pick<AquiferNote, 'from' |
 }
 
 /**
- * Rule 2 of section 22.4 for a range: one whole chapter or more, or two ends in two chapters. A whole chapter starts at
+ * The first-verse rule for a range: one whole chapter or more, or two ends in two chapters. A whole chapter starts at
  * verse 1 and ends at the last verse of the chapter in the Berean data. `lastVerse` gives that last verse.
  */
 export function wholeChapters(range: { c: number; v: number; c2?: number; v2?: number }, lastVerse: (c: number) => number | undefined): boolean {
@@ -188,15 +188,15 @@ export function wholeChapters(range: { c: number; v: number; c2?: number; v2?: n
   return range.v === 1 && v2 === lastVerse(c2)
 }
 
-/** True when the pop-up of a range shows the first verse only: rule 2 of section 22.4. */
+/** True when the pop-up of a range shows the first verse only: the first-verse rule. */
 export function firstVerseOnly(range: { c: number; v: number; c2?: number; v2?: number }, lastVerse: (c: number) => number | undefined): boolean {
   return (range.c2 ?? range.c) !== range.c || wholeChapters(range, lastVerse)
 }
 
 /**
- * The title of the pop-up of a passage link, section 22.7: the name of the passage, for example "Hebrews 10:6" or
+ * The title of the pop-up of a passage link: the name of the passage, for example "Hebrews 10:6" or
  * "Romans 8:5-9". For whole chapters: the book and the chapters, for example "Romans 5–7" with the en dash, or
- * "Romans 5" for one chapter. `whole` comes from the rule of section 22.4.
+ * "Romans 5" for one chapter. `whole` comes from the first-verse rule.
  */
 export function refTitle(bookName: string, ref: StudyRef, whole: boolean): string {
   const c2 = ref.c2 ?? ref.c
@@ -207,7 +207,7 @@ export function refTitle(bookName: string, ref: StudyRef, whole: boolean): strin
 }
 
 /**
- * The short credit of section 20.6, at the end of each block of notes. Do not change a word of it. The whole text:
+ * The short credit, at the end of each block of notes. Do not change a word of it. The whole text:
  * "From the Aquifer Open Study Notes, licensed under CC BY-SA 4.0. Full credit". "Full credit" is a link to the Sources
  * page of the site, in the same tab.
  */

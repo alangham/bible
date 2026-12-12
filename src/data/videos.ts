@@ -1,6 +1,6 @@
-// The video list: the overview videos of BibleProject on YouTube. docs/DESIGN.md section 17, docs/TASKS.md Task 42.
-// Section 17.5 is the only source of a video id. No person and no agent adds, removes, or changes an id without a
-// decision of Arthur. The ids are in the order of the two playlists. The site has links only: section 17.2.
+// The video list: the overview videos of BibleProject on YouTube.
+// The video list of docs/DESIGN.md is the only source of a video id. No person and no agent adds, removes, or changes an id without a
+// decision of Arthur. The ids are in the order of the two playlists. The site has links only.
 
 /** The videos of one book: one or two video ids, and the sentence of the shared video if the video covers more books. */
 export interface BookVideos {
@@ -8,10 +8,10 @@ export interface BookVideos {
   shared?: string
 }
 
-/** The address of a video: section 17.3, with no other parameter. */
+/** The address of a video, with no other parameter. */
 export const videoHref = (id: string) => `https://www.youtube.com/watch?v=${id}`
 
-/** The credit of section 17.3, in the words that BibleProject gives. Do not change a character. */
+/** The credit, in the words that BibleProject gives. Do not change a character. */
 export const VIDEO_CREDIT = {
   before: 'BibleProject is the author and owner of this content. To find more BibleProject resources, visit ',
   link: 'bibleproject.com',
@@ -19,7 +19,7 @@ export const VIDEO_CREDIT = {
   href: 'https://www.bibleproject.com/',
 } as const
 
-/** The two summary videos: rows 1 of the two playlists. They are on the Sources page only. Section 17.6. */
+/** The two summary videos: rows 1 of the two playlists. They are on the Sources page only. */
 export const SUMMARY_VIDEOS = {
   oldTestament: 'ALsluAKBZ-c',
   newTestament: 'Q0BrP8bqj0c',

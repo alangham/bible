@@ -20,7 +20,7 @@ describe('selectLayout', () => {
 })
 
 describe('one function decides the layout', () => {
-  // docs/DESIGN.md section 4.1: no other code tests the screen width.
+  // No other code tests the screen width.
   const srcDir = fileURLToPath(new URL('.', import.meta.url))
   const WIDTH_TEST = /@media[^{]*width|innerWidth|outerWidth|screen\.width|matchMedia\([^)]*width/
 

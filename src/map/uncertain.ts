@@ -1,4 +1,4 @@
-// The switch for the places that are not certain. docs/DESIGN.md section 15.11, docs/TASKS.md Task 39b.
+// The switch for the places that are not certain.
 // The first state is on: the places show. The browser keeps the state in its storage, with the form of the red
 // letters switch in src/data/redLetters.ts. One state applies to each book.
 

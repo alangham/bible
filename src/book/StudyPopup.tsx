@@ -1,9 +1,9 @@
-// The pop-ups of the links in the study notes. docs/DESIGN.md sections 22.7 and 22.8, docs/TASKS.md Task 55 steps 7 and
-// 8. Each one is the link pop-up of section 7.7, in the frame of src/book/LinkPopup.tsx, with its own lines:
+// The pop-ups of the links in the study notes. Each one is the link pop-up, in the frame of src/book/LinkPopup.tsx,
+// with its own lines:
 // - A passage link: the passage, the kind line "Reference in the study note on Romans 8:3", the label "First verse" by
-//   rule 2 of section 22.4, the text in the selected translation, and the source line.
+//   the first-verse rule, the text in the selected translation, and the source line.
 // - A note link: the range of the note, the kind line "Study note, from the notes on Romans 8:3", the text of the range
-//   by the rule of section 22.4, and the note with its note label and the short credit. The references in that note
+//   by the first-verse rule, and the note with its note label and the short credit. The references in that note
 //   are plain text. The page gets the study file of the book of the note when the pop-up opens.
 
 import { useEffect, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ interface StudyPopupProps {
   onClose: () => void
 }
 
-/** The source line of section 22.7. */
+/** The source line of the pop-up of a passage link. */
 export const STUDY_SOURCE_LINE = 'The reference is from the Aquifer Open Study Notes.'
 
 const nameOf = (books: Book[], id: string) => books.find((b) => b.id === id)?.name ?? id
@@ -39,7 +39,7 @@ const nameOf = (books: Book[], id: string) => books.find((b) => b.id === id)?.na
 const stopOf = (from: StudyLinkFrom): Stop => ({ book: from.book, c: from.from[0], v: from.from[1] })
 
 /**
- * The Berean text of a book, for the rule of whole chapters of section 22.4: "the last verse of the chapter in the
+ * The Berean text of a book, for the rule of whole chapters: "the last verse of the chapter in the
  * Berean data". Null until it loads, and if it does not load.
  */
 function useBereanText(book: string): BookText | null {
@@ -61,7 +61,7 @@ export function StudyPopup(props: StudyPopupProps) {
   return props.target.kind === 'ref' ? <PassagePopup {...props} link={props.target.ref} /> : <NotePopup {...props} />
 }
 
-/** The pop-up of a passage link: section 22.7. */
+/** The pop-up of a passage link. */
 function PassagePopup({ books, target, link, anchor, layout, onGo, onClose }: StudyPopupProps & { link: StudyRef }) {
   const berean = useBereanText(link.b)
   const name = nameOf(books, link.b)
@@ -91,7 +91,7 @@ function PassagePopup({ books, target, link, anchor, layout, onGo, onClose }: St
 
 type NoteState = { book: string; id: string } & ({ note: AquiferNote } | { failed: true })
 
-/** The pop-up of a note link: section 22.8. */
+/** The pop-up of a note link. */
 function NotePopup({ books, target, anchor, layout, onGo, onClose }: StudyPopupProps) {
   const link = target.kind === 'note' ? target.note : null
   const book = link?.b ?? target.from.book
@@ -117,7 +117,7 @@ function NotePopup({ books, target, anchor, layout, onGo, onClose }: StudyPopupP
   const note = current && 'note' in current ? current.note : null
   const failed = current !== null && 'failed' in current
   const range = note ? { c: note.from[0], v: note.from[1], c2: note.to[0], v2: note.to[1] } : null
-  // The rule of section 22.4 for the range of the note. A range in two chapters needs no Berean text. A range in one
+  // The first-verse rule for the range of the note. A range in two chapters needs no Berean text. A range in one
   // chapter waits for the Berean text, so that the pop-up does not show all verses of a whole chapter first.
   const ruleKnown = range !== null && (range.c2 !== range.c || berean !== null)
   const first = range !== null && (range.c2 !== range.c || (berean !== null && firstVerseOnly(range, (c) => lastVerseOf(berean, c))))
@@ -128,7 +128,7 @@ function NotePopup({ books, target, anchor, layout, onGo, onClose }: StudyPopupP
       books={books}
       book={book}
       title={title}
-      // The first verse of the range of the note: the link has it from the start, section 22.11.
+      // The first verse of the range of the note: the link has it from the start.
       goHref={link ? chapterHref(book, link.c, link.v) : bookHref(book)}
       onGo={link ? () => onGo(stopOf(target.from), { book, c: link.c, v: link.v }) : undefined}
       anchor={anchor}

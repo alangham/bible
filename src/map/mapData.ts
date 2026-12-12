@@ -1,6 +1,5 @@
-// The map data of Task 37, docs/DESIGN.md section 15.9. The map page loads the files only when it opens:
-// index.json, the file of the book, and the file of its region. docs/TASKS.md Task 38 step 2. "About this book" loads
-// index.json for the line "Where", Task 40.
+// The map data. The map page loads the files only when it opens: index.json, the file of the book, and the file of
+// its region. "About this book" loads index.json for the line "Where".
 
 import type { MapBook, MapIndex, MapRegionFile } from './mapLayout.ts'
 

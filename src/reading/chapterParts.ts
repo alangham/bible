@@ -1,5 +1,5 @@
-// The chapter parts: what one chapter on the reading page shows from its five files. docs/TASKS.md Task 69, and the
-// rules of docs/DESIGN.md sections 13.4, 19.5, 19.6, 20.5, and 20.8. A pure function: no fetch, no React, no DOM.
+// The chapter parts: what one chapter on the reading page shows from its five files. A pure function: no fetch, no
+// React, no DOM.
 // src/reading/ChapterSection.tsx loads the files and draws the result.
 
 import { marksOf, type BookLinks, type ChapterRef } from '../data/links.ts'
@@ -29,7 +29,7 @@ export interface ChapterInput {
   links: FileState<BookLinks>
   /** The Biblica notes of the book. */
   notes: FileState<BookNotes>
-  /** The 132 psalms of section 20.5. An input for the book Psalms only. */
+  /** The 132 psalms with no Biblica note. An input for the book Psalms only. */
   psalms?: FileState<AboutPsalm[]>
   /** The study file of the book. An input only with the switch "Study notes" on. */
   study?: FileState<StudyFile>
@@ -60,7 +60,7 @@ export interface ChapterParts {
   notes: ChapterNotes | undefined
   /** Null with the switch "Study notes" off, or while the study file loads, or if it failed. */
   controls: NotesControls | null
-  /** Section 19.6: the height of the chapter is final. */
+  /** The height of the chapter is final. */
   loaded: boolean
 }
 
@@ -103,8 +103,7 @@ export function chapterParts(input: ChapterInput): ChapterParts {
 }
 
 /**
- * The notes of this chapter. The Biblica notes of section 19.5, or else, for a psalm, the Aquifer note of section
- * 20.5. A panel never has the two kinds. Null if a file that the chapter needs did not load.
+ * The notes of this chapter. The Biblica notes, or else, for a psalm, the Aquifer note. A panel never has the two kinds. Null if a file that the chapter needs did not load.
  */
 function chapterNotes({ chapter: n, notes, psalms }: ChapterInput, isPsalms: boolean): ChapterNotes | undefined {
   if (notes.state === 'failed') return null
@@ -123,7 +122,7 @@ function chapterNotes({ chapter: n, notes, psalms }: ChapterInput, isPsalms: boo
 
 /**
  * The notes controls of a chapter, by the index of the last block of their group of blocks on the page of the
- * translation that shows. Section 20.8. A group of blocks that the page of a translation does not have, has no
+ * translation that shows. A group of blocks that the page of a translation does not have, has no
  * control there: Romans 16:25 to 16:27 of the World English Bible.
  */
 function controlsOf(study: StudyFile, n: number, translation: Translation): NotesControls {

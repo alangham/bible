@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // The position of a line with the style qr: at the left, with the look of a q2 line. It is not at the right of the
-// text column. docs/DESIGN.md section 30, docs/TASKS.md Task 68. The tests run with the Berean Standard Bible, at
+// text column. The tests run with the Berean Standard Bible, at
 // 1440 by 900 px and at 390 by 844 px. They measure the words that the reader sees.
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -78,7 +78,7 @@ const block = (page: Page, book: string, n: number, words: string) => chapter(pa
 
 /**
  * The look of a q2 line: the first line starts 2.8 em from the left side of the block (the indent of 3.8 em, less the
- * hang of 1 em), and each next line starts 3.8 em from it. The values of the CSS rule of q2: docs/DESIGN.md section 30.4.
+ * hang of 1 em), and each next line starts 3.8 em from it. The values are those of the CSS rule of q2.
  */
 function expectQ2Look(m: Measure) {
   const blockLeft = m.box.left

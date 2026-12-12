@@ -1,5 +1,5 @@
-// The last-read chapter of each book, in the storage of the browser. docs/DESIGN.md section 7.5,
-// docs/TASKS.md Task 13 step 12. If the storage is not available, the site keeps the chapters in
+// The last-read chapter of each book, in the storage of the browser.
+// If the storage is not available, the site keeps the chapters in
 // memory for this page, and a book opens at chapter 1 after a reload.
 
 const KEY = 'bible-last-read'

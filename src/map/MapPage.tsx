@@ -1,5 +1,5 @@
-// The map page: the places of one book on a map. docs/DESIGN.md sections 15.8, 15.10, and 15.11, docs/TASKS.md
-// Tasks 38, 39, 39b, 39c, and 39d. The line "Where" of "About this book" links to it from Task 40. The drawing and the zoom are in MapDrawing.tsx.
+// The map page: the places of one book on a map. The line "Where" of "About this book" links to it. The drawing and
+// the zoom are in MapDrawing.tsx.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { BookNotFound } from '../book/BookNotFound.tsx'
@@ -142,7 +142,7 @@ function MapMain({ book, layout, places, file, regionName, box }: MainProps) {
         <h2 className="map-heading">The places of this book</h2>
         <p className="map-region">Map: {regionName}</p>
         {/* The switch for the places that are not certain, one line below the line "Map:". The full line is the
-            control: a switch for a screen reader, with the name from its words. Section 15.11, Task 39c. */}
+            control: a switch for a screen reader, with the name from its words. */}
         {showSwitch && (
           <button type="button" role="switch" aria-checked={uncertainOn} className="map-switch" onClick={() => setMapUncertain(!uncertainOn)}>
             <span>Places that are not certain</span>

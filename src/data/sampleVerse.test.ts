@@ -1,5 +1,4 @@
 // The line of each translation, and the verse of the section "The three translations" of the Sources page.
-// docs/DESIGN.md sections 14.2 and 14.4, docs/TASKS.md Task 33 step 6.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +14,7 @@ const root = join(import.meta.dirname, '..', '..')
 const FOLDER = { bsb: 'text', kjv: 'text-kjv', web: 'text-web' } as const
 
 describe('the line of each translation', () => {
-  it('each row of TRANSLATIONS has a line, and the three lines are the words of docs/DESIGN.md section 14.2', () => {
+  it('each row of TRANSLATIONS has a line, and the three lines are the words of docs/DESIGN.md', () => {
     expect(TRANSLATIONS.map((t) => [t.id, t.line])).toEqual([
       ['bsb', 'Today’s English, in a literary style. Between literal and thought for thought.'],
       ['kjv', 'Older English, in the text of 1769: thee, thou, believeth.'],
@@ -27,7 +26,7 @@ describe('the line of each translation', () => {
 })
 
 describe('1 Corinthians 13:4 on the Sources page', () => {
-  it('is the verse of docs/DESIGN.md section 14.4', () => {
+  it('is the verse of docs/DESIGN.md', () => {
     expect(SAMPLE_VERSE).toEqual({ book: '1-corinthians', c: 13, v: 4 })
   })
 

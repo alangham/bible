@@ -1,8 +1,8 @@
-// The marks of the words of Jesus (USFM \wj) in the two source sets. docs/TASKS.md Task 25.
+// The marks of the words of Jesus (USFM \wj) in the two source sets: docs/reviews/task-25-words-of-jesus-report.md.
 //
 // The script only reads files: sources/bsb/usfm/, sources/kjv/usfm/, public/data/books.json,
 // public/data/text/, and public/data/text-kjv/. It writes no file. It prints the numbers and the lists of
-// steps 3 to 9 of Task 25 as Markdown.
+// the report as Markdown.
 //
 // The plain words of a verse: the words that remain when the script removes the markers, the Strong's
 // numbers, the footnotes, and the paragraph signs. This is the method of scripts/build-text.mjs and
@@ -22,7 +22,7 @@ const CODES = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH 
   'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH ' +
   '1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV').split(' ')
 
-// The 13 verses where the site joins a word of the King James Version. docs/DESIGN.md section 8.2, Task 20b.
+// The 13 verses where the site joins a word of the King James Version. docs/DESIGN.md.
 // The same places as the list SPLIT in scripts/build-text-kjv.mjs.
 const SPLIT = new Set(
   ['acts 4:16', 'acts 4:20', 'acts 5:39', 'colossians 3:17', 'colossians 3:23', '1-timothy 2:7', '1-timothy 5:25', '1-timothy 6:12', '2-timothy 1:11', '2-timothy 2:9', '2-timothy 2:13', 'hebrews 6:17', 'hebrews 9:5'],
@@ -629,7 +629,7 @@ say('## Step 9. Two forms for the marks in the site data', '')
 say('The script makes each form in memory for each book, and counts the bytes of `JSON.stringify` in UTF-8. It writes no file. The marks that the script does not find in step 6 or step 7 are not in the counts.', '')
 say('- Form A, inline items: each run of marked words in a text block becomes an item `{"j":"words"}` in place of the plain string. Added words in a mark get `"j":1`, for example `{"a":"it","j":1}`. A mark that has words in two blocks gives one item in each block.')
 say('- Form B, ranges per chapter: each chapter gets a list `"j":[[verse,from,to],...]`. `from` and `to` are positions in the words of the verse, as the site data has them now. The text blocks do not change.', '')
-// Since Task 26 the site data has the marks in Form A. The forms are counted on data without marks only.
+// The site data now has the marks in Form A. The forms are counted on data without marks only.
 const hasMarks = ['text', 'text-kjv'].some((dir) => books.some((book) => readFileSync(join(ROOT, 'public', 'data', dir, `${book.id}.json`), 'utf8').includes('"j":')))
 if (hasMarks) say('The site data has marks since Task 26. The script does not count the two forms again. The counts of Task 25 are in `docs/reviews/task-25-words-of-jesus-report.md`.')
 else say('| Data | Size now | Form A adds | Form B adds |', '|---|---:|---:|---:|')

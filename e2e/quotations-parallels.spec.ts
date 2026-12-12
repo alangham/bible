@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
-// The Quotations page: the switch "Parallel passages" and its line steps. docs/DESIGN.md section 25, docs/TASKS.md
-// Task 62 steps 9 and 10.
+// The Quotations page: the switch "Parallel passages" and its line steps.
 // The axe checks of the page with the switch on are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -33,7 +32,7 @@ const step = (page: Page, name: string) => steps(page).getByRole('radio', { name
 const meaning = (page: Page) => page.locator('.q-steps').last().locator('.q-steps-meaning')
 const diagram = (page: Page) => page.getByRole('group', { name: 'Diagram of the quotation links between books' })
 
-/** The five line steps of docs/DESIGN.md section 25.3 rule 8: the name of each step and its count of lines. */
+/** The five line steps: the name of each step and its count of lines. */
 const STEPS = [
   ['25 lines, 10 passages or more', 25],
   ['37 lines, 5 passages or more', 37],

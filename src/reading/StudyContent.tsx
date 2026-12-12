@@ -1,6 +1,5 @@
-// The content of an Aquifer note. docs/DESIGN.md section 20.3, point 1. Task 48 made it for "About this chapter", and
-// Task 49 uses it for the blocks of notes at the verses. Task 55 adds the links of section 22: a passage link and a
-// note link.
+// The content of an Aquifer note, for "About this chapter" and for the blocks of notes at the verses. A note can have
+// two kinds of link: a passage link and a note link.
 
 import { Fragment, useContext, type CSSProperties, type ReactNode } from 'react'
 import { plainClick } from '../book/links.ts'
@@ -12,16 +11,15 @@ import { StudyLinkContext, type StudyLinkFrom, type StudyLinks } from './studyLi
 interface StudyContentProps {
   nodes: readonly StudyNode[]
   /**
-   * The note of the content, for its links. With no note, the words of each link are plain text: a note in a pop-up,
-   * section 22.8. A pop-up does not open a second pop-up.
+   * The note of the content, for its links. With no note, the words of each link are plain text: a note in a pop-up.
+   * A pop-up does not open a second pop-up.
    */
   from?: StudyLinkFrom
 }
 
 /**
- * The elements of a content, with no attribute: point 1 of section 20.3. React puts each string into the page as
- * text. A name that is not of point 1 or of section 22.5 makes no element. The words of a link are its nodes, with no
- * change: section 22.3, rule 5.
+ * The elements of a content, with no attribute. React puts each string into the page as text. A name that is not
+ * in the list of the elements or of the links makes no element. The words of a link are its nodes, with no change.
  */
 export function StudyContent({ nodes, from }: StudyContentProps) {
   const links = useContext(StudyLinkContext)
@@ -82,7 +80,7 @@ interface StudyLinkProps {
 }
 
 /**
- * The look of section 22.6: the color of the group of the book of the link, as a color name. The link has no
+ * The look of a link: the color of the group of the book of the link, as a color name. The link has no
  * `aria-label`: its name is its words.
  */
 function colorOf(links: StudyLinks | null, book: string): CSSProperties | undefined {
@@ -111,7 +109,7 @@ function PassageLink({ link, place, children }: StudyLinkProps & { link: StudyRe
   )
 }
 
-/** A note link. Its href is the first verse of the range of the note: docs/DESIGN.md section 22.11. */
+/** A note link. Its href is the first verse of the range of the note. */
 function NoteLink({ link, place, children }: StudyLinkProps & { link: StudyNoteRef }) {
   const { from, links } = place
   return (

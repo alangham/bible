@@ -25,7 +25,6 @@ describe('parseRoute', () => {
     expect(parseRoute(chapterHref('exodus', 24, 8))).toEqual({ page: 'chapter', id: 'exodus', chapter: 24, verse: 8 })
   })
 
-  // docs/TASKS.md Task 38 step 1.
   it('gives the map of a book for #/book/<id>/map', () => {
     expect(mapHref('acts')).toBe('#/book/acts/map')
     expect(parseRoute(mapHref('1-samuel'))).toEqual({ page: 'map', id: '1-samuel' })

@@ -1,5 +1,5 @@
-// The drawing of the map, with the zoom. docs/DESIGN.md section 15.11 "The drawing", "Which places show", and
-// "The zoom, Task 39", docs/TASKS.md Tasks 38, 39, and 39b. The page is in MapPage.tsx.
+// The drawing of the map, with the zoom: "The drawing", "Which places show", and "The zoom" of docs/DESIGN.md.
+// The page is in MapPage.tsx.
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import type { Book } from '../data/books.ts'
@@ -412,7 +412,7 @@ export function MapDrawing({ book, regionName, places, region, view: first, wide
               height={canvas.height + 2 * maskMargin}
             >
               {/* In this mask, the white means "show" and the black means "hide". They are not colors of the look,
-                  so they have no name, and the dark mode does not change them. docs/DESIGN.md section 18.6, Task 44. */}
+                  so they have no name, and the dark mode does not change them. */}
               <rect x={-maskMargin} y={-maskMargin} width={canvas.width + 2 * maskMargin} height={canvas.height + 2 * maskMargin} fill="#fff" />
               {cuts.map((c) => (
                 <rect key={c.i} x={c.x} y={c.y} width={c.w} height={c.h} rx={NAME_CUT_RADIUS} fill="#000" />

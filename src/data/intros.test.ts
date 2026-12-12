@@ -20,7 +20,7 @@ describe('intros.json', () => {
     expect(intros.map((i) => i.id)).toEqual(books.map((b) => b.id))
   })
 
-  it('gives each book the three facts of docs/DESIGN.md section 4.2', () => {
+  it('gives each book the three facts of About this book', () => {
     for (const intro of intros) {
       for (const field of ['author', 'written', 'whatItIs'] as const) {
         expect(intro[field].trim(), `${intro.id}.${field}`).not.toBe('')
@@ -42,7 +42,7 @@ describe('intros.json', () => {
     }
   })
 
-  it('keeps the facts of About this book to the traditional view: no fact names scholars (docs/DESIGN.md 4.2, layer 1)', () => {
+  it('keeps the facts of About this book to the traditional view: no fact names scholars (layer 1)', () => {
     for (const intro of intros) {
       expect(intro.author, `${intro.id}.author`).not.toMatch(/scholar/i)
       expect(intro.written, `${intro.id}.written`).not.toMatch(/scholar/i)
@@ -62,7 +62,7 @@ describe('intros.json', () => {
     }
   })
 
-  it('gives each named period the years of public/data/periods.json (Task 4c rule 1)', () => {
+  it('gives each named period the years of public/data/periods.json', () => {
     const texts = intros.flatMap((i) =>
       [i.author, i.written, i.whatItIs, i.authorDetail?.critical, i.authorDetail?.conservative, i.writtenDetail?.critical, i.writtenDetail?.conservative]
         .filter((t): t is string => Boolean(t))

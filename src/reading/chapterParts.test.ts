@@ -1,5 +1,4 @@
-// The chapter parts of src/reading/chapterParts.ts. docs/TASKS.md Task 69 step 3, and docs/DESIGN.md sections 13.4,
-// 19.5, 19.6, 20.5, and 20.8. The tests read the real files in public/data/.
+// The chapter parts of src/reading/chapterParts.ts. The tests read the real files in public/data/.
 
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -45,7 +44,7 @@ function controlVerses(parts: ReturnType<typeof chapterParts>): string[] {
   return [...parts.controls!.values()].flat().map(({ group }) => `${group.v[0]}-${group.v[1]}`)
 }
 
-describe('the marks and the notes controls of Romans 16: docs/DESIGN.md sections 13.4 and 20.8', () => {
+describe('the marks and the notes controls of Romans 16', () => {
   it('the World English Bible has no mark for the links h1733 and o3395, and no notes control for 16:25 to 16:27', () => {
     const parts = chapterParts(input('romans', 16, 'web'))
     expect(parts.translation).toBe('web')
@@ -73,7 +72,7 @@ describe('the marks and the notes controls of Romans 16: docs/DESIGN.md sections
   })
 })
 
-describe('the chapter notes: docs/DESIGN.md sections 19.5 and 20.5', () => {
+describe('the chapter notes', () => {
   it('Psalm 3 has no Biblica note: the chapter notes are its Aquifer note', () => {
     const notes = chapterParts(input('psalms', 3, 'bsb')).notes
     expect(notes).toMatchObject({ kind: 'aquifer', note: { id: '24356', psalm: 3 } })
@@ -108,7 +107,7 @@ describe('the shown translation', () => {
   })
 })
 
-describe('loaded: docs/DESIGN.md section 19.6', () => {
+describe('loaded', () => {
   it('is false while one file loads', () => {
     expect(chapterParts(input('romans', 16, 'bsb', { text: LOADING })).loaded).toBe(false)
     expect(chapterParts(input('romans', 16, 'bsb', { links: LOADING })).loaded).toBe(false)

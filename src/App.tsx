@@ -13,19 +13,19 @@ import { WallPage } from './wall/WallPage.tsx'
 
 function App() {
   const route = useRoute()
-  // The one layout decision. CSS selects on data-layout. docs/DESIGN.md sections 4.1 and 7.4.
+  // The one layout decision. CSS selects on data-layout.
   const layout = useScreenLayout()
   const [books, setBooks] = useState<Book[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Undefined while loading. Null if the file did not load: the reading page shows a message.
   const [intros, setIntros] = useState<Intro[] | null | undefined>(undefined)
 
-  // The title of the browser tab, docs/DESIGN.md section 12.2. The reading page sets its own title from the
+  // The title of the browser tab. The reading page sets its own title from the
   // chapter of its top bar. Each other page has the name of its Reference page, or no place. While the book
   // list loads, or when it did not load, the page shows a message, and the title is the name only.
   const reading = route.page === 'book' || route.page === 'chapter'
   const refPlace = { sources: 'Sources', timeline: 'Timeline', quotations: 'Connections' } as Record<string, string | undefined>
-  // The map page, section 15.11: "Places of Acts". A book that the site does not have: the name only.
+  // The map page: "Places of Acts". A book that the site does not have: the name only.
   const mapBook = route.page === 'map' ? books?.find((b) => b.id === route.id) : undefined
   const place = route.page === 'map' ? (mapBook ? `Places of ${mapBook.name}` : undefined) : refPlace[route.page]
   usePageTitle(error || !books ? undefined : reading ? null : place)

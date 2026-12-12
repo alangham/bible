@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 // The dark mode and the device: the first visit follows the media feature prefers-color-scheme, and a reader who
-// used the switch keeps the selection. docs/DESIGN.md section 18.3, docs/TASKS.md Task 46 step 7.
+// used the switch keeps the selection.
 // The tests run at 1440 by 900 px and at 390 by 844 px. The device is the color scheme that Playwright gives to the
 // browser: playwright.config.ts gives a light device, and a test of a dark device sets it with page.emulateMedia.
 
@@ -17,7 +17,7 @@ const KEY = 'bible-dark-mode'
 /** The WCAG rules that axe-core checks, as in a11y.spec.ts. */
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
-/** The colors of docs/DESIGN.md section 18.11, as the browser gives them. */
+/** The page colors of the dark mode and the light mode, as the browser gives them. */
 const DARK_PAGE = 'rgb(28, 28, 30)'
 const LIGHT_PAGE = 'rgb(255, 255, 255)'
 
@@ -25,7 +25,7 @@ type Device = 'light' | 'dark'
 
 const chapter = (page: Page, book: string, n: number) => page.locator(`section.rd-chapter[data-book="${book}"][data-chapter="${n}"]`)
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The dark mode switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+/** The dark mode switch: the row in the menu panel, in the two layouts. */
 const darkRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Dark mode', exact: true })
 const modeAttribute = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-mode'))
 const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content')
@@ -62,7 +62,7 @@ async function expectSwitch(page: Page, on: boolean) {
   await expect(darkRow(page)).toContainText(on ? 'On' : 'Off')
 }
 
-// The table of docs/TASKS.md Task 46. "light or dark" is two rows here.
+// The mode for each stored value and each device.
 const TABLE: { value: 'none' | 'on' | 'off'; device: Device; dark: boolean }[] = [
   { value: 'none', device: 'light', dark: false },
   { value: 'none', device: 'dark', dark: true },

@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 // The line "Video" in "About this book", and the section "Videos" of the Sources page.
-// docs/DESIGN.md section 17, docs/TASKS.md Task 42 step 9.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -14,7 +13,7 @@ const LAYOUTS = [
 ]
 
 const WATCH = 'https://www.youtube.com/watch?v='
-/** The video ids of section 17.5 that the tests name. */
+/** The video ids of the video list that the tests name. */
 const ROW = {
   otSummary: 'ALsluAKBZ-c', // Old Testament, row 1
   ntSummary: 'Q0BrP8bqj0c', // New Testament, row 1
@@ -23,7 +22,7 @@ const ROW = {
   mark: 'HGHqu9-DtXk', // New Testament, row 4
   kings: 'bVFW3wbi9pk', // Old Testament, row 13
 }
-/** The credit of section 17.3, with no change. */
+/** The credit, with no change. */
 const CREDIT = 'BibleProject is the author and owner of this content. To find more BibleProject resources, visit bibleproject.com.'
 const CREDIT_HREF = 'https://www.bibleproject.com/'
 /** The secondary ink color of the reading page, --ink-secondary. */

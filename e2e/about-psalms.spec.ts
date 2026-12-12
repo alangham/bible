@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 // "About this chapter" of the 132 psalms with no Biblica note: one Aquifer note and the Aquifer credit.
-// docs/DESIGN.md sections 20.5, 20.6, and 20.9, docs/TASKS.md Task 48 step 10. The tests run at 1440 by 900 px and at
-// 390 by 844 px.
+// The tests run at 1440 by 900 px and at 390 by 844 px.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -16,15 +15,15 @@ const VIEWPORTS = [
 /** The WCAG rules that axe-core checks, as in a11y.spec.ts. */
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
-/** The Aquifer credit of section 20.6, and its two addresses. */
+/** The Aquifer credit, and its two addresses. */
 const CREDIT =
   'From the Aquifer Open Study Notes, © 2026 Mission Mutual, licensed under CC BY-SA 4.0. They are an adaptation of the Tyndale Open Study Notes, © 2023 Tyndale House Publishers. The words have no changes.'
 const SOURCE = 'https://github.com/BibleAquifer/AquiferOpenStudyNotes'
 const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
-/** The note credit of section 19.8. */
+/** The note credit. */
 const BIBLICA_CREDIT = 'From the Biblica Study Notes, © 2023 Biblica Inc., licensed under CC BY-SA 4.0. The words have no changes.'
 
-// From Task 55, a link has an object after its name: docs/DESIGN.md section 22.5. The object has no text.
+// A link has an object after its name. The object has no text.
 type Node = string | [string, ...Node[]] | Record<string, unknown>
 const data = (path: string) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url), 'utf8')) as unknown
 const about = (data('study/about-psalms.json') as { psalms: { psalm: number; id: string; c: Node[] }[] }).psalms
@@ -105,7 +104,7 @@ for (const vp of VIEWPORTS) {
       await control(page, LIST_PSALM.psalm).click()
       const list = panel(page, LIST_PSALM.psalm).locator('.rd-note li')
       await expect(list).toHaveText(items(LIST_PSALM.c))
-      // The elements have no attribute. From Task 55, the one exception is a link of docs/DESIGN.md section 22.6.
+      // The elements have no attribute. The one exception is a link with the class rd-study-ref.
       const attributes = await panel(page, LIST_PSALM.psalm)
         .locator('.rd-note *')
         .evaluateAll((els) => els.filter((e) => e.tagName !== 'H3' && !e.classList.contains('rd-study-ref') && e.attributes.length > 0).map((e) => e.tagName))
@@ -163,7 +162,7 @@ for (const vp of VIEWPORTS) {
       await expect(region.locator('.rd-note, .rd-note-credit')).toHaveCount(0)
     })
 
-    test('the Sources page has the words of section 20.9, with the sentence of Task 49, and their links', async ({ page }) => {
+    test('the Sources page has the three paragraphs of the Aquifer notes, and their links', async ({ page }) => {
       await page.setViewportSize(vp.size)
       await page.goto('./#/sources')
       const section = page.locator('section[aria-labelledby="sources-notes"]')

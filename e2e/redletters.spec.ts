@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// Red letters: the pages and the switch. docs/DESIGN.md section 11, docs/TASKS.md Task 27 step 9.
+// Red letters: the pages and the switch.
 // The tests run at 1440 by 900 px and at 390 by 844 px, unless a test gives a size.
 
 import { readFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ const TRANSLATIONS = ['bsb', 'kjv', 'web'] as const
 type Translation = (typeof TRANSLATIONS)[number]
 const KEY = 'bible-red-letters'
 
-/** The color of red letters, docs/DESIGN.md section 11.4, as the browser gives it. */
+/** The color of red letters, as the browser gives it. */
 const RED = 'rgb(139, 26, 26)'
 /** The ink color of the Bible text, --ink. */
 const INK = 'rgb(29, 29, 31)'
@@ -26,10 +26,10 @@ const GOSPELS = 'rgb(38, 130, 139)'
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
 /**
- * The line breaks of the Task 26 build, before red letters, for each paragraph of Matthew 4 and John 14. One
+ * The line breaks of the build before red letters, for each paragraph of Matthew 4 and John 14. One
  * list for each paragraph: for each line after the first, the number of characters before its first word,
  * without the spaces. I measured them on the build of commit 63ee575 with the method of lineStarts below.
- * The four keys "web" are of the build of Task 31, with red letters off. With red letters on, that build gave
+ * The four keys "web" are of the build that added the pages of the World English Bible, with red letters off. With red letters on, that build gave
  * the same line starts. The World English Bible has no build before red letters.
  */
 const BREAKS = JSON.parse(readFileSync(new URL('./redletters-breaks.json', import.meta.url), 'utf8')) as Record<string, number[][]>
@@ -38,7 +38,7 @@ const chapter = (page: Page, book: string, n: number) => page.locator(`section.r
 const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const menu = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const menuPanel = (page: Page) => page.locator('#menu-panel')
-/** The red letters switch: the row in the menu panel, in the two layouts from Task 65. docs/DESIGN.md section 28.5. */
+/** The red letters switch: the row in the menu panel, in the two layouts. */
 const redRow = (page: Page) => menuPanel(page).getByRole('button', { name: 'Red letters', exact: true })
 
 /** Opens a chapter in a translation, with a stored value of the red letters switch, or with no stored value. */
@@ -196,7 +196,7 @@ for (const vp of VIEWPORTS) {
       await page.goto('./#/book/mark/12')
       const mark12 = chapter(page, 'mark', 12)
       await expect(mark12).toHaveAttribute('data-loaded', 'true')
-      // docs/DESIGN.md section 11.3: the site removes the words-of-Jesus mark from the last sentence of Mark 12:37.
+      // The site removes the words-of-Jesus mark from the last sentence of Mark 12:37.
       expect((await wordsStyle(mark12, 37, 'David therefore himself calleth him Lord')).color).toBe(RED)
       expect((await wordsStyle(mark12, 37, 'And the common people heard him gladly.')).color).toBe(INK)
 
@@ -274,7 +274,7 @@ for (const vp of VIEWPORTS) {
       }
     })
 
-    test('with red letters off, each line of Matthew 4 and John 14 breaks at the same word as in the Task 26 build', async ({ page }) => {
+    test('with red letters off, each line of Matthew 4 and John 14 breaks at the same word as in the recorded line breaks', async ({ page }) => {
       for (const translation of TRANSLATIONS) {
         for (const [book, n] of [
           ['matthew', 4],
@@ -339,7 +339,7 @@ for (const vp of VIEWPORTS) {
     })
 
     test('axe-core: Matthew 4 and John 14 with red letters on, in the three translations', async ({ page }) => {
-      // Task 39b step 4: this test takes about 20 s, and it failed one time in Task 39 with the limit of 30 s.
+      // This test takes about 20 s, and it failed one time with the limit of 30 s.
       test.setTimeout(90_000)
       for (const translation of TRANSLATIONS) {
         for (const [book, n] of [
@@ -378,8 +378,8 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-// From Task 65, the row "Red letters" of the menu panel is the one red letters switch, in the two layouts. The test of
-// the text control and of the text list is removed. docs/DESIGN.md sections 28.5 and 28.11.
+// The row "Red letters" of the menu panel is the one red letters switch, in the two layouts. The test of
+// the text control and of the text list is removed.
 for (const size of [WIDE, NARROW]) {
   test.describe(`the red letters switch in the menu panel, at ${size.width} px`, () => {
     test('the row "Red letters" of the menu panel: On, then Off with no red, and the panel stays open; a second tap gives red again', async ({ page }) => {

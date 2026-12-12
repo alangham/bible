@@ -1,5 +1,5 @@
-// The groups of blocks and the group of blocks of each note. docs/TASKS.md Task 49 step 3, docs/DESIGN.md section
-// 20.8. The tests run the two rules of src/data/studyGroups.ts on the Berean data in public/data/text/, and they check
+// The groups of blocks and the group of blocks of each note, by the two rules of docs/DESIGN.md.
+// The tests run the two rules of src/data/studyGroups.ts on the Berean data in public/data/text/, and they check
 // that the files in public/data/study/ have the result.
 
 import { readFileSync } from 'node:fs'
@@ -54,7 +54,7 @@ const all = [...result.values()].flat()
 /** The first verse and the last verse of each group of blocks with a note in a chapter. */
 const verses = (key: string) => result.get(key)!.map(({ group }) => [group.verses[0], group.verses.at(-1)])
 
-describe('the groups of blocks with a note: docs/DESIGN.md section 20.8', () => {
+describe('the groups of blocks with a note', () => {
   it('16,792 notes are in the groups of blocks, and 131 notes are only in "About this chapter"', () => {
     expect(inGroups).toBe(16792)
     expect(onlyAbout).toBe(131)
@@ -78,7 +78,7 @@ describe('the groups of blocks with a note: docs/DESIGN.md section 20.8', () => 
     expect(['Mark 14', 'Matthew 26', 'Luke 22'].map((k) => result.get(k)!.length)).toEqual([35, 32, 31])
   })
 
-  it('Romans 8 has 10, at the verses of section 20.8', () => {
+  it('Romans 8 has 10, at the verses of docs/DESIGN.md', () => {
     expect(verses('Romans 8')).toEqual([
       [1, 4],
       [5, 8],
@@ -120,7 +120,7 @@ describe('the groups of blocks with a note: docs/DESIGN.md section 20.8', () => 
   })
 })
 
-describe('the rule of the groups of blocks: docs/DESIGN.md section 20.8', () => {
+describe('the rule of the groups of blocks', () => {
   const p = (s: string, ...v: number[]): RuleBlock => ({ k: 'p', s, c: v.map((x) => ({ v: x })) })
   it('a block that is not a text block ends the group of blocks, and two poetry blocks join', () => {
     expect(groupsOfChapter([p('q1', 1), p('q2'), { k: 'b' }, p('q1', 2), p('q2', 3)])).toEqual([
@@ -172,7 +172,7 @@ describe('the files in public/data/study/ have the groups of blocks of the rule'
         }
       }
     }
-    // The rule of section 13.4 for links, applied to the notes: the World English Bible has Romans 16:25 to 16:27 in Romans 14.
+    // The rule of a link and a translation, applied to the notes: the World English Bible has Romans 16:25 to 16:27 in Romans 14.
     expect(missing).toEqual(['web Romans 16:25-27'])
   })
 

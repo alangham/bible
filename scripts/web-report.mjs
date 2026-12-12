@@ -1,4 +1,4 @@
-// Prints the numbers and the lists of the World English Bible report. docs/TASKS.md Task 29, steps 5 to 12.
+// Prints the numbers and the lists of the World English Bible report: docs/reviews/task-29-web-report.md.
 //
 // Usage: node scripts/web-report.mjs <folder>
 //

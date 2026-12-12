@@ -1,5 +1,4 @@
 // The verse of the section "The three translations" of the Sources page: 1 Corinthians 13:4 in each translation.
-// docs/DESIGN.md section 14.4, docs/TASKS.md Task 33 step 5.
 // The words are those of the site data, with no change, so that the page needs no data file. The unit test
 // src/data/sampleVerse.test.ts compares them with passageVerses for this verse in the data file of each translation.
 // The verse has no words-of-Jesus mark in the data, so no part has `j`.

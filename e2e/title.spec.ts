@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// The name "Bible Wall", the title of the browser tab, and the icon. docs/DESIGN.md section 12, docs/TASKS.md Task 28 step 6.
+// The name "Bible Wall", the title of the browser tab, and the icon.
 
 import { expect, test, type Page } from '@playwright/test'
 

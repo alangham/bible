@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-// The links in the study notes: the passage links, the note links, and their pop-ups. docs/DESIGN.md section 22,
-// docs/TASKS.md Task 55 step 11. The tests run at 1440 by 900 px and at 390 by 844 px.
+// The links in the study notes: the passage links, the note links, and their pop-ups.
+// The tests run at 1440 by 900 px and at 390 by 844 px.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -142,7 +142,7 @@ for (const vp of VIEWPORTS) {
     test('a note link to a note of a different book: Genesis 10:4, "study note on Jonah 1:3"', async ({ page }) => {
       await openChapter(page, vp.size, 'genesis', 10)
       const block = await openBlock(page, 'genesis', 10, 'Notes on verse 4', 'Notes on verse 4 of Genesis 10')
-      // The href of the link is the first verse of the note before the page has the study file of Jonah: section 22.11.
+      // The href of the link is the first verse of the note before the page has the study file of Jonah.
       const link = block.getByRole('link', { name: 'study note on Jonah 1:3', exact: true })
       await expect(link).toHaveAttribute('href', '#/book/jonah/1/3')
       await link.click()
@@ -193,7 +193,7 @@ for (const vp of VIEWPORTS) {
       })
     }
 
-    // A verse that the Berean data has only as a note is a verse of the Berean data: rule 1 of section 22.3, section 22.11.
+    // A verse that the Berean data has only as a note is a verse of the Berean data.
     test('Mark 9, "44": the pop-up shows the note of the Berean Standard Bible, and the verse of the King James Version', async ({ page }) => {
       await openChapter(page, vp.size, 'mark', 9)
       const block = await openBlock(page, 'mark', 9, 'Notes on verses 43 to 48', 'Notes on verses 43 to 48 of Mark 9')

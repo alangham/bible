@@ -1,6 +1,6 @@
 // The text of one chapter: section headings, paragraphs, poetry lines, verse numbers,
-// and the manuscript notes. docs/DESIGN.md section 4.3, docs/TASKS.md Task 5 step 4.
-// The links: docs/DESIGN.md section 7.7.
+// and the manuscript notes.
+// The links:
 // - A mark after the verse number for each link: a solid dot for a quotation link, a ring for an echo
 //   link, in the color of the group that the link goes to. In the margin-label layout, the text has no marks.
 // - Below a main section heading, the cross-reference line of the Berean Standard Bible files, as the
@@ -36,7 +36,7 @@ interface ChapterBodyProps {
   onLink?: (end: LinkEnd, control: HTMLElement, reference?: LineReference) => void
   /**
    * The content after a block, by the index of the block: the notes control of a group of blocks, with the switch
-   * "Study notes" on. docs/DESIGN.md section 20.8. A control is never inside a line of the Bible text.
+   * "Study notes" on. A control is never inside a line of the Bible text.
    */
   afterBlock?: (index: number) => ReactNode
 }
@@ -192,7 +192,7 @@ export function ChapterBody({ chapter, books, marks, echoOn = true, verseLabels,
                   </span>
                 )
               }
-              // The added words of the King James Version, in italics. docs/DESIGN.md section 8.2. In a
+              // The added words of the King James Version, in italics. In a
               // words-of-Jesus mark, they also have the class of red letters.
               if (isAdded(item))
                 return (
@@ -201,7 +201,7 @@ export function ChapterBody({ chapter, books, marks, echoOn = true, verseLabels,
                   </i>
                 )
               // The words of a words-of-Jesus mark. The attribute data-red-letters of .reading gives them
-              // their color. docs/DESIGN.md section 11.4.
+              // their color.
               if (isMarked(item))
                 return (
                   <span key={i} className="red-letters">
@@ -215,7 +215,8 @@ export function ChapterBody({ chapter, books, marks, echoOn = true, verseLabels,
     }
   }
 
-  // A fragment for each block makes no element, so the page with no content after a block is the page before Task 49.
+  // A fragment for each block makes no element, so the page with no content after a block has the same elements as a
+  // page with no notes controls.
   return (
     <div className="chapter-body">
       {chapter.blocks.map((block, i) => (

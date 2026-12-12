@@ -1,5 +1,5 @@
-// The links in the study notes. docs/DESIGN.md section 22, docs/TASKS.md Task 55. The reading page gives each link
-// the books and the function that opens the pop-up of section 22.7 or 22.8, by one React context.
+// The links in the study notes. The reading page gives each link the books and the function that opens the pop-up
+// of a passage link or of a note link, by one React context.
 
 import { createContext } from 'react'
 import type { Book } from '../data/books.ts'

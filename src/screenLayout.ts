@@ -1,4 +1,4 @@
-// The one place that decides the layout. docs/DESIGN.md section 4.1.
+// The one place that decides the layout.
 //
 // No other code tests the screen width. CSS selects on the `data-layout`
 // attribute that App sets from this module. To change the rule, for example
@@ -13,7 +13,7 @@ export const NARROW_LIMIT_PX = 900
 
 /**
  * Decides the layout.
- * - wide, 900 px or more: the wide layout of each page, docs/DESIGN.md section 7.4 and 7.8.
+ * - wide, 900 px or more: the wide layout of each page.
  *   POLISH.md item 5 moved the limit from 768 px.
  * - narrow, below 900 px: the narrow layout of each page.
  */
@@ -37,7 +37,7 @@ export function useScreenLayout(): ScreenLayout {
 
 /**
  * From this width in CSS px, the reading page shows the links as labels in the right margin, and the
- * text has no marks. Below it, the marks are in the text. docs/DESIGN.md section 7.7: a value of the designer.
+ * text has no marks. Below it, the marks are in the text. A value of the designer.
  */
 export const MARGIN_LABELS_PX = 1180
 

@@ -1,5 +1,4 @@
-// The trail. docs/DESIGN.md section 7.7: the trail changes only by travel, a selected stop removes the
-// stops after it, and the wall clears it. docs/TASKS.md Task 23 step 8.
+// The trail changes only by travel, a selected stop removes the stops after it, and the wall clears it.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addTravel, clearTrail, goToStop, trailNow } from './trail.ts'

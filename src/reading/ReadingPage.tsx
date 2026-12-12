@@ -1,5 +1,5 @@
 // The reading page: the chapter text in one column, with the top bar. It replaces the book pages of
-// the first build. docs/DESIGN.md sections 7.5, 7.6, and 7.7, docs/TASKS.md Tasks 13 and 14.
+// the first build.
 //
 // - The page opens at a chapter, or at a verse. #/book/<id> opens the last-read chapter, or chapter 1.
 // - The next chapter is added below when the reader comes near the end: a continuous scroll through
@@ -9,11 +9,10 @@
 // - The links: a control opens the pop-up. "Go there" is travel: a direct change to the linked
 //   verse, which has a light background for a short time. The trail shows below the top bar.
 // - The translation control in the top bar opens the translation list. A change of the translation
-//   keeps the verse at the top of the page at its place. docs/DESIGN.md sections 8.5 and 9.5, Task 21
-//   step 6, Task 22 step 10. From Task 70, the kept place of src/reading/keptPlace.ts has the rule.
+//   keeps the verse at the top of the page at its place. The kept place of src/reading/keptPlace.ts has
+//   the rule.
 // - The top bar has three panels: the chapter grid, the translation list, and the menu panel. "Menu" is
-//   at the right of the bar in the two layouts. docs/DESIGN.md sections 9.4 to 9.7 and 28.5, Task 22
-//   steps 7 to 12, Task 65.
+//   at the right of the bar in the two layouts.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { BookNotFound } from '../book/BookNotFound.tsx'
@@ -121,15 +120,15 @@ export function ReadingPage({ books, intros, id, chapter, verse, layout }: Readi
   const [start, setStart] = useState<Start | null>(null)
   const [current, setCurrent] = useState<ChapterPlace | null>(null)
   // The title of the browser tab: the book name and the chapter number of the top bar, as "John 3 · Bible Wall".
-  // It follows the chapter of the top bar during a scroll and after travel. docs/DESIGN.md section 12.2.
+  // It follows the chapter of the top bar during a scroll and after travel.
   const titlePlace = valid ? (current ?? start) : null
   usePageTitle(titlePlace ? `${titlePlace.book.name} ${titlePlace.n}` : undefined)
-  // The pop-up of a link, or of a link in the study notes: docs/DESIGN.md section 22. One pop-up at a time.
+  // The pop-up of a link, or of a link in the study notes. One pop-up at a time.
   const [popup, setPopup] = useState<{ end: LinkEnd; anchor: HTMLElement; reference?: LineReference } | null>(null)
   const [studyPopup, setStudyPopup] = useState<{ target: StudyLinkTarget; anchor: HTMLElement; seq: number } | null>(null)
   const trail = useTrail()
   // The verse at the top of the page stays at its place across a change of the translation, of the text size, or of
-  // the switch "Study notes". docs/DESIGN.md sections 8.5, 10.5, and 20.7, docs/TASKS.md Task 70.
+  // the switch "Study notes".
   const [kept] = useState(() => keptPlace(browserPage))
   useEffect(() => () => kept.stop(), [kept])
   // A chapter changed its height: the text or the error shows, or the notes controls changed.
@@ -209,10 +208,10 @@ export function ReadingPage({ books, intros, id, chapter, verse, layout }: Readi
 
   // A change of the text size: the verse at the top of the page stays at the same place. TopBar keeps the
   // place before the change, and the page puts it back after the new size is in the page, before the
-  // browser paints. docs/DESIGN.md section 10.5, docs/TASKS.md Task 24 step 8.
+  // browser paints.
   const textSize = useTextSize()
   // Red letters: one attribute on .reading, and one style rule. A change of the switch does not build the
-  // page again. docs/DESIGN.md section 11.5, docs/TASKS.md Task 27 step 3.
+  // page again.
   const redOn = useRedLetters()
   useLayoutEffect(() => {
     kept.changed()
@@ -271,7 +270,7 @@ interface TopBarProps {
 
 /**
  * The panels of the top bar: the chapter grid, the translation list, and the menu panel. Only one is open
- * at a time. docs/DESIGN.md sections 9.7 and 28.3.
+ * at a time.
  */
 type Panel = 'grid' | 'list' | 'menu'
 
@@ -307,7 +306,7 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
   const { book, n } = place
   const selected = TRANSLATIONS.find((t) => t.id === translation) ?? TRANSLATIONS[0]
 
-  // A change of the layout closes the open panel. docs/DESIGN.md sections 9.7 and 28.3 rule 7.
+  // A change of the layout closes the open panel.
   const [panelLayout, setPanelLayout] = useState(layout)
   if (panelLayout !== layout) {
     setPanelLayout(layout)
@@ -327,7 +326,6 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
 
   // Wide layout: the translation list and the menu panel are pop-ups below their controls, with the center
   // below the center of the control, and 12 px or more from each side of the window. A click outside closes them.
-  // docs/DESIGN.md sections 9.5 and 28.3 rule 4.
   const widePopup = layout === 'wide' && (open === 'list' || open === 'menu') ? open : null
   const closeOutside = useCallback(() => setPanel(null), [])
   const popupLeft = usePopupLeft(
@@ -392,7 +390,7 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
         <div className="rd-center">
           {/* The control shows "John Chapter 3" in the wide layout and "John 3" in the narrow layout. Its name for a
               screen reader is the words that it shows, by WCAG 2.5.3. A space character is between the parts, so the
-              name does not depend on the browser. docs/DESIGN.md sections 9.4 and 9.7. */}
+              name does not depend on the browser. */}
           <button type="button" ref={whereRef} className="rd-where" aria-expanded={open === 'grid'} aria-controls={gridId} onClick={() => toggle('grid')}>
             <b>{book.name}</b>{' '}
             <span className="rd-where-n">
@@ -443,9 +441,8 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </ol>
         </nav>
       </div>
-      {/* The translation list. For a screen reader, the form that Task 21 gave: a group with one button for each translation.
-          Each row has the line of its translation below the name, and the list ends with the link "About the translations".
-          docs/DESIGN.md section 14.3, docs/TASKS.md Task 33 step 4. */}
+      {/* The translation list. For a screen reader, a group with one button for each translation.
+          Each row has the line of its translation below the name, and the list ends with the link "About the translations". */}
       <div className="tr-list" id={listId} ref={listRef} data-layout={layout} hidden={open !== 'list'} style={listStyle}>
         <div role="group" aria-label="Translation">
           {TRANSLATIONS.map((t) => (
@@ -471,7 +468,7 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </span>
         </a>
       </div>
-      {/* The menu panel: the same rows in the same order in the two layouts. docs/DESIGN.md section 28.5. */}
+      {/* The menu panel: the same rows in the same order in the two layouts. */}
       <MenuPanel open={open === 'menu'} layout={layout} panelRef={menuPanelRef} left={popupLeft}>
         {/* The echo links switch. Its name is "Echo links"; the state is aria-pressed. A tap changes the state, and
             the panel stays open. */}
@@ -493,7 +490,7 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </div>
         </div>
         {/* The red letters switch, with the form of the row "Echo links". A tap changes the state, and the panel
-            stays open. docs/DESIGN.md section 11.5. */}
+            stays open. */}
         <button type="button" className="menu-row" aria-pressed={redOn} onClick={() => setRedLetters(!redOn)}>
           Red letters
           <span className="menu-state" aria-hidden="true">
@@ -501,11 +498,9 @@ function TopBar({ place, layout, onOpenChapter, onTranslation, onTextSize, onStu
           </span>
         </button>
         {/* The dark mode switch, the row below "Red letters", with no line between. A tap changes each color at once,
-            and the panel stays open. docs/DESIGN.md section 18.3. The wall and the pages of the Reference section
-            have the same row: docs/DESIGN.md section 29. */}
+            and the panel stays open. The wall and the pages of the Reference section have the same row. */}
         <DarkModeRow />
-        {/* The switch "Study notes", the row below "Dark mode". A tap changes the state, and the panel stays open.
-            docs/DESIGN.md section 20.7. */}
+        {/* The switch "Study notes", the row below "Dark mode". A tap changes the state, and the panel stays open. */}
         <button type="button" className="menu-row" aria-pressed={studyOn} onClick={changeStudyNotes}>
           Study notes
           <span className="menu-state" aria-hidden="true">
@@ -604,7 +599,7 @@ function ReadingScroll({ books, intros, start, onCurrent, onChapterChanged, onLi
   }, [track, pump])
 
   // A new start shows the top of its chapter, or the paragraph of its verse below the bars, with a
-  // light background for a short time. docs/DESIGN.md section 7.7.
+  // light background for a short time.
   const startKey = `${start.book.id}-${start.n}`
   const startLoaded = loaded.has(startKey)
   useLayoutEffect(() => {

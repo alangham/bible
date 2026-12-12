@@ -1,7 +1,7 @@
 // Book data and group colors.
 // The book list is in public/data/books.json. Chapter counts come from the
 // Berean Standard Bible text (see docs/DATA-SOURCES.md).
-// Group colors are from docs/DESIGN.md section 7.3. Task 18 removed the colors and the fields of the first build.
+// Group colors are from docs/DESIGN.md. The redesign removed the colors and the fields of the first build.
 
 export type GroupName =
   | 'Law'
@@ -26,7 +26,7 @@ export interface Book {
 export interface Group {
   name: GroupName
   /**
-   * Group color of the redesign, docs/DESIGN.md section 7.3. The book names and the band
+   * Group color of the redesign, docs/DESIGN.md. The book names and the band
    * of the group use it, on white. The label in a band is white.
    */
   color: string
@@ -48,7 +48,7 @@ export const GROUPS: readonly Group[] = [
 
 /**
  * The name of the CSS custom property of a group color, on the root element: for example --group-poetry-wisdom.
- * docs/TASKS.md Task 44. This file stays the one source of the value: src/main.tsx gives each name its value.
+ * This file stays the one source of the value: src/main.tsx gives each name its value.
  */
 export function groupProperty(group: Group): string {
   return `--group-${group.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`
@@ -63,8 +63,8 @@ export function groupVar(group: Group): string {
 }
 
 /**
- * The dark group colors: the second list, from the table of docs/DESIGN.md section 18.11, with the values as written
- * there. docs/TASKS.md Task 45 step 2. Each one has a contrast of 4.5 to 1 or more against the dark page, section 18.5.
+ * The dark group colors: the second list, from the table of docs/DESIGN.md, with the values as written there.
+ * Each one has a contrast of 4.5 to 1 or more against the dark page.
  */
 export const DARK_GROUP_COLORS: Readonly<Record<GroupName, string>> = {
   Law: '#F26A90',

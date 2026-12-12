@@ -1,4 +1,4 @@
-// Prints the numbers and the lists of the King James Version report. docs/TASKS.md Task 19, steps 5 to 11.
+// Prints the numbers and the lists of the King James Version report: docs/reviews/task-19-kjv-report.md.
 //
 // Usage: node scripts/kjv-report.mjs <folder>
 //
@@ -314,7 +314,7 @@ function siteStructure(site) {
         }
         if (b.k !== 'p') continue
         const first = b.c[0]
-        // Since Task 26 the Berean data has marked words, items { j }: words, as a plain string is.
+        // The Berean data has marked words, items { j }: words, as a plain string is.
         const isWords = (it) => typeof it === 'string' || (typeof it === 'object' && typeof it.j === 'string')
         const mid = isWords(first)
         const nextV = mid ? verse : (b.c.find((it) => typeof it === 'object' && 'v' in it)?.v ?? verse)

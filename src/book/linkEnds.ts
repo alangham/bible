@@ -1,4 +1,4 @@
-// Helpers for one end of a link: its key and its color. docs/DESIGN.md section 7.7.
+// Helpers for one end of a link: its key and its color.
 
 import { groupOf, groupVar, type Book } from '../data/books.ts'
 import type { LinkEnd } from '../data/links.ts'

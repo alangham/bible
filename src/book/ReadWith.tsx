@@ -1,4 +1,4 @@
-// The read-with list: one line below the chapter heading. docs/DESIGN.md sections 4.5 and 7.7.
+// The read-with list: one line below the chapter heading.
 // It names the chapters in other books that share the most cross-references with this chapter.
 // Each entry is a control for travel to that chapter, in the color of its group.
 

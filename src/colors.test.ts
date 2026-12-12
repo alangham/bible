@@ -1,8 +1,8 @@
-// Each color of the site has one name in one place. docs/TASKS.md Task 44 step 7, docs/DESIGN.md section 18.4.
+// Each color of the site has one name in one place.
 // This test reads each .css, .ts, and .tsx file of src/, with no test file, and fails if a file has a color value
 // outside these places:
 // - the first :root block of src/index.css, which holds the names;
-// - the dark rule :root[data-mode='dark'] of src/index.css, which holds the dark value of each name, Task 45;
+// - the dark rule :root[data-mode='dark'] of src/index.css, which holds the dark value of each name;
 // - src/data/books.ts, the one source of the ten group colors;
 // - the SVG mask of src/map/MapDrawing.tsx, where white means "show" and black means "hide".
 // It also fails if a file uses a name with var() that no file defines.
@@ -31,7 +31,7 @@ function withoutComments(text: string, css: boolean): string {
   return css ? noBlocks : noBlocks.replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
 }
 
-/** The dark rule of src/index.css: the one place of the dark values. docs/TASKS.md Task 45. */
+/** The dark rule of src/index.css: the one place of the dark values. */
 const DARK_HEAD = ":root[data-mode='dark'] {"
 
 /** The first :root block of src/index.css: the one place of the names. With a head, the block of the dark values. */

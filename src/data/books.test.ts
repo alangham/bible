@@ -30,7 +30,7 @@ describe('books.json', () => {
   })
 })
 
-describe('the group colors of the redesign (docs/DESIGN.md section 7.3)', () => {
+describe('the group colors of the redesign', () => {
   it('give ten groups ten colors, each with a contrast of 4.5 to 1 or more against white', () => {
     expect(GROUPS).toHaveLength(10)
     expect(new Set(GROUPS.map((g) => g.color)).size).toBe(10)

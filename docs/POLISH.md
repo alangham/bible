@@ -68,7 +68,7 @@ Status: DONE
 
 Done on 2026-11-14 in commit 906b5c3. The limit in `src/screenLayout.ts` is 900 px. A narrow stack is 520 px wide at most. Checked at 834 by 1112 px: the narrow table, cover, spread, and timeline show with no sideways scroll. Screenshots: `docs/screenshots/task-10/narrow-834-*.png`.
 
-Approved by Arthur on 2026-11-14. Decision: correction 3. The limit between the two layouts moves from 768 px to 900 px. `docs/DESIGN.md` sections 4.1 and 4.6 now say 900 px. Change the one layout function and its tests. The narrow layout then covers 768 to 899 px, so check the narrow table, cover, spread, and timeline at 834 px wide.
+Approved by Arthur on 2026-11-14. Decision: correction 3. The limit between the two layouts moves from 768 px to 900 px. `docs/DESIGN-HISTORY.md` sections 4.1 and 4.6 now say 900 px. Change the one layout function and its tests. The narrow layout then covers 768 to 899 px, so check the narrow table, cover, spread, and timeline at 834 px wide.
 
 Page: table. From the second Task 2 review on 2026-11-13.
 
@@ -77,7 +77,7 @@ Problem: the wide layout starts at 768 px. At that width the camera makes the wh
 Correction: take screenshots at 768, 834, and 900 px wide, with a stated window height. Measure the smallest spine name. Then choose one:
 1. A minimum text size for a spine name, as in item 3.
 2. A larger minimum spine thickness in the wide layout.
-3. A higher layout limit in `src/screenLayout.ts`. This changes `docs/DESIGN.md` section 4.1, so Arthur must approve it.
+3. A higher layout limit in `src/screenLayout.ts`. This changes `docs/DESIGN-HISTORY.md` section 4.1, so Arthur must approve it.
 
 ## 6. State the window size for each spine link measurement
 
@@ -186,7 +186,7 @@ Approved by Arthur on 2026-11-14. Decision: each spine of the wide layout is 24 
 
 Page: table, wide layout. Found by axe-core 4.14.0 in Task 9b on 2026-11-14, rule `target-size` (WCAG 2.2, 2.5.8, level AA).
 
-Problem: on screen, 26 of the 66 spines are 19 to 23.6 px thick at 1440 by 900 px. WCAG 2.2 asks for a target of 24 by 24 px or more, or space around a smaller target. The spines lie on each other in a stack, so there is no space. Section 4.1 of `docs/DESIGN.md` permits spines thinner than 44 px in the wide layout. It does not name the 24 px of WCAG.
+Problem: on screen, 26 of the 66 spines are 19 to 23.6 px thick at 1440 by 900 px. WCAG 2.2 asks for a target of 24 by 24 px or more, or space around a smaller target. The spines lie on each other in a stack, so there is no space. Section 4.1 of `docs/DESIGN-HISTORY.md` permits spines thinner than 44 px in the wide layout. It does not name the 24 px of WCAG.
 
 Correction: options to examine. A thickness of 24 px or more on screen for each spine in the wide layout. Or a second way to reach each book that meets the size, for example the legend or a list. The test `e2e/a11y.spec.ts` holds this failure in its list `KNOWN` until Arthur decides.
 

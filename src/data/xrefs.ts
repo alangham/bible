@@ -1,5 +1,5 @@
 // The cross-reference lines of the Berean Standard Bible files, below a section heading.
-// docs/DESIGN.md section 7.7: the page shows the line as the publisher gives it. Each reference
+// The page shows the line as the publisher gives it. Each reference
 // that has a link is a control. A reference with no link is plain text.
 // The rules to read a reference are those of scripts/build-links.mjs, which made the heading links.
 

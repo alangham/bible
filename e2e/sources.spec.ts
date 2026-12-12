@@ -7,7 +7,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22
 test.describe('sources page', () => {
   test('opens from the wall and credits OpenBible.info with a link to CC BY 4.0', async ({ page }) => {
     await page.goto('./')
-    // From Task 65, the link is in the menu panel. docs/DESIGN.md section 28.4.
+    // The link is in the menu panel.
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await page.getByRole('navigation', { name: 'Reference' }).getByRole('link', { name: 'Sources' }).click()
     await expect(page).toHaveURL(/#\/sources$/)
@@ -19,7 +19,6 @@ test.describe('sources page', () => {
     await expect(page.getByText('The Berean Standard Bible is in the public domain.', { exact: false })).toBeVisible()
   })
 
-  // docs/TASKS.md Task 17 step 11 and Task 41 step 14: the fonts section names Inrond and Lora, with their copyright lines and licences.
   test('the fonts section names Inrond and Lora with their copyright lines and licence files', async ({ page, request }) => {
     await page.goto('./#/sources')
     const fonts = page.locator('section[aria-labelledby="sources-fonts"]')
@@ -40,7 +39,7 @@ test.describe('sources page', () => {
     }
   })
 
-  // docs/TASKS.md Task 37 step 8: the credit of the map data, before the fonts, with the axe check.
+  // The credit of the map data, before the fonts, with the axe check.
   for (const layout of [
     { name: 'wide', viewport: { width: 1440, height: 900 } },
     { name: 'narrow', viewport: { width: 390, height: 844 } },
@@ -52,13 +51,13 @@ test.describe('sources page', () => {
       await expect(places.getByRole('heading', { level: 2 })).toHaveText('Places')
       await expect(places.locator('h2')).toHaveAttribute('id', 'sources-places')
       const ids = await page.locator('main section h2').evaluateAll((els) => els.map((e) => e.id))
-      // From Task 42, the section "Videos" is between "Places" and "Fonts". docs/DESIGN.md section 17.6.
+      // The section "Videos" is between "Places" and "Fonts".
       expect(ids.indexOf('sources-places')).toBe(ids.indexOf('sources-fonts') - 2)
       expect(ids.indexOf('sources-videos')).toBe(ids.indexOf('sources-fonts') - 1)
 
       const paragraphs = places.locator('p')
       await expect(paragraphs).toHaveCount(4)
-      // Task 40 step 3: the first sentence of the section.
+      // The first sentence of the section.
       await expect(paragraphs.nth(0)).toHaveText('Each book with places has a map of them. The link is in “About this book”.')
       await expect(paragraphs.nth(1)).toHaveText(
         'The places that each book names, the verses that name them, and their positions come from the Bible Geocoding Data of OpenBible.info, with a Creative Commons Attribution 4.0 licence. The site changed the data: it keeps one position for each place, and it leaves out the places that are inside a city and the places with the name East, North, or South.',

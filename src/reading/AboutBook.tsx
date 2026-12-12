@@ -1,14 +1,13 @@
 // "About this book": one control below the heading of a book. It opens the three facts of the
-// introduction: What it is, Author, and Written. docs/DESIGN.md sections 4.2 and 7.5, Task 13 step 7.
+// introduction: What it is, Author, and Written.
 // The words of the introductions come from public/data/intros.json with no change.
-// From Task 40, a fourth line "Where" has one link to the map of the book, for a book in the map index.
-// docs/DESIGN.md sections 15.7 item 5, 15.10 item 8, and 15.11.
-// From Task 42, the last line "Video" has the links to the overview videos of BibleProject, and the credit.
-// docs/DESIGN.md section 17. The video list is in the code, so the line does not wait for a file.
-// From Task 43, the line of the control has the control only: the translation control of the top bar shows the
-// translation. docs/DESIGN.md section 5.
-// From Task 47, the line of the control can have the control "About this chapter" also, and its panel is below the
-// panel of "About this book". docs/DESIGN.md sections 19.6 and 19.7.
+// A fourth line "Where" has one link to the map of the book, for a book in the map index.
+// The last line "Video" has the links to the overview videos of BibleProject, and the credit.
+// The video list is in the code, so the line does not wait for a file.
+// The line of the control has the control only: the translation control of the top bar shows the
+// translation.
+// The line of the control can have the control "About this chapter" also, and its panel is below the
+// panel of "About this book".
 
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import type { Intro } from '../data/intros.ts'
@@ -88,7 +87,7 @@ export function AboutBook({ bookId, intro, chapter }: AboutBookProps) {
   )
 }
 
-/** The words of each link to a video: section 17.3. The name for a screen reader adds ", on YouTube, in a new tab". */
+/** The words of each link to a video. The name for a screen reader adds ", on YouTube, in a new tab". */
 const LINK_WORDS: Record<number, string[]> = {
   1: ['BibleProject overview'],
   2: ['BibleProject overview, part 1', 'BibleProject overview, part 2'],
@@ -96,7 +95,7 @@ const LINK_WORDS: Record<number, string[]> = {
 
 /**
  * The line "Video": one or two links to a video on YouTube, each in a new tab, and below them the credit to
- * BibleProject, with the sentence of the shared video before it. docs/DESIGN.md sections 17.3 and 17.4.
+ * BibleProject, with the sentence of the shared video before it.
  */
 function VideoLine({ bookId }: { bookId: string }) {
   const entry = BOOK_VIDEOS[bookId]
@@ -123,7 +122,7 @@ function VideoLine({ bookId }: { bookId: string }) {
   )
 }
 
-/** The credit of section 17.3, with no change to its words. The Sources page shows it also. */
+/** The credit, with no change to its words. The Sources page shows it also. */
 export function VideoCredit({ className, shared }: { className?: string; shared?: string }) {
   return (
     <p className={className}>

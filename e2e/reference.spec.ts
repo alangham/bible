@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 // The Reference section: the top bar, the quotation diagram, and the Sources page.
-// docs/DESIGN.md section 7.8, docs/TASKS.md Task 15 step 11.
 // The axe-core checks of the two pages at the two sizes are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -40,7 +39,7 @@ test.describe('Reference section', () => {
       ['Sources', '#/sources', /sources/i],
     ] as const) {
       await page.goto('./')
-      // From Task 65, the links are in the menu panel. docs/DESIGN.md section 28.4.
+      // The links are in the menu panel.
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       const links = page.getByRole('navigation', { name: 'Reference' }).getByRole('link')
       await expect(links).toHaveText(['Timeline', 'Connections', 'Sources'])
@@ -51,7 +50,6 @@ test.describe('Reference section', () => {
   })
 
   test('the old address #/quotations opens the page "Connections" at #/connections, and "Back" does not return to it', async ({ page }) => {
-    // docs/DESIGN.md section 26.5, docs/TASKS.md Task 63b.
     await page.setViewportSize(WIDE)
     await page.goto('./#/timeline')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timeline')
@@ -65,7 +63,7 @@ test.describe('Reference section', () => {
   })
 
   test('a first load at the old address #/quotations opens the page "Connections" at #/connections', async ({ page }) => {
-    // docs/DESIGN.md section 26.5: an old bookmark or a link from a different site.
+    // An old bookmark or a link from a different site.
     await page.setViewportSize(WIDE)
     await page.goto('./#/quotations')
     await expect(page).toHaveURL(/#\/connections$/)
@@ -77,7 +75,7 @@ test.describe('Reference section', () => {
     expect(page.url()).toBe('about:blank')
   })
 
-  // From Task 66, the three pages are in the menu panel, and the row of the current page has the check mark: docs/DESIGN.md section 28.6.
+  // The three pages are in the menu panel, and the row of the current page has the check mark.
   test('the top bar of a Reference page has "Books" and "Menu", and the menu panel marks the current page', async ({ page }) => {
     for (const viewport of [WIDE, NARROW]) {
       await openQuotations(page, viewport)
@@ -109,7 +107,7 @@ test.describe('Reference section', () => {
     const widths = await page.locator('.q-line').evaluateAll((els) => els.map((e) => [Number(e.getAttribute('data-n')), Number(e.getAttribute('stroke-width'))]))
     const step = (n: number) => (n >= 10 ? 2 : n >= 3 ? 1 : 0)
     for (const [n, w] of widths) expect(w).toBe([1.1, 2.1, 3.6][step(n)])
-    // Each name is in the color of its group: Law, #C2255C. From Task 44, the attribute has the name of the color, so the test reads the color that the page shows.
+    // Each name is in the color of its group: Law, #C2255C. The attribute has the name of the color, so the test reads the color that the page shows.
     await expect(diagram(page).getByRole('button', { name: 'Genesis', exact: true }).locator('text')).toHaveCSS('fill', 'rgb(194, 37, 92)')
   })
 
@@ -136,7 +134,7 @@ test.describe('Reference section', () => {
       .evaluateAll((els) => els.map((g) => ({ id: g.getAttribute('data-book')!, fill: getComputedStyle(g.querySelector('text')!).fill, opacity: getComputedStyle(g.querySelector('text')!).fillOpacity })))
     for (const n of names) {
       expect(n.opacity).toBe('1')
-      // The gray is #6E6E73, the name --quote-name-dim from Task 44.
+      // The gray is #6E6E73, the name --quote-name-dim.
       if (n.id === 'romans' || linked.has(n.id)) expect(n.fill).not.toBe('rgb(110, 110, 115)')
       else expect(n.fill).toBe('rgb(110, 110, 115)')
     }

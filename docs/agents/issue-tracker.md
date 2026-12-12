@@ -8,7 +8,7 @@ An issue in this repo is a numbered task in `docs/TASKS.md`. There are no GitHub
 - The line `Status: <value>` below the heading. The values are in `docs/agents/triage-labels.md`.
 - The parts `Goal:`, `Steps:` (numbered), and `Done when:`. Add the line `Accuracy review: yes` if the task changes Bible content.
 - A line `---` between two tasks.
-- The task names each section of `docs/DESIGN.md` that the agent must read. `CLAUDE.md` tells the agent to read only those sections.
+- The task names each chapter of `docs/DESIGN.md` that the agent must read. `CLAUDE.md` tells the agent to read only those chapters.
 - Each task is complete in itself. Write it so that an agent can do it without reading a different task.
 - Write in the style of `docs/TASKS.md` and the Names table of `CLAUDE.md`.
 

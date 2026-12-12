@@ -1,6 +1,5 @@
-// The fit rule of the wall: each book name fills the width of its column.
-// docs/DESIGN.md section 7.4, docs/TASKS.md Task 12 step 5. The values are those of the
-// function `fit` in docs/prototype/index.html.
+// The fit rule of the wall: each book name fills the width of its column. The values are those
+// of the function `fit` in docs/prototype/index.html.
 
 /** The font size at which a name is measured, in px. */
 export const MEASURE_PX = 100
@@ -10,7 +9,7 @@ export const CAP_RATIO = 3.7
 export const MAX_SPACING = 0.3
 /** The line height is this part of the font size. */
 export const LINE_RATIO = 1.03
-/** Each book name link is this high or more, in px. docs/DESIGN.md section 7.3. */
+/** Each book name link is this high or more, in px. */
 export const MIN_LINE_PX = 24
 
 export interface NameFit {
@@ -45,8 +44,8 @@ export function fitName(measuredWidth: number, letters: number, columnWidth: num
 }
 
 /**
- * The font of a book name at the measure size. Inrond ExtraBold, docs/DESIGN.md section 7.3. The list of families is that of the
- * CSS of a book name, so that the canvas measures the font that the page shows, also when a font file does not load: section 16.10.
+ * The font of a book name at the measure size. Inrond ExtraBold. The list of families is that of the CSS of a book name,
+ * so that the canvas measures the font that the page shows, also when a font file does not load.
  */
 export const NAME_FONT = `800 ${MEASURE_PX}px Inrond, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
 

@@ -1,4 +1,4 @@
-// The layout of the timeline in the wide layout. docs/TASKS.md Task 17 step 5.
+// The layout of the timeline in the wide layout.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// The text size setting. docs/DESIGN.md section 10, docs/TASKS.md Task 24 step 2.
+// The text size setting. docs/DESIGN.md.
 // The site keeps the selection in the storage of the browser. The first visit shows "Standard". One
 // selection applies to the two layouts. The text size is not in the address of a page. The sizes in
 // px are in src/index.css, on `.reading[data-text-size]`.

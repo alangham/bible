@@ -1,5 +1,4 @@
-// The kept place of src/reading/keptPlace.ts, with a fake page. docs/TASKS.md Task 70 step 5, and docs/DESIGN.md
-// sections 8.5, 10.5, and 20.7.
+// The kept place of src/reading/keptPlace.ts, with a fake page.
 
 import { describe, expect, it } from 'vitest'
 import { KEEP_MS, keptPlace, type PageChapter, type PagePort, type PageVerse } from './keptPlace.ts'

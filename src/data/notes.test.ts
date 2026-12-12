@@ -1,5 +1,5 @@
-// The Biblica notes of "About this chapter". docs/TASKS.md Task 47 step 9, docs/DESIGN.md sections 19.4, 19.5,
-// 19.7, and 19.8. The tests read the files in public/data/notes/, which scripts/build-notes.mjs makes.
+// The Biblica notes of "About this chapter". docs/DESIGN.md.
+// The tests read the files in public/data/notes/, which scripts/build-notes.mjs makes.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -21,7 +21,7 @@ function labels(id: string, chapter: number): string[] {
   return notesOfChapter(files.get(id)!.notes, chapter).map((n) => rangeLabel(book(id).name, n))
 }
 
-describe('the notes that a chapter shows: docs/DESIGN.md section 19.5', () => {
+describe('the notes that a chapter shows', () => {
   it('Genesis 22 shows the one note Genesis 21:1–22:24', () => {
     expect(labels('genesis', 22)).toEqual(['Genesis 21:1–22:24'])
   })
@@ -59,8 +59,8 @@ describe('the notes that a chapter shows: docs/DESIGN.md section 19.5', () => {
   })
 })
 
-describe('the words of the notes: docs/DESIGN.md section 19.4', () => {
-  it('give the SHA-256 of section 19.4: the words have no change', () => {
+describe('the words of the notes', () => {
+  it('give the SHA-256 of docs/DESIGN.md: the words have no change', () => {
     // For each book in the order of the Bible, and for each note in the order of the file: the content_id, each
     // paragraph, and one empty line. A line feed after each line.
     const lines = books.flatMap((b) => files.get(b.id)!.notes.flatMap((n) => [n.id, ...n.p, '']))
@@ -76,7 +76,7 @@ describe('the words of the notes: docs/DESIGN.md section 19.4', () => {
   })
 })
 
-describe('the range label: docs/DESIGN.md section 19.7', () => {
+describe('the range label', () => {
   it('has the form "Romans 8:1–17" for a range in one chapter', () => {
     expect(rangeLabel('Romans', { from: [8, 1], to: [8, 17] })).toBe('Romans 8:1–17')
   })
@@ -91,8 +91,8 @@ describe('the range label: docs/DESIGN.md section 19.7', () => {
   })
 })
 
-describe('the note credit: docs/DESIGN.md section 19.8', () => {
-  it('has the words of section 19.8, with no change, and the two addresses', () => {
+describe('the note credit', () => {
+  it('has the words of docs/DESIGN.md, with no change, and the two addresses', () => {
     const c = NOTE_CREDIT
     expect(`${c.before}${c.source.text}${c.middle}${c.license.text}${c.after}`).toBe(
       'From the Biblica Study Notes, © 2023 Biblica Inc., licensed under CC BY-SA 4.0. The words have no changes.',

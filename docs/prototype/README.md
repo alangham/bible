@@ -1,6 +1,6 @@
 # Bible site: prototype of the redesign
 
-This folder has the prototype that Arthur and the designer used on 2026-11-14 to decide the redesign. The decisions are in section 7 of `docs/DESIGN.md`. If the prototype and `docs/DESIGN.md` differ, `docs/DESIGN.md` is correct.
+This folder has the prototype that Arthur and the designer used on 2026-11-14 to decide the redesign. The decisions are in section 7 of `docs/DESIGN-HISTORY.md`. If the prototype and `docs/DESIGN.md` differ, `docs/DESIGN.md` is correct.
 
 WARNING: The prototype is a reference for the look and the movement. It is not code for the site. It is plain HTML and JavaScript in one file. Do not copy its structure into `src/`. You can use its values: sizes, spacing, colors, and timing.
 
@@ -14,7 +14,7 @@ The prototype gets the fonts Inter and Lora from Google Fonts. With no network, 
 
 ## Pages
 
-The prototype uses its own page addresses. The site uses the addresses in section 7.6 of `docs/DESIGN.md`.
+The prototype uses its own page addresses. The site uses the addresses in section 7.6 of `docs/DESIGN-HISTORY.md`.
 
 | Page | Address in the prototype |
 |---|---|
@@ -32,7 +32,7 @@ The prototype uses its own page addresses. The site uses the addresses in sectio
 - The Sources page has no credits for the fonts Inter and Lora.
 - The pop-up shows 6 verses of a linked passage at most. The site keeps the rule of the built pop-up.
 - In `index.html`, the function `travelMove` can show the wall as a map during travel. It is switched off. Arthur decided on 2026-11-14 that travel is a direct change. Do not build it.
-- The prototype has two layouts with the limit at 700 px. The site has the limit at 900 px. See section 7.4 of `docs/DESIGN.md`.
+- The prototype has two layouts with the limit at 700 px. The site has the limit at 900 px. See section 7.4 of `docs/DESIGN-HISTORY.md`.
 
 ## Screenshots
 

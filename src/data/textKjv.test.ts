@@ -1,6 +1,6 @@
 // The King James Version data: the words of each verse are the same as in the source files, and the
-// structure is that of the Berean data. docs/TASKS.md Task 20 step 9, docs/DESIGN.md section 8.
-// The one exception: the 13 split words that Task 20b joins (docs/DESIGN.md section 8.2).
+// structure is that of the Berean data.
+// The one exception: the 13 split words that the site joins.
 //
 // The test reads the words of the source with code of its own, not with the code of
 // scripts/build-text-kjv.mjs.
@@ -66,7 +66,7 @@ files.forEach((f, bi) => {
 
 // ---- the data: the words of each verse ----
 
-/** The words of an item. Marked words (Task 26) and added words are words of their verse. */
+/** The words of an item. Marked words and added words are words of their verse. */
 function itemWords(x: Inline): string {
   return typeof x === 'string' ? x : isAdded(x) ? x.a : isMarked(x) ? x.j : ''
 }
@@ -95,7 +95,7 @@ kjv.forEach((book, bi) => {
 
 const verse = (id: string, c: number, v: number) => data.get(`${books.findIndex((b) => b.id === id)} ${c}:${v}`)?.replace(/\s+/g, ' ').trim()
 
-// ---- the 13 split words: docs/DESIGN.md section 8.2, docs/TASKS.md Task 20b ----
+// ---- the 13 split words ----
 
 /** The verses where the site joins a word that the source has in two parts. A list of the test's own. */
 const SPLIT: [id: string, c: number, v: number, two: string, one: string][] = [

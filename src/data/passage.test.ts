@@ -1,4 +1,4 @@
-// passageVerses: the words of a passage. docs/TASKS.md Task 20 step 8, and Task 21 step 8: the parts
+// passageVerses: the words of a passage, and the parts
 // of a verse, so that the pop-up can show the added words in italics.
 
 import { readFileSync } from 'node:fs'
@@ -55,12 +55,12 @@ describe('passageVerses', () => {
     expect(verse.parts.map((x) => x.t).join('')).toBe(verse.text)
   })
 
-  it('gives the words of the words-of-Jesus mark in Mark 12:37 of the King James Version data as words of the verse, with j (Tasks 26 and 27)', () => {
+  it('gives the words of the words-of-Jesus mark in Mark 12:37 of the King James Version data as words of the verse, with j', () => {
     const text = JSON.parse(readFileSync(join(root, 'public/data/text-kjv/mark.json'), 'utf8')) as BookText
     const [verse] = passageVerses(text, { book: 'mark', c: 12, v: 37 })
     expect(verse.text).toBe('David therefore himself calleth him Lord; and whence is he then his son? And the common people heard him gladly.')
-    // Task 27: the parts of a words-of-Jesus mark have j, so the pop-up shows them as red letters. The last
-    // sentence is not in the words-of-Jesus mark. docs/DESIGN.md section 11.3.
+    // The parts of a words-of-Jesus mark have j, so the pop-up shows them as red letters. The last
+    // sentence is not in the words-of-Jesus mark.
     expect(verse.parts).toEqual([
       { t: 'David therefore himself calleth him Lord; and whence is he ', j: true },
       { t: 'then', a: true, j: true },
@@ -76,7 +76,7 @@ describe('passageVerses', () => {
     expect(verse.parts.filter((x) => x.a)).toEqual([{ t: 'is', a: true }])
   })
 
-  it('keeps the no-break spaces of John 5:11, Acts 20:35, and Acts 22:21 of the World English Bible data (Task 31)', () => {
+  it('keeps the no-break spaces of John 5:11, Acts 20:35, and Acts 22:21 of the World English Bible data', () => {
     const read = (id: string) => JSON.parse(readFileSync(join(root, 'public/data/text-web', `${id}.json`), 'utf8')) as BookText
     const john = passageVerses(read('john'), { book: 'john', c: 5, v: 8, v2: 14 })
     const acts = read('acts')

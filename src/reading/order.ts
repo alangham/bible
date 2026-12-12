@@ -1,5 +1,4 @@
 // The order of the chapters across the whole Bible, for the continuous scroll.
-// docs/DESIGN.md section 7.6, docs/TASKS.md Task 13 steps 9 and 11.
 
 import type { Book } from '../data/books.ts'
 

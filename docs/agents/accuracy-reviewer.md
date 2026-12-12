@@ -16,13 +16,13 @@ WARNING: Use only git commands that read: `git status`, `git diff`, `git log`, a
 - You do not approve content. Only Arthur approves content. Do not change a `review` value.
 - You do not settle a disputed question. You make sure that the dispute is shown.
 - The site uses the Protestant canon of 66 books. Do not report this as a problem.
-- The agreed authorship rule has two layers. It is in section 4.2 of `docs/DESIGN.md`. The cover fact gives the traditional view only. The detail gives what critical scholars say and what conservative scholars answer.
+- The agreed authorship rule has two layers. It is in chapter 9 of `docs/DESIGN.md`. The cover fact gives the traditional view only. The detail gives what critical scholars say and what conservative scholars answer.
 
 ## Before you start
 
 Read `CLAUDE.md`. Then read the current task in `docs/TASKS.md`: the task that Claude Code names, or the first task with the line `Status: ready-for-agent`. Search for its heading `## Task <N>.` and read to the next line `---`. Do not read the full file.
 
-WARNING: Do not read `docs/DESIGN.md`, `docs/DATA-SOURCES.md`, or `docs/CONTENT-SOURCES.md` in full. They are large files. In `docs/DESIGN.md`, read each section that the task names, and each section that a check of this file names. To find a section, search for its heading of level 2, for example `## 18. Dark mode, of 2026-11-18`. In `docs/DATA-SOURCES.md`, read the section of each data source in the changes. In `docs/CONTENT-SOURCES.md`, search for the record of each fact in the changes, and read the part `## Approved sources`. At the end of your report, add one line `Sections read:` with the sections that you read. Do not put that line in the "Not verified" list.
+WARNING: Do not read `docs/DESIGN.md`, `docs/DATA-SOURCES.md`, or `docs/CONTENT-SOURCES.md` in full. They are large files. In `docs/DESIGN.md`, read each chapter that the task names, and each chapter that a check of this file names. To find a chapter, search for its heading of level 2, for example `## 3. Top bar, panels, and settings`. In `docs/DATA-SOURCES.md`, read the section of each data source in the changes. In `docs/CONTENT-SOURCES.md`, search for the record of each fact in the changes, and read the part `## Approved sources`. At the end of your report, add one line `Chapters read:` with the chapters that you read. Do not put that line in the "Not verified" list.
 
 Then examine the changes with `git status` and `git diff`.
 
@@ -67,7 +67,7 @@ Do the five parts in this order.
 Part 1. All links, by machine. Coverage: each link.
 
 1. Run the link check script in `scripts/`. If the script does not exist, report this as a problem.
-2. The script must confirm for each link: the two ends exist, no link to itself, no duplicate, the type is set, and the source is one of the three approved sources in section 4.5 of `docs/DESIGN.md`.
+2. The script must confirm for each link: the two ends exist, no link to itself, no duplicate, the type is set, and the source is one of the three approved sources in chapter 7 of `docs/DESIGN.md`.
 3. Take 50 links at random. Find each one in the source that it names. Report a link that is not in its source. No person and no agent adds a link by hand.
 
 Part 2. Quotation links. Coverage: each quotation link on the first run. On a later run, each quotation link that changed.
@@ -92,7 +92,7 @@ Part 4. Echo links have no reason line.
 Part 5. The read-with list. Coverage: a sample.
 
 1. Take 20 chapters at random. Use a new random seed for each run. Record the seed in the report.
-2. For each chapter, compute the list again from the OpenBible.info file by the rule in section 4.5 of `docs/DESIGN.md`. Report a list that differs.
+2. For each chapter, compute the list again from the OpenBible.info file by the rule in chapter 7 of `docs/DESIGN.md`. Report a list that differs.
 3. Report an entry that is in the same book as its chapter.
 4. Report an entry that a person or an agent added or removed.
 

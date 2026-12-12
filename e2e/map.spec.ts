@@ -1,4 +1,4 @@
-// The map page: the first view. docs/TASKS.md Task 38 step 6, docs/DESIGN.md sections 15.8, 15.10, and 15.11.
+// The map page: the first view.
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -115,7 +115,6 @@ test('the narrow heights of the map: Joshua 520 px, Acts 300 px at 390 by 844', 
   expect((await page.locator('.map-frame').boundingBox())?.height).toBe(300)
 })
 
-// From Task 40, the one link to the map page is the line "Where" of "About this book".
 test('the one link to the map page is the line "Where" of "About this book"', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   // The pages with no "About this book": no link to the map page, hidden or shown.
@@ -136,8 +135,7 @@ test('the one link to the map page is the line "Where" of "About this book"', as
   await expect(page.locator('a[href*="/map"]:visible')).toHaveAttribute('href', '#/book/acts/map')
 })
 
-// docs/TASKS.md Task 38b step 11: the four corrections, and the data with no name of a direction.
-test.describe('map page, Task 38b', () => {
+test.describe('map page, the four corrections, and the data with no name of a direction', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
   })
@@ -187,8 +185,7 @@ test.describe('map page, Task 38b', () => {
   }
 })
 
-// docs/TASKS.md Task 39 step 1: the bold names of the first view, from "The drawing" rule 5 of section 15.11.
-test.describe('map page, the bold names of Task 39', () => {
+test.describe('map page, the bold names of the first view', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
   })
@@ -230,7 +227,6 @@ async function atStep(page: Page, step: number) {
   await expect(page.locator(`.map-svg[data-step="${step}"][data-ready="true"]`)).toBeVisible()
 }
 
-// docs/TASKS.md Task 39 step 5: the zoom, section 15.11 "The zoom, Task 39".
 for (const layout of LAYOUTS) {
   test.describe(`map page, the zoom, ${layout.name} layout`, () => {
     test.beforeEach(async ({ page }) => {
@@ -404,8 +400,7 @@ test.describe('map page, a change of the size of the window', () => {
   })
 })
 
-// docs/TASKS.md Task 39b step 5: the names with no edge, the switch for the places that are not certain, and the
-// double click, section 15.11.
+// The names with no edge, the switch for the places that are not certain, and the double click.
 const SWITCH = 'Places that are not certain'
 const NEW_SENTENCE = /^\d+ of them (have|has) a position that is not certain, and the map does not show (them|it)\.$/
 
@@ -416,7 +411,7 @@ async function firstViewState(page: Page) {
 }
 
 for (const layout of LAYOUTS) {
-  test.describe(`map page, Task 39b, ${layout.name} layout`, () => {
+  test.describe(`map page, the names with no edge and the switch, ${layout.name} layout`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize(layout.viewport)
     })
@@ -535,10 +530,9 @@ test.describe('map page, the double tap at 390 by 844 px', () => {
   })
 })
 
-// docs/TASKS.md Task 39c step 3: the new design of the switch, section 15.11, "The switch for the places that are
-// not certain", rule 1.
+// The design of the switch for the places that are not certain.
 for (const layout of LAYOUTS) {
-  test.describe(`map page, the switch of Task 39c, ${layout.name} layout`, () => {
+  test.describe(`map page, the design of the switch, ${layout.name} layout`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize(layout.viewport)
     })
@@ -604,7 +598,7 @@ for (const layout of LAYOUTS) {
   })
 }
 
-test.describe('map page, the switch of Task 39c at 390 by 844 px', () => {
+test.describe('map page, the design of the switch at 390 by 844 px', () => {
   test('Joshua: the switch and the top of the map are in the window with no scroll', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openMap(page, 'joshua')
@@ -617,9 +611,9 @@ test.describe('map page, the switch of Task 39c at 390 by 844 px', () => {
   })
 })
 
-// docs/TASKS.md Task 39d step 4: with the switch off, only the dots and the triangles that are not certain go away.
-// The waters and the regions stay. Section 15.11, "The switch for the places that are not certain", rules 4 to 7.
-test.describe('map page, the switch of Task 39d at 1440 by 900 px', () => {
+// With the switch off, only the dots and the triangles that are not certain go away.
+// The waters and the regions stay.
+test.describe('map page, the switch off at 1440 by 900 px', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
   })
@@ -649,7 +643,7 @@ test.describe('map page, the switch of Task 39d at 1440 by 900 px', () => {
 })
 
 for (const layout of LAYOUTS) {
-  test.describe(`map page, the switch of Task 39d, ${layout.name} layout`, () => {
+  test.describe(`map page, the switch off, ${layout.name} layout`, () => {
     test('Joshua with the switch off: the map has no open dot and no open triangle', async ({ page }) => {
       await page.setViewportSize(layout.viewport)
       await openMap(page, 'joshua')
@@ -664,7 +658,7 @@ for (const layout of LAYOUTS) {
   })
 }
 
-// docs/TASKS.md Task 40 step 4: the line "Where" in "About this book", sections 15.7 item 5, 15.10 item 8, and 15.11.
+// The line "Where" in "About this book".
 /** Opens a chapter and "About this book" of its first heading. */
 async function openAbout(page: Page, id: string, n: number) {
   await page.goto(`./#/book/${id}/${n}`)

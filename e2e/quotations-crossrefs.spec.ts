@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
-// The Quotations page: the switch "Cross-references" and the line steps. docs/DESIGN.md section 24, docs/TASKS.md Task 59
-// step 9 and Task 60 step 6.
+// The Quotations page: the switch "Cross-references" and the line steps.
 // The axe checks of the page with the switch on are in a11y.spec.ts.
 
 import { readFileSync } from 'node:fs'
@@ -29,7 +28,7 @@ const steps = (page: Page) => page.getByRole('radiogroup', { name: 'How many cro
 const step = (page: Page, name: string) => steps(page).getByRole('radio', { name, exact: true })
 const meaning = (page: Page) => page.locator('.q-steps-meaning')
 
-/** The six line steps of docs/DESIGN.md section 24.7: the name of each step and its count of lines. */
+/** The six line steps: the name of each step and its count of lines. */
 const STEPS = [
   ['38 lines, 50 links or more', 38],
   ['147 lines, 20 links or more', 147],

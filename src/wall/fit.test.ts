@@ -5,7 +5,7 @@ import { CAP_RATIO, fitName, MAX_SPACING, MEASURE_PX, MIN_LINE_PX } from './fit.
 const filled = (measured: number, letters: number, f: { fontSize: number; letterSpacing: number }) =>
   (measured * f.fontSize) / MEASURE_PX + (letters - 1) * f.letterSpacing
 
-describe('fitName: the fit rule of the wall (docs/DESIGN.md section 7.4)', () => {
+describe('fitName: the fit rule of the wall', () => {
   it('sizes a long name to the column width, with no letter spacing', () => {
     const f = fitName(500, 10, 250)
     expect(f.fontSize).toBeCloseTo(50)

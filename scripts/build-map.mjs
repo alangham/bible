@@ -1,4 +1,4 @@
-// Builds the map data of the site: public/data/map/. docs/TASKS.md Task 37, docs/DESIGN.md section 15.9.
+// Builds the map data of the site: public/data/map/. docs/DESIGN.md: the map data.
 //
 // Usage: node scripts/build-map.mjs <folder>
 //
@@ -12,8 +12,8 @@
 //   public/data/map/books/<book id>.json: the places of each book with a region.
 //   public/data/map/regions/<region id>.json: the land, the lakes, and the rivers of each region.
 // Two runs give the same bytes. No person selects a place, a position, a name, or a kind: the rules of
-// section 15.9 do. The one exception is rule 7, a decision of Arthur: the places with the name "East", "North",
-// or "South" are left out. The script prints the numbers of step 6 of Task 37, and the entries of rule 7.
+// the map data in docs/DESIGN.md do. The one exception is rule 7, a decision of Arthur: the places with the name "East",
+// "North", or "South" are left out. The script prints the numbers of the data, and the entries of rule 7.
 //
 // The form of a coordinate in a region file: an integer in units of 0.0001 degrees. A ring or a line is one
 // flat array: the first point as [lon, lat], then each next point as the difference from the point before it.
@@ -47,8 +47,8 @@ function sorted(map) {
 
 // ---- the downloads ----
 
-// The SHA-256 of each file, from the table "Downloads (Task 36 step 1)" of docs/DATA-SOURCES.md. Task 37 step 1:
-// if one differs, the script stops.
+// The SHA-256 of each file, from the table "Downloads (Task 36 step 1)" of docs/DATA-SOURCES.md.
+// If one differs, the script stops.
 const FILES = {
   'bgd/ancient.jsonl': 'b8187aa4737e8517ccc090f765d2be11da4c548cd2a59d3cdcb62e952cb8c0f2',
   'bgd/modern.jsonl': 'da731f6e110bac4ea66a9f037a0a31cfb11c4f1efc1206aa9e109092b2c60087',
@@ -80,7 +80,7 @@ if (books.length !== 66) throw new Error('expected 66 books in books.json')
 // The verse key "sort" of the data is BBCCCVVV, with BB from 01 (Genesis) to 66 (Revelation), the order of books.json.
 const bookOfVerse = (v) => books[Number(v.sort.slice(0, 2)) - 1].id
 
-// ---- the five regions: section 15.9 ----
+// ---- the five regions ----
 
 const REGIONS = [
   { id: 'r1', name: 'The land of Israel', box: [34.0, 36.7, 29.4, 33.7] },
@@ -119,7 +119,7 @@ function dataBox(r) {
   return [down(w - MARGIN), up(e + MARGIN), down(s - MARGIN), up(n + MARGIN)]
 }
 
-// ---- the places of a book: section 15.9, rules 1 to 6 ----
+// ---- the places of a book: rules 1 to 6 ----
 
 // Rule 2. The location: the entry of modern_associations with the highest score; with two, the first of them.
 // The position: the custom_lonlat of the location if it has one, and its lonlat if not.
@@ -148,7 +148,7 @@ function locationOf(a) {
 }
 const loc = new Map(ancient.map((a) => [a.id, locationOf(a)]))
 const hasPosition = (a) => loc.get(a.id)?.lon != null
-// Rule 4, the rule of step 7 of the report of Task 36: the resolution of the location has lonlat_type
+// Rule 4, the rule of step 7 of docs/reviews/task-36-map-report.md: the resolution of the location has lonlat_type
 // "settlement", or its identification has the modifier "<" and the resolution has in = "settlement".
 function inSettlement(a) {
   const p = loc.get(a.id)
@@ -168,7 +168,7 @@ function kindOf(a) {
 // Rule 3. A score below 500 is not certain.
 const LIMIT = 500
 
-// Rule 7, decided by Arthur on 2026-11-17, docs/TASKS.md Task 38b: a place whose name is "East", "North", or
+// Rule 7, decided by Arthur on 2026-11-17: a place whose name is "East", "North", or
 // "South" is not a place of a book. The name is the one of rule 5. Reason: the name is a direction and not a place.
 const DIRECTIONS = new Set(['East', 'North', 'South'])
 const isDirection = (a) => DIRECTIONS.has(nameOf(a))
@@ -391,7 +391,7 @@ write('index.json', index)
 for (const [id, data] of bookFiles) write(join('books', `${id}.json`), data)
 for (const [id, data] of regionFiles) write(join('regions', `${id}.json`), data)
 
-// ---- the numbers of step 6 of Task 37 ----
+// ---- the numbers of the data ----
 
 const DESIGNER_REGIONS = {
   r1: 'joshua ruth 1-samuel 2-samuel 1-chronicles nehemiah ecclesiastes song-of-solomon lamentations obadiah matthew mark luke john 2-peter',

@@ -1,4 +1,4 @@
-// The layout of the timeline in the wide layout. docs/DESIGN.md section 7.8, docs/TASKS.md Task 17 step 5.
+// The layout of the timeline in the wide layout.
 // The values are those of the function renderTimeline in docs/prototype/index.html.
 // - One line with a break. The Old Testament books have one scale. The New Testament books have a
 //   larger scale. The break is the years with no books.
@@ -48,7 +48,7 @@ export interface TimelineLayout {
   breakStart: number
   /** The start of the New Testament part, where the break ends. */
   breakEnd: number
-  /** The years with no books, from the dates. docs/DESIGN.md section 4.6. */
+  /** The years with no books, from the dates. */
   between: number
   /** The books in date order. On a tie, Bible order. */
   items: TimelineItem[]

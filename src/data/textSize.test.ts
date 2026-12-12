@@ -1,4 +1,4 @@
-// The text size setting. docs/TASKS.md Task 24 step 10.
+// The text size setting.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

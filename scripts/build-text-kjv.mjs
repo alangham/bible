@@ -1,5 +1,5 @@
 // Builds public/data/text-kjv/<id>.json, one file for each book, from the King James Version.
-// docs/TASKS.md Task 20, docs/DESIGN.md section 8.
+// docs/DESIGN.md: the King James Version.
 //
 // The words come from the USFM files of eBible.org in sources/kjv/usfm/: the standardized text of
 // 1769 (edition A of docs/reviews/task-19-kjv-report.md). The structure of each chapter comes from the
@@ -7,9 +7,9 @@
 // and their styles, and the blank lines. Arthur's rule of 2026-11-15: a translation changes only the
 // words. A text block of the King James Version holds the verses that start in its Berean block. The
 // words of a verse are never cut. The one change to the words of the source: the 13 split words of
-// docs/DESIGN.md section 8.2, joined by Task 20b (SPLIT below).
-// Since Task 26, the marks of the words of Jesus (\wj) of the source go with the words, as items { j }, with
-// one exception: Mark 12:37 (MARK_EXCEPTIONS below, docs/DESIGN.md section 11.3).
+// docs/DESIGN.md (SPLIT below).
+// The marks of the words of Jesus (\wj) of the source go with the words, as items { j }, with
+// one exception: Mark 12:37 (MARK_EXCEPTIONS below, docs/DESIGN.md).
 //
 // The script stops with an error when a rule does not fit the data. It does not guess.
 //
@@ -171,7 +171,7 @@ function items(raw, where, count = true) {
     if (/ {2}/.test(t)) throw new Error(`${where}: two spaces: ${t}`)
   }
   if (!result.length) throw new Error(`${where}: no words`)
-  // The counts of the verses and of the Psalm titles are apart, as in the report of Task 19.
+  // The counts of the verses and of the Psalm titles are apart, as in docs/reviews/task-19-kjv-report.md.
   const t = count ? stats : stats.titles
   t.footnotes += notes
   if (pilcrow) t.pilcrowVerses++
@@ -193,7 +193,7 @@ const CODES = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH 
   'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH ' +
   '1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV').split(' ')
 
-// ---- the 13 split words: docs/DESIGN.md section 8.2, docs/TASKS.md Task 20b ----
+// ---- the 13 split words: docs/DESIGN.md ----
 
 /**
  * The verses where the source has a word in two parts and the site joins it. Arthur's decision of
@@ -241,11 +241,11 @@ function joinSplit(list, where) {
   return list.map((x) => (typeof x === 'string' ? x.replace(re, split.one) : x))
 }
 
-// ---- the marks of the words of Jesus: docs/DESIGN.md section 11, docs/TASKS.md Task 26 ----
+// ---- the marks of the words of Jesus: docs/DESIGN.md, red letters ----
 
 /**
- * The marks where the site marks fewer words than the source. Arthur's decision of 2026-11-16, docs/DESIGN.md
- * section 11.3. The source file does not change.
+ * The marks where the site marks fewer words than the source. Arthur's decision of 2026-11-16, docs/DESIGN.md.
+ * The source file does not change.
  * [book id, chapter, verse, the words of the mark in the source, the words that the site marks]
  */
 const MARK_EXCEPTIONS = [
@@ -349,7 +349,7 @@ function placeMarks(where, text, list) {
 }
 
 /**
- * The inline items of a verse with the marks of the source in Form A of docs/DESIGN.md section 11.7: a run of
+ * The inline items of a verse with the marks of the source in Form A: a run of
  * marked words is { j: "words" }, and added words in a mark get "j": 1. The words do not change.
  */
 function withMarks(list, raw, where) {

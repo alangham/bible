@@ -1,5 +1,4 @@
-// The cross-reference lines of the Quotations page: the script, the file, and the pure functions.
-// docs/DESIGN.md section 24, docs/TASKS.md Task 59 steps 3 and 4, and the line steps of Task 60 step 2.
+// The cross-reference lines of the Quotations page: the script, the file, the pure functions, and the line steps.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -26,7 +25,7 @@ const books = JSON.parse(readFileSync(join(root, 'public/data/books.json'), 'utf
 const quotations = JSON.parse(readFileSync(join(root, 'public/data/quotation-pairs.json'), 'utf8')) as QuotationPair[]
 const order = new Map(books.map((b, i) => [b.id, i]))
 
-/** The numbers of docs/DESIGN.md section 24.5. */
+/** The numbers of the cross-reference lines in docs/DESIGN.md. */
 const SHA256 = '5683646f2d0092eb0485feda65b5e5a8c89cf79d87173da0880def942ffaa29f'
 const AT_LEAST: Record<number, number> = { 1: 1020, 3: 578, 5: 419, 10: 249, 20: 147, 50: 38 }
 
@@ -36,7 +35,7 @@ const read = () => {
 }
 
 describe('scripts/build-crossref-pairs.mjs', () => {
-  it('makes the file of section 24.5 again, with the same bytes, and reports the numbers of section 24.5', () => {
+  it('makes the file again, with the same bytes, and reports the numbers of docs/DESIGN.md', () => {
     const before = readFileSync(FILE)
     const out = execFileSync(process.execPath, [join(root, 'scripts/build-crossref-pairs.mjs')], { encoding: 'utf8' })
     const report = JSON.parse(out)
@@ -58,7 +57,7 @@ describe('scripts/build-crossref-pairs.mjs', () => {
 })
 
 describe('public/data/crossref-pairs.json', () => {
-  it('has the size and the SHA-256 of section 24.5', () => {
+  it('has the size and the SHA-256 of docs/DESIGN.md', () => {
     const { bytes } = read()
     expect(bytes.length).toBe(42535)
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(SHA256)
@@ -94,7 +93,7 @@ describe('public/data/crossref-pairs.json', () => {
     for (const p of read().pairs) expect(quoted.has(`${p.from}|${p.to}`), `${p.from} ${p.to}`).toBe(false)
   })
 
-  it('has the numbers of section 24.5 for the limits 1, 3, 5, 10, 20, and 50, and 357 as the largest count', () => {
+  it('has the numbers of docs/DESIGN.md for the limits 1, 3, 5, 10, 20, and 50, and 357 as the largest count', () => {
     const { pairs } = read()
     for (const [limit, count] of Object.entries(AT_LEAST)) expect(linesAtLimit(pairs, Number(limit)), `limit ${limit}`).toHaveLength(count)
     expect(Math.max(...pairs.map((p) => p.n))).toBe(357)
@@ -158,7 +157,7 @@ describe('the cross-reference lines at a limit', () => {
 })
 
 describe('the line steps', () => {
-  it('has the six limits of section 24.7, few lines first, and the first step at 10', () => {
+  it('has the six limits of the line steps, few lines first, and the first step at 10', () => {
     expect(LINE_STEP_LIMITS).toEqual([50, 20, 10, 5, 3, 1])
     expect(FIRST_LINE_STEP_LIMIT).toBe(10)
     expect(LINE_STEP_LIMITS).toContain(FIRST_LINE_STEP_LIMIT)

@@ -1,5 +1,5 @@
 // Shared by scripts/build-links.mjs and the unit tests: the book codes of the sources,
-// the reading of the OpenBible.info file, and the read-with rule of docs/DESIGN.md section 4.5.
+// the reading of the OpenBible.info file, and the read-with rule of docs/DESIGN.md.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

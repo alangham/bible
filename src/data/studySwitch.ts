@@ -1,4 +1,4 @@
-// The switch "Study notes". docs/DESIGN.md section 20.7, docs/TASKS.md Task 49 step 4.
+// The switch "Study notes". docs/DESIGN.md.
 // The browser keeps the selection in its storage with the key bible-study-notes, in the form of the dark mode switch in
 // src/data/darkMode.ts. The value is "on" or "off". The site stores a value only when the reader uses the switch. With
 // no stored value, or with a storage that fails, the switch is off. One selection applies to the two layouts and the

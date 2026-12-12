@@ -1,14 +1,14 @@
 // Builds public/data/parallel-pairs.json: for each pair of books of one testament, the number of passages of the
-// UBS Parallel Passages Database that have a verse of each book. docs/DESIGN.md section 25, docs/TASKS.md Task 62.
+// UBS Parallel Passages Database that have a verse of each book. docs/DESIGN.md: the parallel lines.
 //
 // - The source is sources/ubs-parallel-passages/ParallelPassages.xml, unchanged, CC BY-SA 4.0. The output file is
-//   under CC BY-SA 4.0 too: docs/DESIGN.md section 25.1, and public/licenses/ubs-parallel-passages.txt.
+//   under CC BY-SA 4.0 too: docs/DESIGN.md, and public/licenses/ubs-parallel-passages.txt.
 // - The file is simple XML: <Passages>, then <Passage> elements, each with <Verse HEB="…"> or <Verse GRK="…"> elements
 //   that hold one reference, for example "MRK 10:7-8". A regular expression reads it, and the script stops at any
 //   element of a different form. The script reads only the book code of each reference. It uses no match number.
 // - A pair is two different books of one testament: OT to OT or NT to NT. A passage counts once for each pair of its
-//   books. A passage with verses of one book gives no pair. docs/DESIGN.md section 25.3 rules 2 and 3.
-// - A pair with a quotation line is left out, by rule 4 of section 25.3. The data has no such pair.
+//   books. A passage with verses of one book gives no pair.
+// - A pair with a quotation line is left out. The data has no such pair.
 // - "from" is the book that is first in Bible order. The data has no direction.
 //
 // Usage: node scripts/build-parallel-pairs.mjs

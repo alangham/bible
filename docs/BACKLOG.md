@@ -87,3 +87,16 @@ Other sources that the designer found on 2026-11-23. They are not decided:
 
 - `https://github.com/BibleAquifer/BiblicaStudyNotesKeyTerms`: the Biblica notes have links to this list of key terms. The designer did not read it.
 - `https://github.com/BibleAquifer/AquiferOpenBibleDictionary`: an adaptation of the Tyndale Open Bible Dictionary, with the license CC BY-SA 4.0. It has an entry "Flesh".
+
+---
+
+## 10. One shared loader for the data files
+
+Added: 2026-12-11, by an architecture review, with Arthur's approval. Task 69 leaves this out of its scope.
+
+Idea: six loaders repeat the same code: `fetch`, the check of the HTTP status, a cache `Map`, and the removal from the cache on failure. They are `loadBookText` in `src/data/text.ts`, `loadBookLinks` in `src/data/links.ts`, `loadBookNotes` in `src/data/notes.ts`, `loadAboutPsalms` and `loadStudyFile` in `src/data/studyNotes.ts`, and the loader of `src/map/mapData.ts`. One shared loader would hold this code in one place.
+
+Open questions:
+
+1. Do the pair loaders of `src/data/dates.ts` use the shared loader also?
+2. Does the shared loader keep the error message of each file, for example "links romans.json: HTTP 404"?

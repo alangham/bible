@@ -4475,3 +4475,60 @@ Done when:
 - All tests pass.
 
 Stop and report.
+
+---
+
+## Task 69. The chapter parts: one pure function for what one chapter shows from its files
+
+Status: needs-triage
+
+Accuracy review: no
+
+Goal: One pure function, `chapterParts` in `src/reading/chapterParts.ts`, gives the chapter parts of one chapter. `ChapterSection.tsx` uses it, and Vitest tests it. The pages do not change.
+
+Arthur decided this on 2026-12-11, after an architecture review. Today `ChapterSection.tsx` joins five files in its own effects and its own memos, and only the e2e specs test the rules of that join. The rules are those of sections 13.4, 19.5, 19.6, 20.5, and 20.8 of `docs/DESIGN.md`. Read these five sections first.
+
+WARNING: This task changes code only. Do not change a file in `public/data/`, in `sources/`, or in `scripts/`. Do not change a word, a mark, a link, a Biblica note, an Aquifer note, or a credit.
+
+WARNING: Do not change an e2e spec. The e2e specs are the check that the pages did not change. If an e2e spec fails, the change is wrong: correct the code, not the spec.
+
+WARNING: Do not change the six loaders (`loadBookText`, `loadBookLinks`, `loadBookNotes`, `loadAboutPsalms`, `loadStudyFile`, and the loader of `src/map/mapData.ts`), `LinkPopup.tsx`, or `StudyPopup.tsx`. Item 10 of `docs/BACKLOG.md` is the idea of one shared loader. It is not part of this task.
+
+The interface of `chapterParts`:
+
+1. Each of the five files is an input with one of three states: loading, failed, or loaded with its value. The five files are the text of the book, the links of the book, the Biblica notes of the book, the 132 psalms of section 20.5, and the study file of the book.
+2. The text that loaded carries its translation. A text that failed also carries its translation.
+3. The other inputs are the book id, the chapter number, the translation that the reader selected, and the state of the "Study notes" switch.
+4. The 132 psalms are an input for the book Psalms only. The study file is an input only with the "Study notes" switch on.
+5. The function has no side effect. It does not call `fetch`, React, or the DOM.
+
+The function returns the chapter parts:
+
+1. The shown translation: the translation of the text on the page. Until the text of a newly selected translation loads, it is the translation of the old text. With no text and no failure, it is the selected translation.
+2. The chapter of the text, or none.
+3. The marks of the shown translation, from `marksOf`, with no mark for a link of `HIDDEN_LINKS`. None while the links load, or if they failed.
+4. The read-with list of the chapter. An empty list if the links did not load.
+5. The chapter notes: the Biblica notes of the chapter; else, for a psalm, its Aquifer note; else none. "Failed" if a file that the chapter needs did not load. Use the type `ChapterNotes` of `src/reading/AboutChapter.tsx`.
+6. The notes controls: for each index of the last block of a group of blocks on the page of the shown translation, the groups of blocks that end there, with their Aquifer notes. A group of blocks whose `end` is `null` in the shown translation has no entry. None with the "Study notes" switch off, or while the study file loads, or if it failed.
+7. `loaded`, by the rule of section 19.6: true when the text, the links, the notes, and (with the switch on) the study file loaded or failed. True also when the text failed.
+
+Steps:
+
+1. Write `src/reading/chapterParts.ts` with the interface above. Move the rules out of `ChapterSection.tsx`: lines 60 to 64, 134, 149, 154, 159 to 167, 176 to 179, 184 to 195, 205, and 255 (the line numbers of commit `fce65a4`).
+2. Change `ChapterSection.tsx`: the five loads stay, and each load stores the state of its file in one form. `ChapterSection` calls `chapterParts` and draws its result. `afterBlock` with `StudyBlock`, the margin labels (`labelEnds`, `useLabelTops`), `onTextShown`, `onStudyShown`, and `onLoaded` stay in `ChapterSection`. The attributes `data-loaded` and `data-translation` keep their values.
+3. Write `src/reading/chapterParts.test.ts`. Read the real files in `public/data/` with `readFileSync`, as `src/data/notes.test.ts` does. Test these cases:
+   - Romans 16 of the World English Bible: no mark for the links `h1733` and `o3395`, and no notes control for the group of blocks of 16:25 to 16:27, whose `end.web` is `null`. The same chapter of the Berean Standard Bible has the marks and the control.
+   - Psalm 3, which has no Biblica note: the chapter notes are its Aquifer note. Psalm 1: the chapter notes are Biblica notes.
+   - A Biblica notes file that failed: the chapter notes are "failed". For Psalms, a failed file of the 132 psalms with no Biblica note in the chapter: "failed".
+   - The shown translation: a selected translation with the old text loaded gives the old translation, and its marks.
+   - `loaded`: false while one file loads; true when each file loaded or failed; true when the text failed; the study file counts only with the switch on.
+4. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- `ChapterSection.tsx` has no rule of the list of step 1. It calls `chapterParts`.
+- `src/reading/chapterParts.test.ts` has the cases of step 3, and they pass.
+- No file changed in `public/data/`, `sources/`, `scripts/`, or `e2e/`.
+- All tests pass, the e2e specs with no change.
+
+Stop and report.

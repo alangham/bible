@@ -62,7 +62,8 @@ export interface HeadingBlock {
 
 /**
  * Text: a paragraph or a line.
- * p: paragraph, pmo: embedded paragraph, q1 and q2: poetry lines, qr: closing line set to the right,
+ * p: paragraph, pmo: embedded paragraph, q1 and q2: poetry lines, qr: closing line, at the right in the source and
+ * with the look of a q2 line on the site (docs/DESIGN.md section 30),
  * pc: centered line, li1 and li2: list lines, d: title of a psalm, qd: closing note of a poem.
  */
 export interface TextBlock {

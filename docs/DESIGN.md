@@ -3352,3 +3352,54 @@ Item 9 of `docs/BACKLOG.md` is this idea. Task 67 removes the item.
 - New checks, at 1440 by 900 px and at 390 by 844 px, on the wall and on the page "Timeline": "Menu" shows the row "Dark mode" above a thin line and the three links. A click makes the page dark at once, the state shows "On", and the menu panel stays open. The selection stays after a new load, and it applies on a reading page. The row works with the keyboard, and its state is in `aria-pressed`.
 - One check on each of the pages "Connections" and "Sources": the menu panel has the row "Dark mode".
 - The views of the accessibility check with the menu panel open, on the wall and on the page "Timeline", now have the row.
+
+## 30. The position of a line with the style `qr`, of 2026-12-11
+
+Arthur decided this section on 2026-12-11. Task 68 in `docs/TASKS.md` builds it. Where this section and an older section differ, this section is correct.
+
+### 30.1 Reason
+
+- Arthur saw Hosea 2:13 in the Berean Standard Bible, in the wide layout. The words "declares the LORD." are at the right edge of the text column, far from the line "But Me she forgot," that they end.
+- This is not an error of the data. The source file `sources/bsb/usfm/HOS.usfm` marks the line with `\qr`, the mark of USFM for a poetry line at the right. The site obeys the mark with the CSS rule `text-align: right`.
+- Arthur looked at a PDF of the Berean Standard Bible in two columns, which has the line at the right also. He does not like the look there either.
+- The text column of the site is wider than a column of a printed page, so the distance is larger on the site.
+- In the same chapter, verse 21, the source marks "declares the LORD-" in the middle of a sentence with `\q2`, and that line looks correct.
+
+### 30.2 The numbers, counted in `public/data/` on 2026-12-11
+
+| Translation | Blocks with the style `qr` | Blocks with the style `pc` | Blocks with the style `qd` |
+|---|---|---|---|
+| Berean Standard Bible | 223 | 11 | 1 |
+| King James Version | 0 | 0 | 0 |
+| World English Bible | 0 | 0 | 0 |
+
+The block before a `qr` block, in the Berean data: `q2` for 180 blocks, `q1` for 31 blocks, and `li1` for 12 blocks. Hosea 2:13 is one of the 31. Examples of the 180: the lines "declares the LORD." of Amos 4. The 12 are in Deuteronomy 27: "And let all the people say, 'Amen!'". Psalm 136 has the style for the second line of each verse.
+
+### 30.3 Decided by Arthur on 2026-12-11
+
+1. A line with the style `qr` is not at the right. It is at the left, with the look of a line with the style `q2`: the same indent, and the same indent of its second line when the line is too long for the column.
+2. The rule is for each of the 223 blocks, in the two layouts and at each text size.
+
+### 30.4 The rules
+
+1. Only the look changes. The data keeps the style `qr`. No word, no mark, no block, and no empty line of a Bible text changes. The hard rule "Do not change the words of a Bible text" stays in force.
+2. The values of the indent are those of the CSS rule for `q2`. This section adds no new value.
+3. The line has no italics. On the site, italics are the added words of the King James Version.
+4. The styles `pc` and `qd` do not change.
+5. The rule of section 20.8 for a group of blocks does not change: `qr` stays a poetry style.
+6. The King James Version and the World English Bible have no `qr` block, so their pages do not change.
+
+### 30.5 Selected by the chat, without a decision by Arthur
+
+- One rule for the 223 blocks. After a `q2` line, the `qr` line has the same indent as the line before it, so it looks as one more line of the verse. The chat did not select a deeper indent for that case. Arthur saw the look only for Hosea 2:13, where the line before is a `q1` line. Task 68 gives screenshots of each of the three cases.
+- No italics.
+
+### 30.6 Not verified
+
+- The chat did not open one of the 223 places on a page with the new look.
+- The chat did not check a printed Berean Standard Bible. The PDF is the one that Arthur showed.
+
+### 30.7 The tests
+
+- A browser test in `e2e/`, at 1440 by 900 px and at 390 by 844 px, with the Berean Standard Bible. It checks what the reader sees: in Hosea 2, the left edge of the words "declares the LORD." of verse 13 is at the left edge of the words "and went after her lovers." of the same verse, and the line is the next line below "But Me she forgot,". The same check for one `qr` line after a `q2` line, in Amos 4, for Psalm 136:1, and for Deuteronomy 27:15.
+- One check that a line with the style `pc` is in the center, as before.

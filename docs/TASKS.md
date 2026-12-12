@@ -4408,3 +4408,43 @@ Done when:
 - All tests pass, and the accessibility check has 0 failures.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. In the report, give the result of step 5, the tests that changed in step 6, and the number of tests before and after.
+
+---
+
+## Task 68. The position of a line with the style `qr`: at the left, with the indent of a `q2` line
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: In the Berean Standard Bible, a poetry line with the style `qr` is not at the right edge of the text column. It is at the left, with the look of a line with the style `q2`. Example: in Hosea 2:13, "declares the LORD." is directly below "But Me she forgot,", with the indent of "and went after her lovers.".
+
+Arthur decided this on 2026-12-11, and he set this task to `ready-for-agent` on that date. Read section 30 of `docs/DESIGN.md` first: it has each rule of this task.
+
+WARNING: Change the look only. Do not change a file in `public/data/`, in `sources/`, or a build script. Do not change a word, a mark, a block, or an empty line of a Bible text. The data keeps the style `qr`.
+
+WARNING: Do not change the look of a line with the style `pc` or `qd`. Do not add italics.
+
+WARNING: Do not add a new value for the indent. Use the values of the rule for `q2`, from one place, so that a later change of `q2` changes `qr` also.
+
+Steps:
+
+1. Take the baseline before any change. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. Record the number of tests that pass. If a test fails before your change, stop and tell Arthur.
+2. Take screenshots before the change, with the Berean Standard Bible, at 1440 by 900 px and at 390 by 844 px: Hosea 2:13, Amos 4:6 to 4:11, Psalm 136:1 to 136:5, and Deuteronomy 27:15 to 27:18.
+3. Change the look of a text block with the style `qr` on the reading page: no alignment at the right, and the indent and the second-line indent of a block with the style `q2`. Section 30.3 and section 30.4 rule 2.
+4. Search `src/` for each other place that shows a text block of a chapter with its style: the link pop-up, the pop-up of a long passage, and the pop-up of a passage link. If a place shows a `qr` line at the right, apply the same rule there. If a place does not show the styles, change nothing. Say in the report what you found.
+5. Count the `qr` blocks in `public/data/text/` with a script. The number must be 223, and the King James Version and the World English Bible must have 0. If a number differs, stop and tell Arthur.
+6. Add the browser tests of section 30.7.
+7. Take the screenshots of step 2 again, after the change. Take the text size "Largest" at 390 by 844 px for Psalm 136:1 to 136:5 also, to show a line that is too long for the column. Put the screenshots before and after in `docs/screenshots/task-68/`.
+8. Look at each screenshot after the change. In the report, say for each of the four places if the line reads as a part of its verse. Section 30.5 says that Arthur did not see the case of a `qr` line after a `q2` line: name that case in the report, so that Arthur looks at Amos 4.
+9. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- In Hosea 2:13 of the Berean Standard Bible, at 1440 by 900 px and at 390 by 844 px, "declares the LORD." is the next line below "But Me she forgot,", and its left edge is at the left edge of "and went after her lovers.".
+- No line with the style `qr` is at the right of the text column.
+- `git status` shows no change in `public/data/` and in `sources/`.
+- The pages of the King James Version and of the World English Bible show no change.
+- All tests pass, and the accessibility check has 0 failures.
+
+Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. In the report, give the result of steps 4, 5, and 8, and the number of tests before and after.

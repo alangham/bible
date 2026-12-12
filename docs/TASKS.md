@@ -4480,7 +4480,7 @@ Stop and report.
 
 ## Task 69. The chapter parts: one pure function for what one chapter shows from its files
 
-Status: needs-triage
+Status: ready-for-agent
 
 Accuracy review: no
 
@@ -4537,7 +4537,7 @@ Stop and report.
 
 ## Task 70. The kept place: one module for the verse at the top of the page
 
-Status: needs-triage
+Status: ready-for-agent
 
 Accuracy review: no
 

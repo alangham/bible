@@ -34,7 +34,7 @@ Do not add a sentence for each task or for each chapter to this file. A task nam
 6. Correct each problem that the two reviewers report.
 7. Set the task status to `DONE` in `docs/TASKS.md`.
 8. Commit with a message that starts with the task number.
-9. Push the commit to the `main` branch. The push deploys the site to GitHub Pages. Do not push if the build or a test fails. The one exception: if each changed file is a `.md` file in `docs/` or is `CLAUDE.md`, push with no build and no test, and write in the report that you did not run them. Arthur decided this on 2026-12-11. The exception does not apply to a change of `docs/DESIGN.md`: the test `src/data/videos.test.ts` reads that file, so a change of `docs/DESIGN.md` needs `npm test`. A change to a different file in `docs/`, for example a JSON file or a screenshot, needs the build and the tests.
+9. Push the commit to the `main` branch. The push deploys the site to GitHub Pages. Do not push if the build or a test fails. The one exception: if each changed file is a `.md` file in `docs/` or is `CLAUDE.md`, run `npm test`, and push with no build and no browser tests. Unit tests read files of `docs/`. Write in the report that you did not run the build and the browser tests. Arthur decided this on 2026-12-12. A change to a different file in `docs/`, for example a JSON file or a screenshot, needs the build and the tests.
 10. Stop. Give Arthur a short report: what you did, what you verified, what you did not verify. Include the "Not verified" list of the accuracy reviewer without changes. Say if the push and the deploy are complete, or say that you did not check.
 
 When Arthur says "do the next task", start again at step 1.

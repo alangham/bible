@@ -4537,7 +4537,7 @@ Stop and report.
 
 ## Task 70. The kept place: one module for the verse at the top of the page
 
-Status: ready-for-agent
+Status: DONE
 
 Accuracy review: no
 

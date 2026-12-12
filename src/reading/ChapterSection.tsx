@@ -12,6 +12,8 @@
 //   last block. The page gets the study file of the book only with the switch on. Sections 20.7 and 20.8.
 // - From Task 69, the pure function chapterParts of src/reading/chapterParts.ts gives what the chapter shows from its
 //   five files. This component loads the files and draws the result.
+// - From Task 70, the callback onChapterChanged tells the kept place of src/reading/keptPlace.ts that the chapter
+//   changed its height.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { arriveBookName } from '../bookMove.ts'
@@ -53,15 +55,16 @@ interface ChapterSectionProps {
   echoOn: boolean
   marginLabels: boolean
   onLoaded: (key: string) => void
-  /** The text on the page changed: the first text, or the text of a new translation. */
-  onTextShown: () => void
-  /** The notes controls of the chapter changed: the switch "Study notes", or the study file loaded. */
-  onStudyShown: () => void
+  /**
+   * The chapter changed its height: the text or the error shows (the first text, or the text of a new translation),
+   * or the notes controls changed (the switch "Study notes", or the study file loaded).
+   */
+  onChapterChanged: () => void
   onLink: (end: LinkEnd, control: HTMLElement, reference?: LineReference) => void
   onReadWith: (from: ChapterRef, to: ChapterRef) => void
 }
 
-export function ChapterSection({ books, book, n, full, intro, first, echoOn, marginLabels, onLoaded, onTextShown, onStudyShown, onLink, onReadWith }: ChapterSectionProps) {
+export function ChapterSection({ books, book, n, full, intro, first, echoOn, marginLabels, onLoaded, onChapterChanged, onLink, onReadWith }: ChapterSectionProps) {
   const translation = useTranslation()
   // The state of each of the five files. The text that loaded stays in its state when the reader selects a different
   // translation, until the new text loads or fails: the height of the page does not jump.
@@ -91,8 +94,8 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   }, [book.id, translation])
 
   useLayoutEffect(() => {
-    if (text.state !== 'loading') onTextShown()
-  }, [text, onTextShown])
+    if (text.state !== 'loading') onChapterChanged()
+  }, [text, onChapterChanged])
 
   useEffect(() => {
     let live = true
@@ -172,8 +175,8 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   )
   // The controls changed the height of the chapter: the page keeps the verse at the top in its place. Section 20.7.
   useLayoutEffect(() => {
-    if (chapter) onStudyShown()
-  }, [studyAfter, chapter, onStudyShown])
+    if (chapter) onChapterChanged()
+  }, [studyAfter, chapter, onChapterChanged])
   const style = { '--c': groupVar(groupOf(book)), '--heading-em': headingWidthEm(book.name, n) } as CSSProperties
   const headingId = `chapter-${key}`
 

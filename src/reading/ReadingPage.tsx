@@ -10,7 +10,7 @@
 //   verse, which has a light background for a short time. The trail shows below the top bar.
 // - The translation control in the top bar opens the translation list. A change of the translation
 //   keeps the verse at the top of the page at its place. docs/DESIGN.md sections 8.5 and 9.5, Task 21
-//   step 6, Task 22 step 10.
+//   step 6, Task 22 step 10. From Task 70, the kept place of src/reading/keptPlace.ts has the rule.
 // - The top bar has three panels: the chapter grid, the translation list, and the menu panel. "Menu" is
 //   at the right of the bar in the two layouts. docs/DESIGN.md sections 9.4 to 9.7 and 28.5, Task 22
 //   steps 7 to 12, Task 65.
@@ -26,7 +26,7 @@ import type { Intro } from '../data/intros.ts'
 import { setRedLetters, useRedLetters } from '../data/redLetters.ts'
 import { setStudyNotes, useStudyNotes } from '../data/studySwitch.ts'
 import { setTextSize, TEXT_SIZES, useTextSize, type TextSize } from '../data/textSize.ts'
-import { getTranslation, setTranslation, TRANSLATIONS, useTranslation, type Translation } from '../data/translation.ts'
+import { setTranslation, TRANSLATIONS, useTranslation, type Translation } from '../data/translation.ts'
 import { usePageTitle } from '../pageTitle.ts'
 import { Check, DarkModeRow, MenuButton, MenuPanel } from '../TopBarMenu.tsx'
 import { usePanelKeys } from '../usePanelKeys.ts'
@@ -40,12 +40,12 @@ import { TrailBar } from '../travel/TrailBar.tsx'
 import { setEchoLinks, useEchoLinks } from '../travel/travel.ts'
 import { useReducedMotion } from '../useReducedMotion.ts'
 import { ChapterSection } from './ChapterSection.tsx'
+import { BAR_PX, keptPlace, READER_EVENTS, type PagePort } from './keptPlace.ts'
 import { lastRead, setLastRead } from './lastRead.ts'
 import { nextChapter, previousChapter, type ChapterPlace } from './order.ts'
 import { StudyLinkContext, type StudyLinkTarget, type StudyLinks } from './studyLinks.ts'
 
-/** The height of the top bar, in px. A chapter is in view when its top is above this line. */
-const BAR_PX = 52
+/** A chapter is in view when its top is above this line, in px. */
 const IN_VIEW_PX = 130
 /** The next chapter is added when the end of the text is this near the bottom of the screen, in px. */
 const AHEAD_PX = 1600
@@ -68,67 +68,39 @@ interface ReadingPageProps {
 }
 
 /**
- * The place of the verse at the top of the page when the reader changes the translation: the first
- * verse number below the top bar, and its distance from the top of the screen.
+ * The browser adapter of the page port of the kept place: the verse numbers and the chapters of the reading page.
+ * The top of a verse number is measured only when the kept place reads it.
  */
-interface KeptPlace {
-  translation: Translation
-  book: string
-  c: number
-  v: number
-  top: number
-  /** When the place was taken, in ms. An old place is not used. */
-  at: number
-  /** The chapters on the page when the place was taken, as "<book> <chapter>". The place waits for their new text. */
-  chapters: string[]
-}
-
-/** How long a kept place waits for the text of the new translation, in ms. */
-const KEEP_MS = 5000
-/** The actions of the reader that end a kept place: the reader scrolls or reads on. */
-const READER_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
-
-const sectionKey = (s: HTMLElement) => `${s.dataset.book} ${s.dataset.chapter}`
-
-/** The first verse number below the top bar, on the page now. */
-function topVerse(translation: Translation): KeptPlace | null {
-  const sections = [...document.querySelectorAll<HTMLElement>('.rd-column section.rd-chapter')]
-  for (const number of document.querySelectorAll<HTMLElement>('.rd-column section.rd-chapter .chapter-body .vn[data-verse]')) {
-    const top = number.getBoundingClientRect().top
-    if (top < BAR_PX) continue
-    const section = number.closest<HTMLElement>('section.rd-chapter')
-    if (!section?.dataset.book) return null
-    return {
-      translation,
-      book: section.dataset.book,
-      c: Number(section.dataset.chapter),
-      v: Number(number.dataset.verse),
-      top,
-      at: Date.now(),
-      chapters: sections.map(sectionKey),
+const browserPage: PagePort = {
+  verses: () =>
+    [...document.querySelectorAll<HTMLElement>('.rd-column section.rd-chapter .chapter-body .vn[data-verse]')].flatMap((number) => {
+      const section = number.closest<HTMLElement>('section.rd-chapter')
+      if (!section?.dataset.book) return []
+      return [
+        {
+          book: section.dataset.book,
+          chapter: Number(section.dataset.chapter),
+          verse: Number(number.dataset.verse),
+          get top() {
+            return number.getBoundingClientRect().top
+          },
+        },
+      ]
+    }),
+  chapters: () =>
+    [...document.querySelectorAll<HTMLElement>('.rd-column section.rd-chapter')].map((section) => ({
+      book: section.dataset.book ?? '',
+      chapter: Number(section.dataset.chapter),
+      translation: section.dataset.translation,
+    })),
+  scrollBy: (px) => window.scrollBy(0, px),
+  onReaderAction: (listener) => {
+    for (const e of READER_EVENTS) window.addEventListener(e, listener, { capture: true, passive: true })
+    return () => {
+      for (const e of READER_EVENTS) window.removeEventListener(e, listener, { capture: true })
     }
-  }
-  return null
-}
-
-/**
- * Scrolls so that the kept verse is at its old distance from the top of the screen. If the text has
- * no verse with that number, the verse before it. False if the chapter of the verse is not on the page.
- */
-function restorePlace(column: HTMLElement, place: KeptPlace): boolean {
-  const section = column.querySelector(`section.rd-chapter[data-book="${place.book}"][data-chapter="${place.c}"]`)
-  if (!section) return false
-  let best: HTMLElement | null = null
-  let bestVerse = 0
-  for (const number of section.querySelectorAll<HTMLElement>('.chapter-body .vn[data-verse]')) {
-    const v = Number(number.dataset.verse)
-    if (v <= place.v && v > bestVerse) {
-      best = number
-      bestVerse = v
-    }
-  }
-  if (best) window.scrollBy(0, best.getBoundingClientRect().top - place.top)
-  return true
+  },
+  now: () => Date.now(),
 }
 
 /** Replaces the address with no new entry in the browser history. */
@@ -156,31 +128,12 @@ export function ReadingPage({ books, intros, id, chapter, verse, layout }: Readi
   const [popup, setPopup] = useState<{ end: LinkEnd; anchor: HTMLElement; reference?: LineReference } | null>(null)
   const [studyPopup, setStudyPopup] = useState<{ target: StudyLinkTarget; anchor: HTMLElement; seq: number } | null>(null)
   const trail = useTrail()
-  const kept = useRef<KeptPlace | null>(null)
-  /** Removes the listeners for the actions of the reader that end the kept place. */
-  const stopWatch = useRef<(() => void) | null>(null)
-
-  const dropKept = useCallback(() => {
-    kept.current = null
-    stopWatch.current?.()
-    stopWatch.current = null
-  }, [])
-
-  // The place of the top verse is kept until the chapters on the page show the new translation. If the
-  // reader scrolls or reads on before that, the page does not move back.
-  const keepPlace = useCallback(
-    (place: KeptPlace | null) => {
-      dropKept()
-      if (!place) return
-      kept.current = place
-      for (const e of READER_EVENTS) window.addEventListener(e, dropKept, { capture: true, passive: true })
-      stopWatch.current = () => {
-        for (const e of READER_EVENTS) window.removeEventListener(e, dropKept, { capture: true })
-      }
-    },
-    [dropKept],
-  )
-  useEffect(() => dropKept, [dropKept])
+  // The verse at the top of the page stays at its place across a change of the translation, of the text size, or of
+  // the switch "Study notes". docs/DESIGN.md sections 8.5, 10.5, and 20.7, docs/TASKS.md Task 70.
+  const [kept] = useState(() => keptPlace(browserPage))
+  useEffect(() => () => kept.stop(), [kept])
+  // A chapter changed its height: the text or the error shows, or the notes controls changed.
+  const onChapterChanged = useCallback(() => kept.changed(), [kept])
 
   useLayoutEffect(() => {
     if (!book || !valid) return
@@ -254,66 +207,16 @@ export function ReadingPage({ books, intros, id, chapter, verse, layout }: Readi
   )
   const closeStudyPopup = useCallback(() => setStudyPopup(null), [])
 
-  // A change of the text size: the verse at the top of the page stays at the same place. TopBar takes the
-  // place before the change, and the page restores it after the new size is in the page, before the
+  // A change of the text size: the verse at the top of the page stays at the same place. TopBar keeps the
+  // place before the change, and the page puts it back after the new size is in the page, before the
   // browser paints. docs/DESIGN.md section 10.5, docs/TASKS.md Task 24 step 8.
   const textSize = useTextSize()
   // Red letters: one attribute on .reading, and one style rule. A change of the switch does not build the
   // page again. docs/DESIGN.md section 11.5, docs/TASKS.md Task 27 step 3.
   const redOn = useRedLetters()
-  const sizePlace = useRef<KeptPlace | null>(null)
   useLayoutEffect(() => {
-    const place = sizePlace.current
-    sizePlace.current = null
-    const column = document.querySelector<HTMLElement>('.rd-column')
-    if (place && column) restorePlace(column, place)
-  }, [textSize])
-
-  // The switch "Study notes": the verse at the top of the page stays at the same place. TopBar takes the place before
-  // the change. Each chapter calls onStudyShown when its notes controls change: at once for the change to off, and
-  // after the study file loads for the change to on. The place is kept for KEEP_MS, or until the reader scrolls or
-  // reads on. docs/DESIGN.md section 20.7.
-  const studyPlace = useRef<KeptPlace | null>(null)
-  const stopStudyWatch = useRef<(() => void) | null>(null)
-  const dropStudyPlace = useCallback(() => {
-    studyPlace.current = null
-    stopStudyWatch.current?.()
-    stopStudyWatch.current = null
-  }, [])
-  const keepStudyPlace = useCallback(() => {
-    dropStudyPlace()
-    const place = topVerse(getTranslation())
-    if (!place) return
-    studyPlace.current = place
-    for (const e of READER_EVENTS) window.addEventListener(e, dropStudyPlace, { capture: true, passive: true })
-    stopStudyWatch.current = () => {
-      for (const e of READER_EVENTS) window.removeEventListener(e, dropStudyPlace, { capture: true })
-    }
-  }, [dropStudyPlace])
-  useEffect(() => dropStudyPlace, [dropStudyPlace])
-  const onStudyShown = useCallback(() => {
-    const place = studyPlace.current
-    const column = document.querySelector<HTMLElement>('.rd-column')
-    if (!place || !column) return
-    if (Date.now() - place.at > KEEP_MS || !restorePlace(column, place)) dropStudyPlace()
-  }, [dropStudyPlace])
-
-  // A chapter shows new text. After a change of the translation, the kept verse goes back to its place,
-  // before the browser paints. When each chapter that was on the page shows the new translation, the
-  // place is not kept.
-  const onTextShown = useCallback(() => {
-    const place = kept.current
-    const column = document.querySelector<HTMLElement>('.rd-column')
-    if (!place || !column) return
-    if (Date.now() - place.at > KEEP_MS || !restorePlace(column, place)) {
-      dropKept()
-      return
-    }
-    const waiting = [...column.querySelectorAll<HTMLElement>('section.rd-chapter')].some(
-      (s) => place.chapters.includes(sectionKey(s)) && s.dataset.translation !== place.translation,
-    )
-    if (!waiting) dropKept()
-  }, [dropKept])
+    kept.changed()
+  }, [textSize, kept])
 
   if (!book) return <BookNotFound />
   if (!valid) {
@@ -336,16 +239,15 @@ export function ReadingPage({ books, intros, id, chapter, verse, layout }: Readi
           place={shown}
           layout={layout}
           onOpenChapter={(p) => open({ book: p.book.id, c: p.n })}
-          onTranslation={(t) => keepPlace(topVerse(t))}
-          // A change of the text size does not use the translation field of the place. topVerse needs one.
-          onTextSize={() => (sizePlace.current = topVerse(getTranslation()))}
-          onStudyNotes={keepStudyPlace}
+          onTranslation={(t) => kept.keep({ kind: 'translation', translation: t })}
+          onTextSize={() => kept.keep({ kind: 'text-size' })}
+          onStudyNotes={() => kept.keep({ kind: 'study-notes' })}
         />
       )}
       <TrailBar books={books} onGo={open} />
       <StudyLinkContext.Provider value={studyLinks}>
         {start && (
-          <ReadingScroll key={start.seq} books={books} intros={intros} start={start} onCurrent={onCurrent} onTextShown={onTextShown} onStudyShown={onStudyShown} onLink={onLink} onReadWith={onReadWith} />
+          <ReadingScroll key={start.seq} books={books} intros={intros} start={start} onCurrent={onCurrent} onChapterChanged={onChapterChanged} onLink={onLink} onReadWith={onReadWith} />
         )}
       </StudyLinkContext.Provider>
       {popup && <LinkPopup key={popup.anchor.dataset.link} books={books} end={popup.end} reference={popup.reference} anchor={popup.anchor} layout={layout} onGo={onGo} onClose={closePopup} />}
@@ -621,15 +523,13 @@ interface ReadingScrollProps {
   intros: Intro[] | null | undefined
   start: Start
   onCurrent: (place: ChapterPlace, first: boolean) => void
-  /** A chapter shows new text. */
-  onTextShown: () => void
-  /** The notes controls of a chapter changed. */
-  onStudyShown: () => void
+  /** A chapter changed its height: the text or the error shows, or the notes controls changed. */
+  onChapterChanged: () => void
   onLink: (end: LinkEnd, control: HTMLElement, reference?: LineReference) => void
   onReadWith: (from: ChapterRef, to: ChapterRef) => void
 }
 
-function ReadingScroll({ books, intros, start, onCurrent, onTextShown, onStudyShown, onLink, onReadWith }: ReadingScrollProps) {
+function ReadingScroll({ books, intros, start, onCurrent, onChapterChanged, onLink, onReadWith }: ReadingScrollProps) {
   const [chapters, setChapters] = useState<ChapterPlace[]>(() => [{ book: start.book, n: start.n }])
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set())
   const echoOn = useEchoLinks()
@@ -765,8 +665,7 @@ function ReadingScroll({ books, intros, start, onCurrent, onTextShown, onStudySh
           echoOn={echoOn}
           marginLabels={marginLabels}
           onLoaded={onLoaded}
-          onTextShown={onTextShown}
-          onStudyShown={onStudyShown}
+          onChapterChanged={onChapterChanged}
           onLink={onLink}
           onReadWith={onReadWith}
         />

@@ -4480,7 +4480,7 @@ Stop and report.
 
 ## Task 69. The chapter parts: one pure function for what one chapter shows from its files
 
-Status: ready-for-agent
+Status: DONE
 
 Accuracy review: no
 

@@ -10,6 +10,8 @@
 // - From Task 48, the 132 psalms with no Biblica note have the control also, with one Aquifer note. Section 20.5.
 // - From Task 49, with the switch "Study notes" on, each group of blocks with a note has a notes control after its
 //   last block. The page gets the study file of the book only with the switch on. Sections 20.7 and 20.8.
+// - From Task 69, the pure function chapterParts of src/reading/chapterParts.ts gives what the chapter shows from its
+//   five files. This component loads the files and draws the result.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { arriveBookName } from '../bookMove.ts'
@@ -18,19 +20,23 @@ import { endKey, linkColor } from '../book/linkEnds.ts'
 import { ReadWith } from '../book/ReadWith.tsx'
 import { groupOf, groupVar, type Book } from '../data/books.ts'
 import type { Intro } from '../data/intros.ts'
-import { loadBookLinks, marksOf, type BookLinks, type ChapterRef, type LinkEnd } from '../data/links.ts'
-import { loadBookNotes, notesOfChapter, type BookNotes } from '../data/notes.ts'
-import { loadAboutPsalms, loadStudyFile, type AboutPsalm, type AquiferNote, type StudyFile, type StudyGroupData } from '../data/studyNotes.ts'
+import { loadBookLinks, type BookLinks, type ChapterRef, type LinkEnd } from '../data/links.ts'
+import { loadBookNotes, type BookNotes } from '../data/notes.ts'
+import { loadAboutPsalms, loadStudyFile, type AboutPsalm, type StudyFile } from '../data/studyNotes.ts'
 import { useStudyNotes } from '../data/studySwitch.ts'
 import type { LineReference } from '../data/xrefs.ts'
 import { passageName } from '../data/passage.ts'
-import { loadBookText, type BookText } from '../data/text.ts'
-import { useTranslation, type Translation } from '../data/translation.ts'
+import { loadBookText } from '../data/text.ts'
+import { useTranslation } from '../data/translation.ts'
 import { bandLabel } from '../wall/layout.ts'
 import { AboutBook } from './AboutBook.tsx'
-import { useAboutChapter, type ChapterNotes } from './AboutChapter.tsx'
+import { useAboutChapter } from './AboutChapter.tsx'
+import { chapterParts, type FileState, type TextState } from './chapterParts.ts'
 import { headingWidthEm } from './heading.ts'
 import { StudyBlock } from './StudyNotes.tsx'
+
+const LOADING = { state: 'loading' } as const
+const FAILED = { state: 'failed' } as const
 
 /** The height of a margin label and the space between two labels, in px. Values of the prototype. */
 const LABEL_PX = 25
@@ -57,22 +63,18 @@ interface ChapterSectionProps {
 
 export function ChapterSection({ books, book, n, full, intro, first, echoOn, marginLabels, onLoaded, onTextShown, onStudyShown, onLink, onReadWith }: ChapterSectionProps) {
   const translation = useTranslation()
-  // The text on the page and its translation. When the reader selects a different translation, the
-  // old text stays on the page until the new text loads, so the height of the page does not jump.
-  const [shown, setShown] = useState<{ translation: Translation; text: BookText } | null>(null)
-  const [error, setError] = useState<{ translation: Translation; message: string } | null>(null)
-  const text = shown?.text ?? null
-  const [links, setLinks] = useState<BookLinks | null>(null)
-  /** True when the links loaded or did not load. Then the height of the chapter is final. */
-  const [linksDone, setLinksDone] = useState(false)
-  /** The Biblica notes of the book: undefined while the file loads, and null if it did not load. */
-  const [bookNotes, setBookNotes] = useState<BookNotes | null | undefined>(undefined)
-  /** The 132 psalms of section 20.5, for the book Psalms only: undefined while the file loads, and null if it did not load. */
-  const [aboutPsalms, setAboutPsalms] = useState<AboutPsalm[] | null | undefined>(undefined)
+  // The state of each of the five files. The text that loaded stays in its state when the reader selects a different
+  // translation, until the new text loads or fails: the height of the page does not jump.
+  const [text, setText] = useState<TextState>(LOADING)
+  const [links, setLinks] = useState<FileState<BookLinks>>(LOADING)
+  /** The Biblica notes of the book. */
+  const [bookNotes, setBookNotes] = useState<FileState<BookNotes>>(LOADING)
+  /** The 132 psalms of section 20.5, for the book Psalms only. */
+  const [aboutPsalms, setAboutPsalms] = useState<FileState<AboutPsalm[]>>(LOADING)
   const isPsalms = book.id === 'psalms'
-  /** The switch "Study notes", and the study file of the book: undefined while it loads, and null if it did not load. */
+  /** The switch "Study notes", and the study file of the book. */
   const studyOn = useStudyNotes()
-  const [study, setStudy] = useState<StudyFile | null | undefined>(undefined)
+  const [study, setStudy] = useState<FileState<StudyFile>>(LOADING)
   const nameRef = useRef<HTMLSpanElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const key = `${book.id}-${n}`
@@ -80,16 +82,8 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   useEffect(() => {
     let live = true
     loadBookText(book.id, translation).then(
-      (t) => {
-        if (!live) return
-        setShown({ translation, text: t })
-        setError(null)
-      },
-      (e: unknown) => {
-        if (!live) return
-        setShown(null)
-        setError({ translation, message: String(e) })
-      },
+      (t) => live && setText({ state: 'loaded', translation, value: t }),
+      (e: unknown) => live && setText({ state: 'failed', translation, message: String(e) }),
     )
     return () => {
       live = false
@@ -97,18 +91,16 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   }, [book.id, translation])
 
   useLayoutEffect(() => {
-    if (shown || error) onTextShown()
-  }, [shown, error, onTextShown])
+    if (text.state !== 'loading') onTextShown()
+  }, [text, onTextShown])
 
   useEffect(() => {
     let live = true
     // Without the links, the text shows with no link controls.
-    loadBookLinks(book.id)
-      .then(
-        (l) => live && setLinks(l),
-        () => undefined,
-      )
-      .finally(() => live && setLinksDone(true))
+    loadBookLinks(book.id).then(
+      (l) => live && setLinks({ state: 'loaded', value: l }),
+      () => live && setLinks(FAILED),
+    )
     return () => {
       live = false
     }
@@ -118,20 +110,19 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
     let live = true
     // The notes file of the book. Without it, the control shows, and its panel says that the notes did not load.
     loadBookNotes(book.id).then(
-      (notes) => live && setBookNotes(notes),
-      () => live && setBookNotes(null),
+      (notes) => live && setBookNotes({ state: 'loaded', value: notes }),
+      () => live && setBookNotes(FAILED),
     )
     // The book Psalms gets the Aquifer notes of section 20.5 with its Biblica notes file.
     if (book.id === 'psalms')
       loadAboutPsalms().then(
-        (psalms) => live && setAboutPsalms(psalms),
-        () => live && setAboutPsalms(null),
+        (psalms) => live && setAboutPsalms({ state: 'loaded', value: psalms }),
+        () => live && setAboutPsalms(FAILED),
       )
     return () => {
       live = false
     }
   }, [book.id])
-  const notesDone = bookNotes !== undefined && (!isPsalms || aboutPsalms !== undefined)
 
   // The study file of the book, only with the switch on: section 20.7. The file loads one time for each book. With
   // the switch on, the chapter is loaded only after its study file loads or does not load.
@@ -139,32 +130,32 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
     if (!studyOn) return
     let live = true
     loadStudyFile(book.id).then(
-      (file) => live && setStudy(file),
-      () => live && setStudy((s) => s ?? null),
+      (file) => live && setStudy({ state: 'loaded', value: file }),
+      () => live && setStudy((s) => (s.state === 'loaded' ? s : FAILED)),
     )
     return () => {
       live = false
     }
   }, [book.id, studyOn])
-  const studyDone = !studyOn || study !== undefined
+
+  const { chapter, marks, readWith, notes: chapterNotes, controls: studyAfter, loaded } = chapterParts({
+    book: book.id,
+    chapter: n,
+    selected: translation,
+    studyNotes: studyOn,
+    text,
+    links,
+    notes: bookNotes,
+    psalms: isPsalms ? aboutPsalms : undefined,
+    study: studyOn ? study : undefined,
+  })
 
   // The chapter is loaded when its text, its links, and its notes are on the page: the read-with line, the
   // marks, and the control "About this chapter" change the height of the chapter. docs/DESIGN.md section 19.6.
   useEffect(() => {
-    if ((text && linksDone && notesDone && studyDone) || error) onLoaded(key)
-  }, [text, linksDone, notesDone, studyDone, error, key, onLoaded])
+    if (loaded) onLoaded(key)
+  }, [loaded, key, onLoaded])
 
-  // The notes of this chapter. The Biblica notes of section 19.5, or else, for a psalm, the Aquifer note of section
-  // 20.5. A panel never has the two kinds. Null if a file that the chapter needs did not load.
-  const chapterNotes = useMemo((): ChapterNotes | undefined => {
-    if (bookNotes === null) return null
-    const biblica = notesOfChapter(bookNotes?.notes ?? [], n)
-    if (biblica.length > 0) return { kind: 'biblica', notes: biblica }
-    if (!isPsalms) return undefined
-    if (aboutPsalms === null) return null
-    const note = aboutPsalms?.find((p) => p.psalm === n)
-    return note ? { kind: 'aquifer', note } : undefined
-  }, [bookNotes, aboutPsalms, isPsalms, n])
   const hasNotes = chapterNotes !== undefined
   const aboutChapter = useAboutChapter({ bookName: book.name, chapter: n, notes: chapterNotes === undefined ? { kind: 'biblica', notes: [] } : chapterNotes })
 
@@ -173,26 +164,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
     if (first) arriveBookName(book.id, nameRef.current)
   }, [first, book.id])
 
-  const chapter = text?.chapters[n - 1]
-  // The marks go with the text on the page: until the text of a new translation loads, the marks of the old one.
-  const shownTranslation = shown?.translation ?? translation
-  const marks = useMemo(() => (links ? marksOf(links, book.id, n, shownTranslation) : undefined), [links, book.id, n, shownTranslation])
-
-  // The notes controls of this chapter, by the index of the last block of their group of blocks on the page of the
-  // translation that shows. Section 20.8. A group of blocks that the page of a translation does not have, has no
-  // control there: Romans 16:25 to 16:27 of the World English Bible.
-  const studyAfter = useMemo(() => {
-    if (!studyOn || !study) return null
-    const byId = new Map(study.notes.map((note) => [note.id, note]))
-    const byEnd = new Map<number, { group: StudyGroupData; notes: AquiferNote[] }[]>()
-    for (const group of study.groups) {
-      if (group.c !== n) continue
-      const end = group.end[shownTranslation]
-      if (end === null) continue
-      byEnd.set(end, [...(byEnd.get(end) ?? []), { group, notes: group.notes.map((id) => byId.get(id)!) }])
-    }
-    return byEnd
-  }, [studyOn, study, n, shownTranslation])
+  // The notes controls of the chapter, after the last block of each group of blocks with a note. Section 20.8.
   const afterBlock = useCallback(
     (i: number) =>
       studyAfter?.get(i)?.map(({ group, notes }) => <StudyBlock key={`${group.v[0]}-${group.v[1]}`} bookId={book.id} bookName={book.name} chapter={n} group={group} notes={notes} />),
@@ -202,7 +174,6 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
   useLayoutEffect(() => {
     if (chapter) onStudyShown()
   }, [studyAfter, chapter, onStudyShown])
-  const readWith = links?.readWith[n] ?? []
   const style = { '--c': groupVar(groupOf(book)), '--heading-em': headingWidthEm(book.name, n) } as CSSProperties
   const headingId = `chapter-${key}`
 
@@ -252,8 +223,8 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
       data-book={book.id}
       data-chapter={n}
       data-full={full}
-      data-loaded={(chapter !== undefined && linksDone && notesDone && studyDone) || error !== null}
-      data-translation={shown?.translation ?? error?.translation}
+      data-loaded={loaded}
+      data-translation={text.state === 'loading' ? undefined : text.translation}
       data-labels-ready={labelEnds.length > 0 ? labelTops !== null : undefined}
       style={style}
       aria-labelledby={headingId}
@@ -278,7 +249,7 @@ export function ChapterSection({ books, book, n, full, intro, first, echoOn, mar
           <ReadWith books={books} list={readWith} onTravel={(to) => onReadWith({ book: book.id, c: n }, to)} />
         </div>
       )}
-      {error && <p role="alert">The text did not load. {error.message}</p>}
+      {text.state === 'failed' && <p role="alert">The text did not load. {text.message}</p>}
       {chapter && <ChapterBody chapter={chapter} books={books} marks={marks} echoOn={echoOn} verseLabels={marginLabels ? renderLabels : undefined} onLink={onLink} afterBlock={studyAfter ? afterBlock : undefined} />}
     </section>
   )

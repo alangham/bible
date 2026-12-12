@@ -191,6 +191,11 @@ test('the King James Version and the World English Bible have no line with the s
   for (const translation of ['kjv', 'web']) {
     for (const [book, n] of [['hosea', 2], ['amos', 4], ['psalms', 136], ['deuteronomy', 27]] as const) {
       await openChapter(page, { width: 1440, height: 900 }, book, n, translation)
+      // A goto that changes only the hash does not load the page again, and the site reads the translation only when
+      // the page loads. The reload runs the init script of this translation.
+      await page.reload()
+      await expect(chapter(page, book, n)).toHaveAttribute('data-loaded', 'true')
+      await expect(page.getByRole('button', { name: /^Translation: / })).toHaveText(translation.toUpperCase())
       await expect(chapter(page, book, n).locator('p.tb').first()).toBeVisible()
       await expect(chapter(page, book, n).locator('p.tb-qr')).toHaveCount(0)
     }

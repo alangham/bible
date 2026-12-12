@@ -4448,3 +4448,30 @@ Done when:
 - All tests pass, and the accessibility check has 0 failures.
 
 Stop and report. Commit the changes of the chat in `docs/DESIGN.md`, `docs/TASKS.md`, and `CLAUDE.md` with this task. In the report, give the result of steps 4, 5, and 8, and the number of tests before and after.
+
+---
+
+## Task 68b. The test of the King James Version and the World English Bible in `e2e/qr-line.spec.ts`
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The last test of `e2e/qr-line.spec.ts` checks the World English Bible with the World English Bible on the page, not with the King James Version.
+
+Arthur asked for this on 2026-12-11, after a code review of Task 68. In the loop over the two translations, the second call of `openChapter` changes only the hash of the address. A change of the hash only does not load the page again, so the init script of the new translation does not run. The site reads the translation only when the page loads (`src/data/translation.ts`). The four checks of the World English Bible ran with the King James Version on the page.
+
+WARNING: Change only the test. Do not change a file in `src/`, in `public/data/`, or in `sources/`.
+
+Steps:
+
+1. In the last test of `e2e/qr-line.spec.ts`, after each call of `openChapter`, load the page again with `page.reload()`, and wait until the chapter has `data-loaded="true"`.
+2. Check that the translation control shows `KJV` or `WEB`, the short name of the translation of the pass, before the check of the `qr` lines.
+3. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- The test shows the short name of each of the two translations in the translation control before it counts the `qr` lines.
+- All tests pass.
+
+Stop and report.

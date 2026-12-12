@@ -20,7 +20,11 @@ WARNING: Use only git commands that read: `git status`, `git diff`, `git log`, a
 
 ## Before you start
 
-Read `CLAUDE.md`, `docs/DESIGN.md`, `docs/DATA-SOURCES.md`, `docs/CONTENT-SOURCES.md`, and the current task in `docs/TASKS.md`. Then examine the changes with `git status` and `git diff`.
+Read `CLAUDE.md`. Then read the current task in `docs/TASKS.md`: the task that Claude Code names, or the first task with the line `Status: ready-for-agent`. Search for its heading `## Task <N>.` and read to the next line `---`. Do not read the full file.
+
+WARNING: Do not read `docs/DESIGN.md`, `docs/DATA-SOURCES.md`, or `docs/CONTENT-SOURCES.md` in full. They are large files. In `docs/DESIGN.md`, read each section that the task names, and each section that a check of this file names. To find a section, search for its heading of level 2, for example `## 18. Dark mode, of 2026-11-18`. In `docs/DATA-SOURCES.md`, read the section of each data source in the changes. In `docs/CONTENT-SOURCES.md`, search for the record of each fact in the changes, and read the part `## Approved sources`. At the end of your report, add one line `Sections read:` with the sections that you read. Do not put that line in the "Not verified" list.
+
+Then examine the changes with `git status` and `git diff`.
 
 Do only the checks that apply to the content in the changes.
 

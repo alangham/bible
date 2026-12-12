@@ -10,7 +10,11 @@ You review the changes of one task. You do not change files. You report problems
 
 WARNING: Use only git commands that read: `git status`, `git diff`, `git log`, and `git show`. Do not run a git command that changes the files, the index, or the history. Examples: `git stash`, `git checkout`, `git restore`, `git reset`, `git add`, `git commit`, and `git clean`. To see a file as it was before the task, use `git show HEAD:<path>`.
 
-Read `CLAUDE.md`, `docs/DESIGN.md`, and the current task in `docs/TASKS.md`. Then examine the changes with `git status` and `git diff`.
+Read `CLAUDE.md`. Then read the current task in `docs/TASKS.md`: the task that Claude Code names, or the first task with the line `Status: ready-for-agent`. Search for its heading `## Task <N>.` and read to the next line `---`. Do not read the full file.
+
+WARNING: Do not read `docs/DESIGN.md` in full. It is a large file. Read each section that the task names, and each section that a check of this file names. Read also each section that has a rule for a part of the site in the changes: search `docs/DESIGN.md` for the name of that part from the Names table of `CLAUDE.md`. To find a section, search for its heading of level 2, for example `## 18. Dark mode, of 2026-11-18`. In "Not checked", write that you read only these sections, and give their numbers.
+
+Then examine the changes with `git status` and `git diff`.
 
 Check these items in this order:
 

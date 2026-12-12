@@ -200,3 +200,12 @@ Problem: item 13 asks for 24 px at 1440 by 900 px, and the spines meet it there:
 
 Correction: options to examine. Raise the layout limit until each spine is 24 px or more. Or make the minimum thickness depend on the window width. Or accept the size between 900 px and the width where the spines reach 24 px.
 
+## 15. The Sources page has no control that goes back to the chapter
+
+Status: PROPOSED
+
+Page: the Sources page. Added on 2026-12-12 by the designer, from the design file. Arthur approved the move to this file.
+
+Problem: the row "About the translations" of the translation list opens the Sources page from a chapter. The Sources page has "Books" and "Menu" only. The reader returns to the chapter with the Back control of the browser.
+
+Correction: options to examine. A control on the Sources page that opens the last-read chapter. Or no change.

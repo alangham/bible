@@ -100,3 +100,51 @@ Open questions:
 
 1. Do the pair loaders of `src/data/dates.ts` use the shared loader also?
 2. Does the shared loader keep the error message of each file, for example "links romans.json: HTTP 404"?
+
+---
+
+## 11. The World English Bible: the heading "Doxology" at Romans 14:24
+
+Added: 2026-12-12, by the designer, from the design file. Arthur approved the move to this file.
+
+Idea: in the World English Bible, the words of the doxology of Romans are at Romans 14:24 to 14:26. On the World English Bible page, these three verses are one text block with no heading. The heading "Doxology" of Romans 16, its cross-reference line "(Jude 1:24–25)", and 2 echo links to Romans 16:25 do not show, because the World English Bible has no verse there. The idea is to show the heading, the line, and the 2 links at Romans 14:24, where the words are.
+
+What a task for this item needs:
+
+1. A rule that moves a heading of the Berean data for one translation.
+2. A map of the verse numbers 16:25 to 16:27 to 14:24 to 14:26.
+
+---
+
+## 12. A link from a place name in the Bible text to the map
+
+Added: 2026-12-12, by the designer, from the design file. Arthur approved the move to this file.
+
+Idea: a place name in the chapter text is a link to the map of the book. Today the map opens only from the line "Where" in "About this book".
+
+Open questions:
+
+1. Which names are links? The map data has the verses of each place.
+2. How does the link look, so that the reader does not confuse it with a mark of a link between passages?
+
+---
+
+## 13. Four cover statements with a finding of Task 56, and the words "By tradition"
+
+Added: 2026-12-12, by the designer, from the design file. Arthur approved the move to this file.
+
+Idea: decide if a cover statement changes. Step 6 of the report of Task 56, `docs/reviews/task-56-sots-wiki-report.md`, has a finding for a cover statement of four books: Psalms, Proverbs, Ecclesiastes, and Song of Solomon. The four statements kept their words in Task 57. The design file recorded that three of them do not have the words "By tradition", and that Arthur did not decide on this.
+
+Not checked on 2026-12-12: which statement of each cover the finding is about. Read step 6 of the report first.
+
+Open question:
+
+1. Arthur's rule is that the cover gives the traditional view. Does the cover also say each time that it is a tradition?
+
+---
+
+## 14. A review of `docs/POLISH.md`
+
+Added: 2026-12-12, by Arthur.
+
+Idea: `docs/POLISH.md` has items that are out of date. Most of its items are for the pages of the first build, which the redesign of 2026-11-14 removed. Review each item: keep it, close it, or remove it. Review also the first paragraph, which says that design work is paused.

@@ -4532,3 +4532,75 @@ Done when:
 - All tests pass, the e2e specs with no change.
 
 Stop and report.
+
+---
+
+## Task 70. The kept place: one module for the verse at the top of the page
+
+Status: needs-triage
+
+Accuracy review: no
+
+Goal: One module, the kept place in `src/reading/keptPlace.ts`, keeps the verse at the top of the page across a change of the translation, of the text size, and of the "Study notes" switch. `ReadingPage.tsx` uses it, and Vitest tests it through a fake page. The pages do not change.
+
+Arthur decided this on 2026-12-11, after an architecture review. Today `ReadingPage.tsx` has three copies of this rule, one for each trigger, and only the e2e specs test them. Read sections 8.5, 10.5, and 20.7 of `docs/DESIGN.md` first, and the rule of section 8 for a verse that the new text does not have.
+
+Do Task 69 before this task. The two tasks change `src/reading/ChapterSection.tsx`.
+
+WARNING: This task changes code only. Do not change a file in `public/data/`, in `sources/`, or in `scripts/`. Do not change a section of `docs/DESIGN.md`.
+
+WARNING: Do not change an e2e spec. The e2e specs are the check that the pages did not change. These specs test the kept place: `e2e/translation.spec.ts` (the tests at lines 152, 363, and 530), `e2e/textsize.spec.ts` (line 148), and `e2e/study-notes.spec.ts` (line 222). If an e2e spec fails, the change is wrong: correct the code, not the spec.
+
+The behaviour stays as it is. For each trigger:
+
+| Trigger | When the page puts the verse back | When the kept place ends |
+|---|---|---|
+| Translation | At each change of a chapter | When each chapter that was on the page shows the new translation, after `KEEP_MS` (5 s), or at a reader action |
+| Text size | One time, before the browser paints | At once |
+| "Study notes" switch | At each change of a chapter | After `KEEP_MS`, or at a reader action |
+
+A reader action is one of `READER_EVENTS`: `wheel`, `touchstart`, `pointerdown`, `keydown`.
+
+The interface of the kept place:
+
+1. The module gets a page port. It does not call `document`, `window`, or `Date` itself.
+2. `keep(trigger)`: takes the place of the verse at the top of the page: the first verse number below the top bar (52 px), with its top. The trigger is the translation with the new translation, the text size, or the "Study notes" switch. A new keep replaces the kept place that exists.
+3. `changed()`: a chapter changed its height. If a kept place exists, the page puts the verse back, and the rule of the table decides if the kept place ends. If the new text does not have the verse, the verse before it. If the chapter of the verse is not on the page, the kept place ends.
+4. `stop()`: the kept place ends, and the module removes its listener. The reading page calls it when it closes.
+
+The page port:
+
+1. The verse numbers on the page, in page order, each with its book, chapter, verse, and top in px.
+2. The chapters on the page, each with its book, chapter, and translation (`data-translation`).
+3. A scroll by a distance in px.
+4. A listener for the reader actions, with a function that removes it.
+5. The time now, in ms.
+
+Steps:
+
+1. Write `src/reading/keptPlace.ts` with the interface above. Move the rules out of `ReadingPage.tsx`: `KeptPlace`, `KEEP_MS`, `READER_EVENTS`, `sectionKey`, `topVerse`, and `restorePlace` (lines 70 to 132), `kept`, `stopWatch`, `dropKept`, and `keepPlace` (lines 159 to 183), `sizePlace` and its layout effect (lines 264 to 270), `studyPlace`, `stopStudyWatch`, `dropStudyPlace`, `keepStudyPlace`, and `onStudyShown` (lines 276 to 299), and `onTextShown` (lines 300 to 316). The line numbers are those of commit `5a6b576`, before Task 69.
+2. Write the browser adapter of the page port in `ReadingPage.tsx`, with the selectors of today: `.rd-column section.rd-chapter` and `.chapter-body .vn[data-verse]`.
+3. Change `ChapterSection.tsx`: one callback, `onChapterChanged`, takes the place of `onTextShown` and `onStudyShown`. It is called at the two places of today: when the text or the error shows, and when the notes controls change. Change `ReadingScroll` to pass it.
+4. Change `TopBar` in `ReadingPage.tsx`: `onTranslation`, `onTextSize`, and `onStudyNotes` call `keep` with their trigger, before the change, as today. The layout effect of the text size calls `changed()`.
+5. Write `src/reading/keptPlace.test.ts` with a fake page. Test these cases:
+   - `keep` takes the first verse number whose top is 52 px or more.
+   - The new text does not have the verse: the page puts back the verse before it.
+   - The chapter of the verse is not on the page: the kept place ends.
+   - Translation: the kept place stays while one chapter that was on the page shows the old translation, and ends when each one shows the new translation.
+   - "Study notes" switch: the kept place does not end when each chapter changed. It ends after `KEEP_MS`.
+   - After `KEEP_MS`, `changed()` does not scroll, and the kept place ends.
+   - A reader action ends the kept place, and `changed()` then does not scroll.
+   - Text size: one scroll at the first `changed()`, then the kept place ends.
+   - A second `keep` replaces the first.
+   - `stop()` removes the listener of the reader actions.
+6. Run the reviewer agent. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`.
+
+Done when:
+
+- `ReadingPage.tsx` has no rule of the list of step 1. It uses the kept place.
+- `ChapterSection.tsx` has one callback, `onChapterChanged`, and not `onTextShown` or `onStudyShown`.
+- `src/reading/keptPlace.test.ts` has the cases of step 5, and they pass.
+- No file changed in `public/data/`, `sources/`, `scripts/`, `e2e/`, or `docs/DESIGN.md`.
+- All tests pass, the e2e specs with no change.
+
+Stop and report.

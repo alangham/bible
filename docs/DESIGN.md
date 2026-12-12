@@ -3323,6 +3323,7 @@ Arthur decided this section on 2026-12-11, after Tasks 65 and 66. Task 67 in `do
 6. On a page of the Reference section, each link row has a place for a check mark at the left. The row "Dark mode" has the same empty place, so that the words "Dark mode" start below the same position as the page names.
 7. The menu panel of the reading page does not change. The map page does not change: it has no "Menu".
 8. This section adds no color.
+9. When "Menu" opens the menu panel, the focus goes to the first row, "Dark mode", as on the reading page. Arthur decided this on 2026-12-11, after Task 67.
 
 ### 29.4 What this section replaces
 

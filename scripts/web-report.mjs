@@ -848,7 +848,7 @@ line('Passages:', bad.length)
 for (const b of bad) line(' ', b)
 
 // Step 9.
-section('Step 9. The fit of the text blocks: the method of the King James Version data (Task 20)')
+section('Step 9. The fit of the text blocks: the method of the King James Version data')
 const siteBsb = readSite('text')
 const noPlace = []
 const noSource = []

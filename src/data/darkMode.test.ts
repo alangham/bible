@@ -25,10 +25,10 @@ const dark = block(":root[data-mode='dark'] {")
 const lightOf = new Map(light)
 const darkOf = new Map(dark)
 /**
- * The names that came after the 45 names of commit b889e82, with the section of docs/DESIGN.md that gives their values.
+ * The names that came after the 45 names of commit b889e82, with the reason that each name is not in the 55 lines.
  * The hashes below keep the 45 names of commit b889e82 and leave these out, so a change of an old value still fails a test.
  */
-const LATER: Record<string, string> = { '--parallel-line': 'section 25.4, Task 62' }
+const LATER: Record<string, string> = { '--parallel-line': 'the color of the parallel lines, which came after commit b889e82' }
 const of44 = dark.filter(([n]) => !(n in LATER))
 const sha256 = (lines: string[]) => createHash('sha256').update(lines.map((l) => `${l}\n`).join('')).digest('hex')
 

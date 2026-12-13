@@ -91,7 +91,7 @@ export function SourcesPage({ layout }: { layout: ScreenLayout }) {
             translators added show in italics. In 13 verses, the files write one word as two words, for example "can not", and the site joins the
             word.
           </p>
-          {/* The World English Bible. The facts are from sources/web/copr.htm and section 11 of docs/DATA-SOURCES.md. */}
+          {/* The World English Bible. The facts are from sources/web/copr.htm and the part on the World English Bible of docs/DATA-SOURCES.md. */}
           <p>
             The World English Bible on this site is the edition that does not have the books of the Apocrypha, from the files of{' '}
             <a href="https://ebible.org/details.php?id=engwebp">eBible.org</a>. eBible.org names it the 2020 stable text edition, and gives it the
@@ -137,7 +137,7 @@ export function SourcesPage({ layout }: { layout: ScreenLayout }) {
           </p>
         </section>
 
-        {/* The parallel lines of the Quotations page. The license is in section 16 of docs/DATA-SOURCES.md. */}
+        {/* The parallel lines of the Quotations page. The license is in the part on the UBS Parallel Passages Database of docs/DATA-SOURCES.md. */}
         <section aria-labelledby="sources-parallels">
           <h2 id="sources-parallels">Parallel passages</h2>
           <p className="credit-ubs">
@@ -174,7 +174,7 @@ export function SourcesPage({ layout }: { layout: ScreenLayout }) {
           </p>
         </section>
 
-        {/* The Biblica notes of "About this chapter". The license is in section 14 of docs/DATA-SOURCES.md. */}
+        {/* The Biblica notes of "About this chapter". The license is in the part on the Biblica Study Notes of docs/DATA-SOURCES.md. */}
         <section aria-labelledby="sources-notes">
           <h2 id="sources-notes">Notes on the chapters</h2>
           <p>
@@ -200,7 +200,7 @@ export function SourcesPage({ layout }: { layout: ScreenLayout }) {
           <p>Biblica, Mission Mutual, and Tyndale House Publishers have no connection with this site.</p>
         </section>
 
-        {/* The map data. The licences are in section 12 of docs/DATA-SOURCES.md. */}
+        {/* The map data. The licences are in the part on the map data of docs/DATA-SOURCES.md. */}
         <section aria-labelledby="sources-places">
           <h2 id="sources-places">Places</h2>
           <p>Each book with places has a map of them. The link is in “About this book”.</p>
@@ -221,7 +221,7 @@ export function SourcesPage({ layout }: { layout: ScreenLayout }) {
           </p>
         </section>
 
-        {/* The videos of BibleProject: links only. The terms are in section 13 of docs/DATA-SOURCES.md. The credit is in
+        {/* The videos of BibleProject: links only. The terms are in the part on the videos of BibleProject of docs/DATA-SOURCES.md. The credit is in
             the words that BibleProject gives. */}
         <section aria-labelledby="sources-videos">
           <h2 id="sources-videos">Videos</h2>

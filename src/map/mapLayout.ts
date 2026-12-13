@@ -197,7 +197,7 @@ export function riverShows(scalerank: number, k: number): boolean {
 
 // ---- the coast, the lakes, and the rivers ----
 
-/** The points of a ring or a line of a region file, in degrees. Docs/DATA-SOURCES.md section 12: the first point, then the differences. */
+/** The points of a ring or a line of a region file, in degrees. The part on the map data of docs/DATA-SOURCES.md: the first point, then the differences. */
 export function decode(flat: number[], unit: number): [number, number][] {
   const out: [number, number][] = []
   let x = 0

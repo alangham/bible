@@ -49,7 +49,7 @@ export function groupsOfChapter(blocks: readonly RuleBlock[]): StudyGroup[] {
       return
     }
     const kind = KIND[block.s ?? '']
-    if (!kind) throw new Error(`the style ${block.s} is not in point 2 of section 20.8`)
+    if (!kind) throw new Error(`the style ${block.s} is not in point 2 of the rule of the groups of blocks`)
     const verses = versesOfBlock(block)
     const last = open?.kinds.at(-1)
     const join =

@@ -402,7 +402,7 @@ const facts = [
   ['a elements', counts.a ?? 0, 1],
   ['empty p elements', counts.emptyP, 20],
 ]
-for (const [name, got, want] of facts) if (got !== want) fail(`${name}: ${got}, and section 20.3 says ${want}`)
+for (const [name, got, want] of facts) if (got !== want) fail(`${name}: ${got}, and the design, the source files of the Aquifer Open Study Notes, says ${want}`)
 
 const studyText = Buffer.from(lines.map((l) => `${l}\n`).join(''), 'utf8')
 const studySha = createHash('sha256').update(studyText).digest('hex')
@@ -529,7 +529,7 @@ const facts208 = [
   ['groups of blocks that the page of a translation does not have', groupStats.missing.join('; '), 'web Romans 16:25-27 (3 notes)'],
   ['the group of blocks with the most notes', `${most[0][0]} ${most[0][1]}, then ${most[1][1]}`, 'Exodus 20:3-17 15, then 10'],
 ]
-for (const [name, got, want] of facts208) if (got !== want) fail(`${name}: ${got}, and section 20.8 says ${want}`)
+for (const [name, got, want] of facts208) if (got !== want) fail(`${name}: ${got}, and the design, the study notes at the verses, says ${want}`)
 
 // ---- the numbers of the links ----
 
@@ -568,19 +568,19 @@ write('about-psalms.json', { psalms: about.map(({ psalm, id, from, to, c }) => (
 
 // ---- print ----
 
-console.log('==== Section 20.3')
+console.log('==== The source files of the Aquifer Open Study Notes')
 console.log('notes', total, JSON.stringify(kinds))
 console.log('title notes in psalms', titleNotes.join(', '), '; the exception', exceptions.join(', '))
 console.log('elements', JSON.stringify(Object.fromEntries(Object.entries(counts).filter(([k]) => ALL.has(k)).sort())))
 console.log('empty h3', counts.emptyH3, '; empty p', counts.emptyP, '; p with no text and a child', counts.brOnlyP, '; elements removed by point 3', counts.removedEmpty)
 console.log('bytes of the text of the SHA-256', studyText.length)
 console.log('SHA-256 of the notes', studySha)
-console.log('==== Section 20.5')
+console.log('==== The psalms in "About this chapter"')
 for (const [name, got] of facts205) console.log(name, got)
 console.log('median words: of the 132 psalms', median(psalmWords), '; of the 131 notes', median(noteWords))
-console.log('==== Section 20.8')
+console.log('==== The study notes at the verses')
 for (const [name, got] of facts208) console.log(name, got)
-console.log('==== Section 22')
+console.log('==== The links in the Aquifer notes')
 for (const [name, got] of facts22) console.log(name, got)
 console.log('tags inside a bible-ref tag', JSON.stringify(links.tagsInside), '; plain resource-ref tags', JSON.stringify(links.plainResource))
 console.log('==== Output')
@@ -595,8 +595,8 @@ const differ = [
 // The median of the psalm notes in docs/DESIGN.md is that of the 131 different notes.
 const medianOk = median(noteWords) === 41
 for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and docs/DESIGN.md says ${want}`)
-if (!medianOk) console.log('DIFFERENT: median words of the 131 notes, and section 20.5 says 41')
+if (!medianOk) console.log('DIFFERENT: median words of the 131 notes, and the design, the psalms in "About this chapter", says 41')
 const differ22 = facts22.filter(([, got, want]) => got !== want)
-for (const [name, got, want] of differ22) console.log(`DIFFERENT: ${name}: ${got}, and section 22 says ${want}`)
+for (const [name, got, want] of differ22) console.log(`DIFFERENT: ${name}: ${got}, and the design, the links in the Aquifer notes, says ${want}`)
 if (differ.length || !medianOk || differ22.length) fail('a number differs from docs/DESIGN.md')
-console.log('Each number of sections 20.3, 20.5, 20.8, and 22 is that of docs/DESIGN.md.')
+console.log('Each number of the source files, the psalms in "About this chapter", the study notes at the verses, and the links in the Aquifer notes is that of docs/DESIGN.md.')

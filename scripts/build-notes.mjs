@@ -111,7 +111,7 @@ for (const [i, file] of files.entries()) {
 // ---- the facts about the 66 files ----
 
 const FACTS = { notes: 751, paragraphs: 3228, words: 131406, span: 4, spanNotes: 2 }
-for (const [k, v] of Object.entries(FACTS)) if (counts[k] !== v) fail(`the number of ${k} is ${counts[k]}, and section 19.4 says ${v}`)
+for (const [k, v] of Object.entries(FACTS)) if (counts[k] !== v) fail(`the number of ${k} is ${counts[k]}, and the design, the data of the Biblica Study Notes, says ${v}`)
 
 const hashInput = Buffer.from(lines.map((l) => `${l}\n`).join(''), 'utf8')
 const sha = createHash('sha256').update(hashInput).digest('hex')
@@ -146,7 +146,7 @@ const longest = sortedWords.at(-1)
 const allNotes = result.flatMap((r) => r.notes)
 const job = result[17].notes.find((n) => n.from[0] === 4 && n.from[1] === 1)
 
-console.log('==== Section 19.4')
+console.log('==== The data of the Biblica Study Notes')
 console.log('notes', counts.notes)
 console.log('paragraphs', counts.paragraphs)
 console.log('words', counts.words)
@@ -154,7 +154,7 @@ console.log('<data> tags', counts.data)
 console.log('<span> tags', counts.span, 'in notes', counts.spanNotes)
 console.log('bytes of the text of the SHA-256', hashInput.length)
 console.log('SHA-256', sha)
-console.log('==== Section 19.5')
+console.log('==== Which Biblica notes a chapter shows')
 console.log('chapters', panels.length)
 console.log('chapters with a note', withNote.length)
 console.log('chapters with no note', without.length, 'all psalms:', without.every((p) => p.book.id === 'psalms'))
@@ -181,9 +181,9 @@ const FACTS_19_5 = [
   ['words of the median panel', median, 285],
 ]
 const differ = FACTS_19_5.filter(([, got, want]) => got !== want)
-for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and section 19.5 says ${want}`)
+for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and the design, which Biblica notes a chapter shows, says ${want}`)
 
 console.log('==== Output')
 console.log('files', result.length, 'in public/data/notes, bytes', bytes)
-if (differ.length) fail(`${differ.length} numbers of section 19.5 differ`)
-console.log('Each number of sections 19.4 and 19.5 is that of docs/DESIGN.md.')
+if (differ.length) fail(`${differ.length} numbers of the design, which Biblica notes a chapter shows, differ`)
+console.log('Each number of the data of the Biblica Study Notes and of which Biblica notes a chapter shows is that of docs/DESIGN.md.')

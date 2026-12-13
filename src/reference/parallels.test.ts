@@ -39,7 +39,7 @@ const read = () => {
 }
 
 describe('sources/ubs-parallel-passages', () => {
-  it('has the three UBS files of commit b5ec693 with no change: the SHA-256 of docs/DATA-SOURCES.md section 16', () => {
+  it('has the three UBS files of commit b5ec693 with no change: the SHA-256 of the part on the UBS Parallel Passages Database of docs/DATA-SOURCES.md', () => {
     const xml = readFileSync(join(SOURCE, 'ParallelPassages.xml'))
     expect(xml.length).toBe(336250)
     expect(sha256(xml)).toBe('d43e7554556c1a1c5e2464e6b5ad8a4ab9118ada11060bf6b200abf3d0d0a394')

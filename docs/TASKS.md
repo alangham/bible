@@ -158,3 +158,46 @@ Done when:
 Stop and report. In the report, give the number of comments that you changed, the number that you removed, the number of test titles that you changed, and each pointer that stays.
 
 ---
+
+## Task 73. No message in the code gives a section number or a task number
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: No string, no message, and no comment in `src/`, `e2e/`, and `scripts/` gives a section number of a document or a task number. This task completes Task 72. Nothing shows on the site.
+
+Task 72 removed the pointers from the comments and the test titles, and it changed no code. So the pointers inside strings stayed. They give section numbers of the old design file, which is now `docs/DESIGN-HISTORY.md`. Example: `scripts/build-notes.mjs` prints "the number of ... and section 19.4 says ...". Nine comments and one test title also give a section number of `docs/DATA-SOURCES.md`. That number changes when a section is added, so it has the same weakness. Arthur approved this task on 2026-12-12.
+
+WARNING: Change only the words of a string, a comment, or a test title. Do not change what the code does, a number that a script checks, or the order of the output of a script.
+
+Steps:
+
+1. Run `npm run build`, `npm test`, and `npm run test:e2e`. Record the number of tests of each run, and the name and the SHA-256 of each file in `dist/assets/`.
+2. Find each place. These two searches give them. The designer found 32 lines on 2026-12-12:
+   - `grep -rnE "[Ss]ections? [0-9]" src e2e scripts index.html`
+   - `grep -rnE "Task [0-9]" src e2e scripts index.html`
+3. For each place, replace the number with the name of the rule or of the part, in a few words. Do not write a chapter number in place of a section number.
+   - A section number of the old design file: find the rule in `docs/DESIGN.md` by its key words, and use the words of its heading. Example: "and section 19.4 says" becomes "and the design, the data of the Biblica Study Notes, says". The headings "==== Section 19.4" that a script prints become the name of the part, for example "==== The data of the Biblica Study Notes".
+   - A section number of `docs/DATA-SOURCES.md`: use the title of that section. Example: "section 12 of `docs/DATA-SOURCES.md`" becomes "the part on the map data of `docs/DATA-SOURCES.md`".
+   - A task number: remove it, and keep the other words. Example: "(Task 20)" at the end of a heading of a report script goes away.
+   - `src/data/darkMode.test.ts`, the list `LATER`: its value "section 25.4, Task 62" becomes words that say why the name is not in the 55 lines: the name of the color of the parallel lines.
+   - A path is not a pointer. Keep a path such as `docs/reviews/task-36-map-report.md`.
+4. Before you change a string, search `src/`, `e2e/`, and `scripts/` for each test that reads the output of a script or compares a message. Change the test with the string, so that it checks the same thing.
+5. Change the hard rule of Task 72 in `CLAUDE.md` to these words: "A comment in the code gives the rule or the reason in its own words. A comment, a test title, and a message in the code do not give a section number or a chapter number of a document, and they do not give a task number."
+6. Check the two scripts of the notes. Run `node scripts/build-notes.mjs` and `node scripts/build-study-notes.mjs`. Each must end with no error, and `git status` must show no change in `public/data/`. Do not run `scripts/build-map.mjs` or a report script: they need files that are not in the repository.
+7. Run the two searches of step 2 again. Each must give no line, apart from paths. Give each line that stays in the report, with the reason.
+8. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. The numbers of tests must be those of step 1. A file in `dist/assets/` can have a new name only if a changed string of `src/` is in it. Say which file changed and which string caused it.
+9. Run the `reviewer` agent on the changes. Tell it that the task changes the words of strings, comments, and test titles only, and that it must list each other change.
+10. Set the status of this task to `DONE`. Commit and push, by "How to work" in `CLAUDE.md`.
+
+Done when:
+
+- The two searches of step 2 give no line, apart from paths.
+- `public/data/` has no change.
+- The tests pass with the numbers of step 1.
+- `CLAUDE.md` has the hard rule with the words of step 5.
+
+Stop and report. Give the number of strings, comments, and test titles that you changed, and each built file that changed.
+
+---

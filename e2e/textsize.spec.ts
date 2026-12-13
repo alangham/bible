@@ -330,7 +330,7 @@ for (const mode of ['light', 'dark'] as const) {
         }
       })
       const label = `${name} selected, ${mode} mode`
-      console.log(`Task 65 step 6, ${label}: ${JSON.stringify(r)}`)
+      console.log(`The row "Text size", ${label}: ${JSON.stringify(r)}`)
       expect(r.panel.width, label).toBe(340)
       expect(r.row.height, label).toBe(44)
       expect(r.words.text, label).toBe('Text size')

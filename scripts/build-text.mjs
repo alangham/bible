@@ -6,7 +6,7 @@
 // manuscript notes, and the cross-reference lines. Arthur decided this on 2026-11-14.
 // The USFM files also give the marks of the words of Jesus (\wj). Each mark goes in place
 // in the bsb.txt words of its verse, as items { j } (docs/DESIGN.md, red letters).
-// The USFM files have faults in the words (docs/DATA-SOURCES.md section 2), so the script
+// The USFM files have faults in the words (docs/DATA-SOURCES.md, the part on the Berean Standard Bible), so the script
 // never takes a word from them. It aligns the USFM text with bsb.txt, character by
 // character with spaces removed, and cuts the bsb.txt text where the USFM structure changes.
 //

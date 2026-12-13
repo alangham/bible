@@ -631,7 +631,7 @@ say('- Form A, inline items: each run of marked words in a text block becomes an
 say('- Form B, ranges per chapter: each chapter gets a list `"j":[[verse,from,to],...]`. `from` and `to` are positions in the words of the verse, as the site data has them now. The text blocks do not change.', '')
 // The site data now has the marks in Form A. The forms are counted on data without marks only.
 const hasMarks = ['text', 'text-kjv'].some((dir) => books.some((book) => readFileSync(join(ROOT, 'public', 'data', dir, `${book.id}.json`), 'utf8').includes('"j":')))
-if (hasMarks) say('The site data has marks since Task 26. The script does not count the two forms again. The counts of Task 25 are in `docs/reviews/task-25-words-of-jesus-report.md`.')
+if (hasMarks) say('The site data has marks. The script does not count the two forms again. The counts on the data with no marks are in `docs/reviews/task-25-words-of-jesus-report.md`.')
 else say('| Data | Size now | Form A adds | Form B adds |', '|---|---:|---:|---:|')
 for (const [dir, key] of hasMarks ? [] : [['text', 'bsb'], ['text-kjv', 'kjv']]) {
   let size = 0

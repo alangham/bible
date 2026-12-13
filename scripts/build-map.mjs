@@ -2,7 +2,7 @@
 //
 // Usage: node scripts/build-map.mjs <folder>
 //
-// <folder> has the downloads of docs/DATA-SOURCES.md section 12, outside the repository:
+// <folder> has the downloads of the part on the map data of docs/DATA-SOURCES.md, outside the repository:
 //   bgd/ancient.jsonl and bgd/modern.jsonl: the Bible Geocoding Data of OpenBible.info, commit 7eb18a5.
 //   ne/ne_10m_land.geojson, ne/ne_10m_minor_islands.geojson, ne/ne_10m_lakes.geojson, and
 //   ne/ne_10m_rivers_lake_centerlines.geojson: Natural Earth, commit ca96624.
@@ -47,7 +47,7 @@ function sorted(map) {
 
 // ---- the downloads ----
 
-// The SHA-256 of each file, from the table "Downloads (Task 36 step 1)" of docs/DATA-SOURCES.md.
+// The SHA-256 of each file, from the table "Downloads" of the part on the map data of docs/DATA-SOURCES.md.
 // If one differs, the script stops.
 const FILES = {
   'bgd/ancient.jsonl': 'b8187aa4737e8517ccc090f765d2be11da4c548cd2a59d3cdcb62e952cb8c0f2',
@@ -407,7 +407,7 @@ for (const r of REGIONS) {
   line(`${r.id}: ${bs.length}: ${bs.map((b) => b.name).join(', ')}`)
 }
 line(`none: ${books.filter((b) => !regionOf.has(b.id)).length}: ${books.filter((b) => !regionOf.has(b.id)).map((b) => b.name).join(', ')}`)
-line('Differences from the table of the designer in section 15.9:')
+line('Differences from the table of the regions in docs/DESIGN.md, the map data:')
 let differences = 0
 for (const [rid, list] of Object.entries(DESIGNER_REGIONS)) {
   for (const id of list.split(' ')) {

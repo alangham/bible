@@ -198,7 +198,7 @@ const CODES = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH 
 /**
  * The verses where the source has a word in two parts and the site joins it. Arthur's decision of
  * 2026-11-15. Each joined word is the word of edition B, the Cambridge Paragraph Bible of eBible.org
- * (docs/DATA-SOURCES.md section 9). The script removes one space and changes nothing else.
+ * (docs/DATA-SOURCES.md, the part on the King James Version). The script removes one space and changes nothing else.
  * [book id, chapter, verse, the two words of the source, the joined word]
  */
 const SPLIT = [

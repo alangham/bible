@@ -10,7 +10,7 @@ This proposal changes earlier rules for these 17 books, if Arthur approves it:
 
 - Chapter 12 of `docs/DESIGN.md`, and rule 8 of "Dates of the timeline" in `docs/CONTENT-SOURCES.md`, say that the time of a person gives no years. Decision 2 under "Periods" in that file says the same. This proposal gives years to the time of Moses, of Joshua, of Solomon, and of Ezra.
 - Rule 9 of "Dates of the timeline" says that words with only a latest time or only an earliest time give no date. This proposal gives those books a date by rule R2 below.
-- Chapter 12 of `docs/DESIGN.md` allows these years if they come from an approved source and Arthur approves them.
+- The design of 2026-11-14 allowed these years if they come from an approved source and Arthur approves them.
 
 The source pages were read on 2026-11-14. The approved sources are the ESV Global Study Bible, for facts only, Easton's Bible Dictionary of 1897, and Wikipedia as a pointer to cited scholars. No year in this file comes from Wikipedia. The bundled Berean Standard Bible text is a source for what a book says, by rule 4 of Task 4c.
 
@@ -44,13 +44,13 @@ The First year and Last year columns hold the recommended value. Where the sourc
 
 ## Rules for the books whose Written fact gives a year
 
-Step 4 of Task 16. These rules use only the words of the Written fact. They use no new fact. The numbered rules are in "Dates of the timeline" in `docs/CONTENT-SOURCES.md`. Chapter 12 of `docs/DESIGN.md` records Arthur's acceptance of them.
+Step 4 of Task 16. These rules use only the words of the Written fact. They use no new fact. The numbered rules are in "Dates of the timeline" in `docs/CONTENT-SOURCES.md`. Arthur accepted them on 2026-11-14. Chapter 12 of `docs/DESIGN.md` has them.
 
 - R1. The estimate is the date that the words give. One year gives the first year and the last year. A range, a century, or a decade gives its range, by rules 1 to 6. Where the words give two dates, the date in the traditional sentence is used. The timeline does not use a sentence that starts "An older view".
 - R2. A limit in the words limits the range, by rule 14. Where the words give no other year, the estimate is the limit year. The limit words in these rows are "before", "by", "no later than", "some time after", "from", and "no earlier than". Under rule 9, these words gave no date. R2 replaces rule 9 for these books.
 - R3. A book is not written before the last event that its Written fact names. The range starts at the year of that event. This is rule 15.
 
-Chapter 12 of `docs/DESIGN.md` says that the prototype placed each of these books at the one year that its fact gives, and calls that rule a value of the designer.
+The prototype of 2026-11-14 placed each of these books at the one year that its fact gives. That rule was a value of the designer.
 
 ## The times of a person
 

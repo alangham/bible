@@ -304,16 +304,9 @@ html:has(.wall) {
 }
 
 /*
-  Hover: an underline in the full group color. The prototype lowers the opacity to 0.62, but that
-  puts each group color below the contrast of 4.5 to 1 of docs/DESIGN.md.
+  A book name does not change on hover, so that the wall stays still under the pointer. The
+  pointer cursor of the link is the only sign. The focus outline below stays for the keyboard.
 */
-@media (hover: hover) {
-  .wall-name:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.06em;
-  }
-}
 
 .wall-name:focus-visible {
   outline: 2px solid currentColor;

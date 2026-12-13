@@ -401,7 +401,7 @@ The wall is the first page.
 - A tap on a book name opens the reading page of chapter 5.
 - Poster form: each name fills the width of its column. The length of the name sets its size. The space between letters has a limit, so that a short name such as "JOB" grows in size and does not spread too far.
 - Each book name is 24 px high or more.
-- Hover on a book name: an underline in the group color. The name keeps its full color.
+- Hover on a book name: no change. The name keeps its full color and has no underline. The pointer cursor is the only sign. The focus outline for the keyboard stays.
 - A band starts each group. The wall has no legend and no title.
 - The wall has no control for the translation and no control for the text size.
 - In the two layouts, when the page scrolls to a book name, the name stops below the bar.

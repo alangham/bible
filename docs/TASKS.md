@@ -329,3 +329,27 @@ Done when:
 Stop and report. Give each sentence of step 8 that is now false.
 
 ---
+
+## Task 77. No hover change on a book name of the wall
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: On the wall, a book name does not change when the pointer is on it. It has no underline. The pointer cursor is the only sign. The focus outline for the keyboard stays.
+
+Arthur decided on 2026-12-12 to remove the underline on hover. The reason: the underline takes away from the look of the wall. Arthur selected "no change" over a name that is a little darker on hover. He asked for the change in a session, not as a task with the status `ready-for-agent`, so this task records the decision.
+
+Changes:
+
+1. `src/index.css`: remove the rule `.wall-name:hover` and its media query.
+2. `docs/DESIGN.md`, chapter 4: the line "Hover on a book name" gives the new rule.
+3. `e2e/wall.spec.ts`: the test of the hovered name checks that the name has no underline, keeps its full color, and has the pointer cursor.
+
+Done when:
+
+- A hovered book name on the wall has no underline, at 1440 by 900 px.
+- The focus outline of a book name stays.
+- `npm test`, `npm run build`, `npm run lint`, and `npm run test:e2e` pass.
+
+---

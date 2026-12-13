@@ -100,12 +100,12 @@ test.describe('wall', () => {
     await expect(page).toHaveURL(/#\/timeline$/)
   })
 
-  test('a hovered name keeps its full color and gets an underline', async ({ page }) => {
+  test('a hovered name does not change, and its cursor is the pointer', async ({ page }) => {
     await openWall(page, WIDE)
     const genesis = page.getByRole('link', { name: 'Genesis' })
     await genesis.hover()
-    const style = await genesis.evaluate((e) => ({ opacity: getComputedStyle(e).opacity, line: getComputedStyle(e).textDecorationLine, color: getComputedStyle(e).color }))
-    expect(style).toEqual({ opacity: '1', line: 'underline', color: 'rgb(194, 37, 92)' })
+    const style = await genesis.evaluate((e) => ({ opacity: getComputedStyle(e).opacity, line: getComputedStyle(e).textDecorationLine, color: getComputedStyle(e).color, cursor: getComputedStyle(e).cursor }))
+    expect(style).toEqual({ opacity: '1', line: 'none', color: 'rgb(194, 37, 92)', cursor: 'pointer' })
   })
 
   test('the layout is wide at 900 px and narrow at 899 px', async ({ page }) => {

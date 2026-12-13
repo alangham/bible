@@ -16,7 +16,7 @@ Idea: the source has 4,854 footnotes. Version 1 shows only the notes about manus
 
 Open questions:
 
-1. How does a footnote look on the spread? A mark in the text that opens a note is one option. The pop-up for links in section 4.5 of `docs/DESIGN-HISTORY.md` is a similar control. The two must not be confused.
+1. How does a footnote look on the spread? A mark in the text that opens a note is one option. The pop-up for links, in chapter 7 of `docs/DESIGN.md`, is a similar control. The two must not be confused.
 2. Can the reader switch the footnote marks off?
 
 ---
@@ -61,7 +61,7 @@ The facts on 2026-11-14, from the reports of Task 14:
 
 Two possible causes. They are not verified:
 
-- The rule in section 4.5 of `docs/DESIGN-HISTORY.md` hides an echo link where a quotation link joins the same two passages. The reviewer found 8 references of this kind. For these, the link shows at the verse, and no change is necessary.
+- A rule of chapter 7 of `docs/DESIGN.md` hides an echo link where a quotation link joins the same two passages. The reviewer found 8 references of this kind. For these, the link shows at the verse, and no change is necessary.
 - The source file has a reference with a fault. Example: in Ephesians 5, the line names "Song of Solomon 1:1–17", but the source reference is "1:1-17" with no book name.
 
 What a task for this item must do:
@@ -75,13 +75,13 @@ What a task for this item must do:
 
 ## 8. More from the Aquifer sources: links in the study notes, key terms, and a dictionary
 
-The links in the study notes are not a backlog item from 2026-11-23: Arthur decided them. Section 22 of `docs/DESIGN-HISTORY.md`, Task 55. The key terms and the dictionary stay in this item.
+The links in the study notes are not a backlog item from 2026-11-23: Arthur decided them. Chapter 10 of `docs/DESIGN.md` has them. The key terms and the dictionary stay in this item.
 
-Added: 2026-11-23, by Task 49, from item 7 and from section 20.11 of `docs/DESIGN-HISTORY.md`.
+Added: 2026-11-23, by Task 49, from item 7.
 
 Idea: links in the study notes of Tasks 48 and 49, and two more sources. These are not decided.
 
-- From section 20.11 of `docs/DESIGN-HISTORY.md`: a reader cannot follow "See study note on 6:19" with a tap. The files have 39,112 references to a passage and 1,244 references to a different resource. Links for them are an idea for later.
+- A reader cannot follow "See study note on 6:19" with a tap. The files have 39,112 references to a passage and 1,244 references to a different resource. Links for them are an idea for later.
 
 Other sources that the designer found on 2026-11-23. They are not decided:
 

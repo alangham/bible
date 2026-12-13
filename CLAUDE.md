@@ -17,7 +17,7 @@ Arthur decided on 2026-11-16 to add the World English Bible as a third translati
 WARNING: Items 1, 2, 4, and 5 are large files. Do not read one of them in full. Read only the parts that the task needs.
 
 1. `docs/DESIGN.md`. The agreed design. Each heading of level 2 is one chapter with its number, for example `## 3. Top bar, panels, and settings`. To see the list of the chapters, search the file for the lines that start with `## `. Read each chapter that the task names. Read also each chapter that a hard rule or a name of this file gives for the part that you change. Do not change a design decision without Arthur's approval.
-2. `docs/TASKS.md`. The task list, in run order. Read only the task that you do. The tasks that were complete on 2026-12-11, Tasks 1 to 70, are in `docs/TASKS-DONE.md`. Do not read that file or `docs/DESIGN-HISTORY.md` to do a task.
+2. `docs/TASKS.md`. The task list, in run order. Read only the task that you do. The tasks that were complete on 2026-12-11, Tasks 1 to 70, are in `docs/TASKS-DONE.md`. Do not read that file to do a task.
 3. `docs/prototype/README.md`. It tells you how to use the prototype of the redesign. The prototype is a reference for the look and the movement. It is not code for the site.
 4. `docs/DATA-SOURCES.md`. It records each data source and its licence. Read the part that the task needs.
 5. `docs/CONTENT-SOURCES.md`. It records the source of each fact about the Bible. It is a large file. Read the part that the task needs.
@@ -60,7 +60,7 @@ When Arthur says "do the next task", start again at step 1.
 - WARNING: Do not change a word of an Aquifer note, and do not write a note. The files in `sources/aquifer/` are the only source, and the numbers of chapter 10 of `docs/DESIGN.md` show that the words have no change. Do not show an Aquifer note without one of the two credits of that chapter, and do not change a word of a credit. Do not put a string of a notes file into the page as HTML with no check. A link in an Aquifer note comes only from a `bible-ref` tag or a `resource-ref` tag of the source, by the rules of chapter 10. Do not make a link from the words of a note.
 - Do not put a color value in a component or in a CSS rule. Each color has one name in the first `:root` block of `src/index.css`, or it is a group color of `src/data/books.ts`. The test `src/colors.test.ts` checks this. A new color needs a light value and a dark value, and a decision of Arthur or of the designer. Chapter 2 of `docs/DESIGN.md` is the only source of a dark value.
 - A comment in the code gives the rule or the reason in its own words. A comment, a test title, and a message in the code do not give a section number or a chapter number of a document, and they do not give a task number.
-- A new design decision changes its chapter of `docs/DESIGN.md` in place. Do not add a section for a decision. The date and the reason of a decision go to `docs/DESIGN-HISTORY.md`.
+- A new design decision changes its chapter of `docs/DESIGN.md` in place. Do not add a section for a decision. The task of a decision records its date and its reason.
 - `docs/DESIGN.md` has no date, no reason, no name of a person, no task number, and no words such as "as built".
 - The accuracy reviewer does not approve content. Only Arthur changes `review: "draft"` to `review: "approved"`.
 - Do not copy the structure of the prototype into `src/`. Use its values: sizes, spacing, colors, and timing.

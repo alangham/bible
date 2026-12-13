@@ -1,16 +1,16 @@
 # Timeline estimates for 17 books
 
-This file is the proposal of Task 16 in `docs/TASKS.md`. It gives an estimated date for each book that has `kind: "unknown"` in `public/data/dates.json`. Arthur decided on 2026-11-14 that the timeline has no "Date not known" group (section 7.8 of `docs/DESIGN-HISTORY.md`).
+This file is the proposal of Task 16 in `docs/TASKS.md`. It gives an estimated date for each book that has `kind: "unknown"` in `public/data/dates.json`. Arthur decided on 2026-11-14 that the timeline has no "Date not known" group (chapter 12 of `docs/DESIGN.md`).
 
 Arthur approved the 17 rows on 2026-11-14. He approved the 16 rows with a year as proposed, with the recommended view in each row: the values in the columns First year and Last year. For Job he chose option (b): the latest limit of 600 BC, with the date text "by 600 BC". Task 17 writes the approved rows into the date data and records their sources in `docs/CONTENT-SOURCES.md`.
 
-On 2026-11-15 Arthur approved seven more date texts, by the rule that a date text keeps the limit word of its fact and keeps "about" where the fact has it: Judges "by 970 BC", Ruth "after about 1010 BC", Zechariah "from about 520 BC", Luke "about AD 62 or later", Hebrews "before AD 70", 2 John "by AD 99", and 3 John "by AD 99". The years in the table do not change. `docs/DESIGN-HISTORY.md` section 7.8 records the rule.
+On 2026-11-15 Arthur approved seven more date texts, by the rule that a date text keeps the limit word of its fact and keeps "about" where the fact has it: Judges "by 970 BC", Ruth "after about 1010 BC", Zechariah "from about 520 BC", Luke "about AD 62 or later", Hebrews "before AD 70", 2 John "by AD 99", and 3 John "by AD 99". The years in the table do not change. `docs/DESIGN.md` chapter 12 records the rule.
 
 This proposal changes earlier rules for these 17 books, if Arthur approves it:
 
-- Section 4.6 of `docs/DESIGN-HISTORY.md`, and rule 8 of "Dates of the timeline" in `docs/CONTENT-SOURCES.md`, say that the time of a person gives no years. Decision 2 under "Periods" in that file says the same. This proposal gives years to the time of Moses, of Joshua, of Solomon, and of Ezra.
+- Chapter 12 of `docs/DESIGN.md`, and rule 8 of "Dates of the timeline" in `docs/CONTENT-SOURCES.md`, say that the time of a person gives no years. Decision 2 under "Periods" in that file says the same. This proposal gives years to the time of Moses, of Joshua, of Solomon, and of Ezra.
 - Rule 9 of "Dates of the timeline" says that words with only a latest time or only an earliest time give no date. This proposal gives those books a date by rule R2 below.
-- Section 7.8 of `docs/DESIGN-HISTORY.md` allows these years if they come from an approved source and Arthur approves them.
+- Chapter 12 of `docs/DESIGN.md` allows these years if they come from an approved source and Arthur approves them.
 
 The source pages were read on 2026-11-14. The approved sources are the ESV Global Study Bible, for facts only, Easton's Bible Dictionary of 1897, and Wikipedia as a pointer to cited scholars. No year in this file comes from Wikipedia. The bundled Berean Standard Bible text is a source for what a book says, by rule 4 of Task 4c.
 
@@ -44,17 +44,17 @@ The First year and Last year columns hold the recommended value. Where the sourc
 
 ## Rules for the books whose Written fact gives a year
 
-Step 4 of Task 16. These rules use only the words of the Written fact. They use no new fact. The numbered rules are in "Dates of the timeline" in `docs/CONTENT-SOURCES.md`. Section 4.6 of `docs/DESIGN-HISTORY.md` records Arthur's acceptance of them.
+Step 4 of Task 16. These rules use only the words of the Written fact. They use no new fact. The numbered rules are in "Dates of the timeline" in `docs/CONTENT-SOURCES.md`. Chapter 12 of `docs/DESIGN.md` records Arthur's acceptance of them.
 
 - R1. The estimate is the date that the words give. One year gives the first year and the last year. A range, a century, or a decade gives its range, by rules 1 to 6. Where the words give two dates, the date in the traditional sentence is used. The timeline does not use a sentence that starts "An older view".
 - R2. A limit in the words limits the range, by rule 14. Where the words give no other year, the estimate is the limit year. The limit words in these rows are "before", "by", "no later than", "some time after", "from", and "no earlier than". Under rule 9, these words gave no date. R2 replaces rule 9 for these books.
 - R3. A book is not written before the last event that its Written fact names. The range starts at the year of that event. This is rule 15.
 
-Section 7.8 of `docs/DESIGN-HISTORY.md` says that the prototype placed each of these books at the one year that its fact gives, and calls that rule a value of the designer.
+Chapter 12 of `docs/DESIGN.md` says that the prototype placed each of these books at the one year that its fact gives, and calls that rule a value of the designer.
 
 ## The times of a person
 
-Step 5 of Task 16. A Written fact that names the time of a person gives no year. These are the years of each time in the approved sources. Where the sources give two views, each view is in the list. The view of the ESV Global Study Bible is recommended, as in section 4.2 of `docs/DESIGN-HISTORY.md` and rule 3 of Task 4b. Arthur chooses.
+Step 5 of Task 16. A Written fact that names the time of a person gives no year. These are the years of each time in the approved sources. Where the sources give two views, each view is in the list. The view of the ESV Global Study Bible is recommended, as in chapter 9 of `docs/DESIGN.md` and rule 3 of Task 4b. Arthur chooses.
 
 How this file reads "the time" and "the lifetime" of a person. This reading is a choice for Arthur.
 
@@ -98,7 +98,7 @@ The time is from the crossing of the Jordan to the death of Joshua.
 2. View 2: 1220 to 1195 BC. The first year is the last year of T1, view 2. The last year adds Easton's 25 years. Both years are calculations.
 3. View 3: 1451 to 1426 BC. The first year is the last year of T1, view 3. The last year adds Easton's 25 years. Both years are calculations.
 
-A note, not a second view of the time. The ESV introduction to Joshua, section "Author and Date", gives a view of the date of the book, not of Joshua's lifetime. It says that work on the book likely started long before the exile, and that its final form may come after 587 BC. Section 4.6 of `docs/DESIGN-HISTORY.md` says that the timeline uses the Written fact. So this file uses the lifetime of Joshua.
+A note, not a second view of the time. The ESV introduction to Joshua, section "Author and Date", gives a view of the date of the book, not of Joshua's lifetime. It says that work on the book likely started long before the exile, and that its final form may come after 587 BC. Chapter 12 of `docs/DESIGN.md` says that the timeline uses the Written fact. So this file uses the lifetime of Joshua.
 
 ### T3. The time of Solomon
 

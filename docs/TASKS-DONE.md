@@ -2,6 +2,8 @@
 
 This file is the record of the tasks with the status `DONE`, in run order. They were in `docs/TASKS.md` until 2026-12-11. Arthur decided on 2026-12-11 to move them, so that a new session of Claude Code does not read them.
 
+A section number of `docs/DESIGN.md` in this file, and in the files of `docs/reviews/`, is a section of the design file as it was before 2026-12-12. That file is in the git history: `git show design-history-2026-12-12:docs/DESIGN-HISTORY.md`. The design now is `docs/DESIGN.md`, with chapters.
+
 Do not read this file in full, and do not read it to do a task. To read one task, search for `## Task <N>.` and read to the next line `---`.
 
 ---

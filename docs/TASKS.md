@@ -277,3 +277,55 @@ Done when:
 Stop and report. Give the lines of step 5.
 
 ---
+
+## Task 76. Remove `docs/DESIGN-HISTORY.md`
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The file `docs/DESIGN-HISTORY.md` is not in the repository. A git tag marks the last commit that has it. No current document refers to it. Nothing shows on the site.
+
+Arthur decided on 2026-12-12 to remove the file. It is the design file as it was before Task 72, with 30 sections in the order of the decisions. No code and no session reads it. It has 332 KB of rules that are replaced, and a search of `docs/` for a word gives its lines next to the lines of `docs/DESIGN.md`. The task of a decision records its date and its reason, so the file is not necessary for a new decision.
+
+WARNING: Change no file in `src/`, `e2e/`, `scripts/`, or `public/`.
+
+WARNING: `docs/TIMELINE-ESTIMATES.md` is read by the unit test `src/data/dates.test.ts`. Change only the words that this task names in that file. Do not change a table, a heading, or a number.
+
+Steps:
+
+1. Make the tag on the current commit, before a change: `git tag design-history-2026-12-12`. Push the tag: `git push origin design-history-2026-12-12`. Arthur approved this push of a tag. Check that `git show design-history-2026-12-12:docs/DESIGN-HISTORY.md` gives the file.
+2. Remove the file with `git rm docs/DESIGN-HISTORY.md`.
+3. `docs/DESIGN.md`, the lines between the title and the heading of chapter 1. Replace the two paragraphs with this one paragraph: "This file has the current rules only. It has one chapter for each part of the site. A new decision changes its chapter in place. The task of a decision records its date and its reason. This file does not." Change no other line of the file.
+4. `CLAUDE.md`:
+   - In item 2 of "Files you must read before you do work": remove the words "or `docs/DESIGN-HISTORY.md`".
+   - In the hard rule that starts "A new design decision changes its chapter": replace the sentence "The date and the reason of a decision go to `docs/DESIGN-HISTORY.md`." with "The task of a decision records its date and its reason."
+5. `docs/TASKS-DONE.md`: add this paragraph below the first paragraph of the file, and change nothing else: "A section number of `docs/DESIGN.md` in this file, and in the files of `docs/reviews/`, is a section of the design file as it was before 2026-12-12. That file is in the git history: `git show design-history-2026-12-12:docs/DESIGN-HISTORY.md`. The design now is `docs/DESIGN.md`, with chapters."
+6. `docs/BACKLOG.md`, five places. Each one gives a section number of `docs/DESIGN-HISTORY.md`:
+   - Item 3: "The pop-up for links in section 4.5 of `docs/DESIGN-HISTORY.md`" becomes "The pop-up for links, in chapter 7 of `docs/DESIGN.md`,".
+   - Item 5: "The rule in section 4.5 of `docs/DESIGN-HISTORY.md` hides" becomes "A rule of chapter 7 of `docs/DESIGN.md` hides".
+   - Item 8, the first paragraph: the sentence "Section 22 of `docs/DESIGN-HISTORY.md`, Task 55." becomes "Chapter 10 of `docs/DESIGN.md` has them."
+   - Item 8, two places with "section 20.11 of `docs/DESIGN-HISTORY.md`": remove the pointer and keep the other words. "from item 7 and from section 20.11 of `docs/DESIGN-HISTORY.md`" becomes "from item 7". "From section 20.11 of `docs/DESIGN-HISTORY.md`: a reader cannot" becomes "A reader cannot".
+7. `docs/prototype/README.md`, three places:
+   - "The decisions are in section 7 of `docs/DESIGN-HISTORY.md`." becomes "The design is `docs/DESIGN.md`."
+   - "the addresses in section 7.6 of `docs/DESIGN-HISTORY.md`" becomes "the addresses of chapter 5 of `docs/DESIGN.md`".
+   - "See section 7.4 of `docs/DESIGN-HISTORY.md`." becomes "See chapter 3 of `docs/DESIGN.md`."
+8. `docs/TIMELINE-ESTIMATES.md`, eight places. The file is the record of the proposal of Task 16. In each place, change only the name of the document and its number:
+   - "section 7.8 of `docs/DESIGN-HISTORY.md`" and "Section 7.8 of `docs/DESIGN-HISTORY.md`" become "chapter 12 of `docs/DESIGN.md`" and "Chapter 12 of `docs/DESIGN.md`".
+   - "Section 4.6 of `docs/DESIGN-HISTORY.md`" becomes "Chapter 12 of `docs/DESIGN.md`".
+   - "section 4.2 of `docs/DESIGN-HISTORY.md`" becomes "chapter 9 of `docs/DESIGN.md`".
+   - Then read each of the eight sentences. If a sentence is now false, because chapter 12 or chapter 9 does not say what the sentence says, do not correct it by a guess: give it in the report. Example of a sentence to check: "records Arthur's acceptance of them".
+9. Search for the name: `grep -rn "DESIGN-HISTORY" . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git`. These files keep it, because they are records: the done tasks of `docs/TASKS.md`, `docs/reviews/task-71-design-review.md`, and the new paragraph of `docs/TASKS-DONE.md`. No other file has it. Give each other line in the report.
+10. Run `npm test`. Each changed file is a `.md` file, so the build and the browser tests are not necessary, by step 9 of "How to work" in `CLAUDE.md`.
+11. Run the `reviewer` agent on the changes. Set the status of this task to `DONE`. Commit and push.
+
+Done when:
+
+- `docs/DESIGN-HISTORY.md` is not in the repository, and the tag `design-history-2026-12-12` is on GitHub.
+- The search of step 9 gives only the records.
+- `docs/DESIGN.md` has no change other than its first lines.
+- `npm test` passes.
+
+Stop and report. Give each sentence of step 8 that is now false.
+
+---

@@ -1,8 +1,6 @@
 # Bible Wall: the design
 
-This file has the current rules only. It has one chapter for each part of the site. A new decision changes its chapter in place. The date and the reason of a decision go to `docs/DESIGN-HISTORY.md`, not into this file.
-
-`docs/DESIGN-HISTORY.md` is the design file as it was until 2026-12-12, with its 30 sections. `docs/TASKS-DONE.md` and the files in `docs/reviews/` refer to the sections of that file.
+This file has the current rules only. It has one chapter for each part of the site. A new decision changes its chapter in place. The task of a decision records its date and its reason. This file does not.
 
 ## 1. Principles and scope
 

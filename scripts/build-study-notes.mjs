@@ -452,7 +452,7 @@ const psalmWords = about.map((a) => wordsOf.get(a.id)).sort((x, y) => x - y)
 const noteWords = [...distinct].map((id) => wordsOf.get(id)).sort((x, y) => x - y)
 const median = (list) => (list.length % 2 ? list[(list.length - 1) / 2] : (list[list.length / 2 - 1] + list[list.length / 2]) / 2)
 
-const facts205 = [
+const factsOfPsalms = [
   ['psalms with an Aquifer note', about.length, 132],
   ['psalms with a note for exactly the psalm', exact.length, 129],
   ['the note of Psalms 9', range(about.find((a) => a.psalm === 9)), '9:1-10:18'],
@@ -517,7 +517,7 @@ for (const [i, r] of result.entries()) {
 const chapterCounts = [...groupStats.perChapter.values()].sort((a, b) => a - b)
 const allChapters = books.flatMap((b) => Array.from({ length: b.chapters }, (_, i) => `${b.name} ${i + 1}`))
 const most = groupStats.most.sort((a, b) => b[1] - a[1])
-const facts208 = [
+const factsOfGroups = [
   ['notes in the groups of blocks', groupStats.notes, 16792],
   ['notes only in "About this chapter"', groupStats.onlyAbout, 131],
   ['groups of blocks with a note', groupStats.groups, 10562],
@@ -529,13 +529,13 @@ const facts208 = [
   ['groups of blocks that the page of a translation does not have', groupStats.missing.join('; '), 'web Romans 16:25-27 (3 notes)'],
   ['the group of blocks with the most notes', `${most[0][0]} ${most[0][1]}, then ${most[1][1]}`, 'Exodus 20:3-17 15, then 10'],
 ]
-for (const [name, got, want] of facts208) if (got !== want) fail(`${name}: ${got}, and the design, the study notes at the verses, says ${want}`)
+for (const [name, got, want] of factsOfGroups) if (got !== want) fail(`${name}: ${got}, and the design, the study notes at the verses, says ${want}`)
 
 // ---- the numbers of the links ----
 
 const plainRefs = Object.values(links.plainRef).reduce((x, y) => x + y, 0)
 const plainResources = Object.values(links.plainResource).reduce((x, y) => x + y, 0)
-const facts22 = [
+const factsOfLinks = [
   ['bible-ref tags', links.passage + plainRefs, 39112],
   ['passage links', links.passage, 39103],
   ['plain bible-ref tags', plainRefs, 9],
@@ -576,12 +576,12 @@ console.log('empty h3', counts.emptyH3, '; empty p', counts.emptyP, '; p with no
 console.log('bytes of the text of the SHA-256', studyText.length)
 console.log('SHA-256 of the notes', studySha)
 console.log('==== The psalms in "About this chapter"')
-for (const [name, got] of facts205) console.log(name, got)
+for (const [name, got] of factsOfPsalms) console.log(name, got)
 console.log('median words: of the 132 psalms', median(psalmWords), '; of the 131 notes', median(noteWords))
 console.log('==== The study notes at the verses')
-for (const [name, got] of facts208) console.log(name, got)
+for (const [name, got] of factsOfGroups) console.log(name, got)
 console.log('==== The links in the Aquifer notes')
-for (const [name, got] of facts22) console.log(name, got)
+for (const [name, got] of factsOfLinks) console.log(name, got)
 console.log('tags inside a bible-ref tag', JSON.stringify(links.tagsInside), '; plain resource-ref tags', JSON.stringify(links.plainResource))
 console.log('==== Output')
 console.log('files', result.length + 1, 'in public/data/study, bytes', bytes, ', with gzip', gzipBytes)
@@ -589,14 +589,14 @@ console.log('files', result.length + 1, 'in public/data/study, bytes', bytes, ',
 // The numbers that must be those of docs/DESIGN.md. A difference stops the script after the print.
 const differ = [
   ...[['bytes of the text of the SHA-256', studyText.length, 4584237], ['SHA-256 of the notes', studySha, '8f5f57da1f500459091552bb4806747e6ee811c2779f23dd735b1c4a783e0ae1']],
-  ...facts205.map(([name, got]) => [name, got, facts205.find((f) => f[0] === name)[2]]),
+  ...factsOfPsalms.map(([name, got]) => [name, got, factsOfPsalms.find((f) => f[0] === name)[2]]),
   ['median words', `${median(psalmWords)} ${median(noteWords)}`, null],
 ].filter(([, got, want]) => want !== null && got !== want)
 // The median of the psalm notes in docs/DESIGN.md is that of the 131 different notes.
 const medianOk = median(noteWords) === 41
 for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and docs/DESIGN.md says ${want}`)
 if (!medianOk) console.log('DIFFERENT: median words of the 131 notes, and the design, the psalms in "About this chapter", says 41')
-const differ22 = facts22.filter(([, got, want]) => got !== want)
-for (const [name, got, want] of differ22) console.log(`DIFFERENT: ${name}: ${got}, and the design, the links in the Aquifer notes, says ${want}`)
-if (differ.length || !medianOk || differ22.length) fail('a number differs from docs/DESIGN.md')
+const differOfLinks = factsOfLinks.filter(([, got, want]) => got !== want)
+for (const [name, got, want] of differOfLinks) console.log(`DIFFERENT: ${name}: ${got}, and the design, the links in the Aquifer notes, says ${want}`)
+if (differ.length || !medianOk || differOfLinks.length) fail('a number differs from docs/DESIGN.md')
 console.log('Each number of the source files, the psalms in "About this chapter", the study notes at the verses, and the links in the Aquifer notes is that of docs/DESIGN.md.')

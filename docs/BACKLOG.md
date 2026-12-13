@@ -143,8 +143,10 @@ Open question:
 
 ---
 
-## 14. A review of `docs/POLISH.md`
+## 14. A review of `docs/POLISH.md`, `docs/DATA-SOURCES.md`, and `docs/CONTENT-SOURCES.md`
 
 Added: 2026-12-12, by Arthur.
 
 Idea: `docs/POLISH.md` has items that are out of date. Most of its items are for the pages of the first build, which the redesign of 2026-11-14 removed. Review each item: keep it, close it, or remove it. Review also the first paragraph, which says that design work is paused.
+
+Added on 2026-12-12, by the designer, with Arthur's approval: `docs/DATA-SOURCES.md` has the same form as the old design file. It is a record in the order of the tasks, and it has 108 uses of a task number, many of them in headings, for example "Check (Task 1 step 7)". Review it also: one part for each source, with the current facts and the licence. `docs/CONTENT-SOURCES.md` has 542 KB and possibly the same form. Nobody examined it. A unit test reads `docs/CONTENT-SOURCES.md`, so a change of its headings can need a change of that test.

@@ -168,7 +168,7 @@ console.log('median panel', sortedWords[(sortedWords.length - 1) / 2] ?? `${sort
 // The numbers of the notes of each chapter, from docs/DESIGN.md. A difference stops the script after the print, so
 // that the report can give it.
 const median = sortedWords[(sortedWords.length - 1) / 2]
-const FACTS_19_5 = [
+const FACTS_OF_CHAPTERS = [
   ['chapters', panels.length, 1189],
   ['chapters with a note', withNote.length, 1057],
   ['chapters with no note that are not psalms', without.filter((p) => p.book.id !== 'psalms').length, 0],
@@ -180,7 +180,7 @@ const FACTS_19_5 = [
   ['words of the longest panels', `${longest} ${withNote.filter((p) => p.words === longest).map((p) => `${p.book.name} ${p.chapter}`).join(',')}`, '745 1 Chronicles 9,Isaiah 8'],
   ['words of the median panel', median, 285],
 ]
-const differ = FACTS_19_5.filter(([, got, want]) => got !== want)
+const differ = FACTS_OF_CHAPTERS.filter(([, got, want]) => got !== want)
 for (const [name, got, want] of differ) console.log(`DIFFERENT: ${name}: ${got}, and the design, which Biblica notes a chapter shows, says ${want}`)
 
 console.log('==== Output')

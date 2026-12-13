@@ -201,3 +201,46 @@ Done when:
 Stop and report. Give the number of strings, comments, and test titles that you changed, and each built file that changed.
 
 ---
+
+## Task 74. LF line ends for each `.md` file, and five variable names with no section number
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: Two small corrections after Task 73. First, `docs/TASKS.md` and `docs/TASKS-DONE.md` get LF line ends, as each other `.md` file has, and a `.gitattributes` file keeps each `.md` file at LF. Second, five variable names in two scripts lose the section number of the old design file. Nothing shows on the site. Arthur approved this task on 2026-12-12.
+
+Why the line ends: the two task files have CRLF line ends, and a tool such as `sed -i` writes LF. Two tasks changed the line ends by accident and needed a second commit to repair them: commits `6645381` and `8a0ea14`.
+
+Steps:
+
+1. Add the file `.gitattributes` in the root of the repository, with this one line: `*.md text eol=lf`
+2. Change `docs/TASKS.md` and `docs/TASKS-DONE.md` to LF line ends. Change no other character of the two files, apart from the status of this task in step 9.
+3. Check the line ends: `git ls-files --eol "*.md"` must show `i/lf` and `w/lf` for each `.md` file of the repository.
+4. Check the words: `git diff --ignore-cr-at-eol` must show no change in `docs/TASKS-DONE.md`.
+5. In `CLAUDE.md`, replace the hard rule that starts "`docs/TASKS.md` and `docs/TASKS-DONE.md` have CRLF line ends" with this rule: "Each `.md` file has LF line ends. The file `.gitattributes` keeps this."
+6. Give these five variables a name by their meaning. Change each use of each name, and nothing else:
+
+   | Script | Name now | What its values are |
+   |---|---|---|
+   | `scripts/build-notes.mjs` | `FACTS_19_5` | The numbers of the Biblica notes of the chapters: chapter 10.3 of `docs/DESIGN.md` |
+   | `scripts/build-study-notes.mjs` | `facts205` | The numbers of the psalms in "About this chapter": 10.10 |
+   | `scripts/build-study-notes.mjs` | `facts208` | The numbers of the groups of blocks: 10.12 |
+   | `scripts/build-study-notes.mjs` | `facts22` | The numbers of the links in the Aquifer notes: 10.13 |
+   | `scripts/build-study-notes.mjs` | `differ22` | The numbers of the links that differ |
+
+   The new name has no number of a section or of a chapter. Examples: `FACTS_OF_CHAPTERS`, `factsOfPsalms`, `factsOfGroups`, `factsOfLinks`, `differOfLinks`. You can select better names.
+7. Search `src/`, `e2e/`, and `scripts/` for each other name of a variable, a constant, or a function that has a section number of the old design file. Give each one in the report. Change it by the rule of step 6 only if the change is in one file and is clear. If not, report it and do not change it.
+8. Check the two scripts. Run `node scripts/build-notes.mjs` and `node scripts/build-study-notes.mjs`. Each must end with no error, and `git status` must show no change in `public/data/`.
+9. Run the `reviewer` agent on the changes. Then run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`. Set the status of this task to `DONE`. Commit and push, by "How to work" in `CLAUDE.md`. Include `.gitattributes` and `docs/BACKLOG.md` in the commit: the designer changed item 14 of `docs/BACKLOG.md` on 2026-12-12.
+
+Done when:
+
+- `.gitattributes` has the line of step 1, and each `.md` file has LF line ends in the repository and in the working folder.
+- `docs/TASKS-DONE.md` has no change other than its line ends.
+- The five names of step 6 are not in the code.
+- `public/data/` has no change, and the tests pass.
+
+Stop and report. Give the five new names, each name of step 7, and say if the push needed one commit.
+
+---

@@ -67,7 +67,7 @@ When Arthur says "do the next task", start again at step 1.
 - For the map, no person and no agent selects or corrects a place, a position, a name, or a kind: the rules of chapter 11 of `docs/DESIGN.md` make each one. The one exception is a decision of Arthur: the data leaves out the places with the name "East", "North", or "South".
 - The wiki of the Society for Old Testament Study is a check, not a source: chapter 9 of `docs/DESIGN.md`.
 - The data file of the parallel passages of chapter 13 of `docs/DESIGN.md` is under CC BY-SA 4.0, and the code stays `GPL-3.0-or-later`.
-- `docs/TASKS.md` and `docs/TASKS-DONE.md` have CRLF line ends. Each other `.md` file has LF. Keep the line ends of a file that you edit.
+- Each `.md` file has LF line ends. The file `.gitattributes` keeps this.
 - Do not commit the untracked Impeccable files: `.claude/skills/`, `.github/agents/`, `.github/skills/`, and the four `impeccable-` files in `.claude/agents/`.
 - If a test fails, record its name and its error before a new run.
 - If a task is not clear, or a check in a task fails, stop and ask Arthur. Do not guess.

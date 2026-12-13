@@ -2,7 +2,7 @@
 
 This file is the list of ideas for later. An idea here is not a task. Claude Code does not build an idea from this file. Arthur and the designer decide when an idea becomes a task in `docs/TASKS.md`.
 
-Design fixes for pages that exist are in `docs/POLISH.md`, not here.
+A design fix for a page that exists is an item of this file also. The file `docs/POLISH.md` had these fixes until 2026-12-12. Arthur removed it: each of its items was done, rejected, or closed, apart from item 15 of this file.
 
 When an idea is built, its item is removed from this file. The other items keep their numbers, because other files refer to them by number. Removed on 2026-11-18: item 1, a map for each book (Tasks 36 to 40); item 2, a scene of its own for some books (obsolete: the redesign of 2026-11-14 removed the paper-cut scenes); and item 6, the King James Version (Tasks 19 to 21b). Removed on 2026-11-23: item 7, the Aquifer Open Study Notes (Tasks 48 and 49). Its two lines "Other sources" are in item 8. Removed on 2026-12-11: item 9, the row 'Dark mode' in the menu panel of the wall and of the pages of the Reference section (Task 67).
 
@@ -143,10 +143,22 @@ Open question:
 
 ---
 
-## 14. A review of `docs/POLISH.md`, `docs/DATA-SOURCES.md`, and `docs/CONTENT-SOURCES.md`
+## 14. A review of `docs/DATA-SOURCES.md` and `docs/CONTENT-SOURCES.md`
 
-Added: 2026-12-12, by Arthur.
+Added: 2026-12-12, by the designer, with Arthur's approval.
 
-Idea: `docs/POLISH.md` has items that are out of date. Most of its items are for the pages of the first build, which the redesign of 2026-11-14 removed. Review each item: keep it, close it, or remove it. Review also the first paragraph, which says that design work is paused.
+Idea: `docs/DATA-SOURCES.md` has the form that the old design file had. It is a record in the order of the tasks, and it has 108 uses of a task number, many of them in headings, for example "Check (Task 1 step 7)". Review it: one part for each source, with the current facts and the licence. `docs/CONTENT-SOURCES.md` has 542 KB and possibly the same form. Nobody examined it.
 
-Added on 2026-12-12, by the designer, with Arthur's approval: `docs/DATA-SOURCES.md` has the same form as the old design file. It is a record in the order of the tasks, and it has 108 uses of a task number, many of them in headings, for example "Check (Task 1 step 7)". Review it also: one part for each source, with the current facts and the licence. `docs/CONTENT-SOURCES.md` has 542 KB and possibly the same form. Nobody examined it. A unit test reads `docs/CONTENT-SOURCES.md`, so a change of its headings can need a change of that test.
+A unit test reads `docs/CONTENT-SOURCES.md`, so a change of its headings can need a change of that test.
+
+---
+
+## 15. A control on the Sources page that goes back to the chapter
+
+Added: 2026-12-12, by the designer, with Arthur's approval. It was item 15 of `docs/POLISH.md`.
+
+Idea: the row "About the translations" of the translation list opens the Sources page from a chapter. The Sources page has "Books" and "Menu" only. The reader returns to the chapter with the Back control of the browser. A control on the Sources page can open the last-read chapter.
+
+Open question:
+
+1. Is the Back control of the browser sufficient? Then this item goes away.

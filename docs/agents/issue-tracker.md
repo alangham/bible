@@ -25,7 +25,7 @@ An issue in this repo is a numbered task in `docs/TASKS.md`. There are no GitHub
 ## Rules
 
 - Only Arthur sets `ready-for-agent`. A skill can propose it in chat.
-- An idea that is not a task goes to `docs/BACKLOG.md`. A design fix for a page that exists goes to `docs/POLISH.md`. A skill does not build from these two files.
+- An idea that is not a task goes to `docs/BACKLOG.md`. A design fix for a page that exists goes there also. A skill does not build from that file.
 
 ## When a skill says "publish to the issue tracker"
 

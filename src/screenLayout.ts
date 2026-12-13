@@ -14,7 +14,6 @@ export const NARROW_LIMIT_PX = 900
 /**
  * Decides the layout.
  * - wide, 900 px or more: the wide layout of each page.
- *   POLISH.md item 5 moved the limit from 768 px.
  * - narrow, below 900 px: the narrow layout of each page.
  */
 export function selectLayout(viewportWidthPx: number): ScreenLayout {

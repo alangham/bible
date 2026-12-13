@@ -19,8 +19,8 @@ import { expect, test, type Page } from '@playwright/test'
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
 
 /**
- * Known failures that wait for a design decision of Arthur, with their item in docs/POLISH.md.
- * The test does not fail on them, but each one must stay on this list and in POLISH.md.
+ * Known failures that wait for a design decision of Arthur.
+ * The test does not fail on them, but each one must stay on this list and have an item in docs/BACKLOG.md.
  */
 const KNOWN: { rule: string; layout: string; page: string; selector: RegExp }[] = [
   // Empty.

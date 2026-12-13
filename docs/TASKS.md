@@ -244,3 +244,36 @@ Done when:
 Stop and report. Give the five new names, each name of step 7, and say if the push needed one commit.
 
 ---
+
+## Task 75. Remove `docs/POLISH.md`
+
+Status: DONE
+
+Accuracy review: no
+
+Goal: The file `docs/POLISH.md` is not in the repository, and no file of the code refers to it. Nothing shows on the site.
+
+Arthur decided on 2026-12-12 to remove the file. It was the list of design fixes. 14 of its 15 items are done, rejected, or closed, and each of the 14 is for the first build, which the redesign replaced. The one open item is now item 15 of `docs/BACKLOG.md`. A design fix for a page that exists is now an item of `docs/BACKLOG.md`. The designer already changed `docs/BACKLOG.md` and `docs/agents/issue-tracker.md` for this.
+
+WARNING: Change no line of code. This task removes one file and changes the words of two comments.
+
+Steps:
+
+1. Remove the file with `git rm docs/POLISH.md`.
+2. `e2e/a11y.spec.ts`, the comment above the list `KNOWN`. It says that each known failure has an item in `docs/POLISH.md` and must stay in that file. New words of the comment: "Known failures that wait for a design decision of Arthur. The test does not fail on them, but each one must stay on this list and have an item in docs/BACKLOG.md."
+3. `src/screenLayout.ts`, the comment of the function `selectLayout`. Remove the line "POLISH.md item 5 moved the limit from 768 px." It is history, and it is a pointer to an item number. The hard rule of `CLAUDE.md` on comments applies.
+4. Search the repository for the word `POLISH`, without `node_modules/`, `dist/`, and `.git/`: `grep -rn "POLISH" . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git`. These files keep the word, because they are records: `docs/TASKS-DONE.md`, `docs/DESIGN-HISTORY.md`, the files in `docs/reviews/`, the done tasks of `docs/TASKS.md`, and the two sentences of `docs/BACKLOG.md` that say what happened to the file. No other file has the word. Give each other line in the report.
+5. Search `src/`, `e2e/`, and `scripts/` for a pointer to a numbered item of a document, of the kind of step 3: `grep -rnE "(item|point|rule|step) [0-9]+ of .?docs/|\.md,? (item|point|rule|step) [0-9]" src e2e scripts`. The searches of Tasks 72 and 73 looked only for a section number and a task number. Give each line in the report. Do not change them in this task.
+6. Run the `reviewer` agent on the changes. Run `npm run lint`, `npm run build`, `npm test`, and `npm run test:e2e`: two code files changed, so the exception for `.md` files does not apply.
+7. Set the status of this task to `DONE`. Commit and push, by "How to work" in `CLAUDE.md`. Include `docs/BACKLOG.md` and `docs/agents/issue-tracker.md` in the commit.
+
+Done when:
+
+- `docs/POLISH.md` is not in the repository.
+- The search of step 4 gives only the records and the two sentences of `docs/BACKLOG.md`.
+- The two comments have the new words, and no line of code changed.
+- The tests pass.
+
+Stop and report. Give the lines of step 5.
+
+---
